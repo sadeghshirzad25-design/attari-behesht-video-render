@@ -17,6 +17,9 @@ from typing import Any
 WIDTH = 1080
 HEIGHT = 1920
 FPS = 30
+MAX_MANIFEST_BYTES = 256 * 1024
+MAX_ASSET_BYTES = 50 * 1024 * 1024
+MAX_TOTAL_INPUT_BYTES = 200 * 1024 * 1024
 
 
 class ManifestError(ValueError):
@@ -39,6 +42,21 @@ def r2_asset_key(manifest_key: str, relative_path: str) -> str:
     relative_path = safe_object_key(relative_path)
     parent = PurePosixPath(manifest_key).parent
     return (parent / PurePosixPath(relative_path)).as_posix()
+
+
+def validate_r2_object_keys(
+    input_key: str, output_key: str, asset_paths: list[str]
+) -> list[str]:
+    """Resolve assets and prevent the job from overwriting its own inputs."""
+    input_key = safe_object_key(input_key)
+    output_key = safe_object_key(output_key)
+    resolved_assets = [r2_asset_key(input_key, path) for path in asset_paths]
+    if input_key in resolved_assets:
+        raise ManifestError("An asset cannot overwrite or alias the input manifest.")
+    reserved = {input_key, *resolved_assets}
+    if output_key in reserved:
+        raise ManifestError("Output key must not match the manifest or any input asset.")
+    return resolved_assets
 
 
 def _safe_local_asset(root: Path, relative_path: str, label: str) -> Path:
@@ -171,6 +189,10 @@ def render_r2_job(
     with tempfile.TemporaryDirectory(prefix="attari-r2-job-") as temp_dir:
         root = Path(temp_dir).resolve()
         manifest_path = root / "job.json"
+        manifest_info = client.head_object(Bucket=bucket, Key=input_key)
+        manifest_size = int(manifest_info.get("ContentLength", 0))
+        if manifest_size <= 0 or manifest_size > MAX_MANIFEST_BYTES:
+            raise ManifestError("R2 manifest must be non-empty and no larger than 256 KiB.")
         client.download_file(bucket, input_key, str(manifest_path))
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -190,9 +212,17 @@ def render_r2_job(
                 raise ManifestError("'audio' must be a relative path string.")
             asset_paths.append(audio_value)
 
-        for relative_path in asset_paths:
+        object_keys = validate_r2_object_keys(input_key, output_key, asset_paths)
+        total_input_bytes = 0
+        for relative_path, object_key in zip(asset_paths, object_keys):
             local_path = _safe_local_asset(root, relative_path, "asset path")
-            object_key = r2_asset_key(input_key, relative_path)
+            metadata = client.head_object(Bucket=bucket, Key=object_key)
+            asset_size = int(metadata.get("ContentLength", 0))
+            if asset_size <= 0 or asset_size > MAX_ASSET_BYTES:
+                raise ManifestError(f"R2 asset must be non-empty and no larger than 50 MiB: {object_key}")
+            total_input_bytes += asset_size
+            if total_input_bytes > MAX_TOTAL_INPUT_BYTES:
+                raise ManifestError("Combined R2 input assets exceed the 200 MiB job limit.")
             local_path.parent.mkdir(parents=True, exist_ok=True)
             client.download_file(bucket, object_key, str(local_path))
 

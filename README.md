@@ -48,7 +48,7 @@ Example:
 
     python render.py --r2-input-key jobs/reel-001/job.json --r2-output-key outputs/reel-001.mp4
 
-The R2 credential should be scoped to object read/write on the dedicated bucket only. Do not enable public bucket access for this workflow. This repository does not create buckets, keys, secrets, or dispatch jobs.
+The R2 credential should be scoped to object read/write on the dedicated bucket only. Do not enable public bucket access for this workflow. The renderer enforces a 256 KiB manifest limit, 50 MiB per-asset limit, 200 MiB combined input limit, and prevents output keys from overwriting job inputs. This repository does not create buckets, keys, secrets, or dispatch jobs.
 
 ## GitHub Actions
 The workflow installs dependencies, runs unit tests, and performs a real local FFmpeg render smoke test. Repository permissions remain read-only. No R2 secrets are referenced by CI.
