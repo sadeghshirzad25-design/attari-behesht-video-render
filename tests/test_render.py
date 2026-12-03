@@ -1,0 +1,51 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from render import ManifestError, load_manifest
+
+
+class ManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "scene.jpg").write_bytes(b"test image")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def write_manifest(self, value):
+        path = self.root / "job.json"
+        path.write_text(json.dumps(value), encoding="utf-8")
+        return path
+
+    def test_accepts_valid_image_manifest(self):
+        job = load_manifest(self.write_manifest({
+            "images": [{"path": "scene.jpg", "duration": 3}]
+        }))
+        self.assertEqual(len(job["images"]), 1)
+        self.assertEqual(job["images"][0]["duration"], 3)
+        self.assertIsNone(job["audio"])
+
+    def test_rejects_empty_image_list(self):
+        with self.assertRaises(ManifestError):
+            load_manifest(self.write_manifest({"images": []}))
+
+    def test_rejects_path_traversal(self):
+        with self.assertRaises(ManifestError):
+            load_manifest(self.write_manifest({"images": [{"path": "../outside.jpg"}]}))
+
+    def test_rejects_missing_image(self):
+        with self.assertRaises(ManifestError):
+            load_manifest(self.write_manifest({"images": [{"path": "missing.jpg"}]}))
+
+    def test_rejects_invalid_duration(self):
+        with self.assertRaises(ManifestError):
+            load_manifest(self.write_manifest({
+                "images": [{"path": "scene.jpg", "duration": 0.1}]
+            }))
+
+
+if __name__ == "__main__":
+    unittest.main()
