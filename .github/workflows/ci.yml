@@ -11,20 +11,64 @@ permissions:
   contents: read
 
 concurrency:
-  group: renderer-checks-\${{ github.ref }}
+  group: renderer-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   tests:
-    name: Python validation
+    name: Python and FFmpeg validation
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+
+      - name: Install FFmpeg tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+
+      - name: Create synthetic test assets
+        run: |
+          mkdir -p /tmp/attari-render-fixture/assets
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=0x557744:s=640x640:d=1" -frames:v 1 /tmp/attari-render-fixture/assets/scene-01.png
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=0x887755:s=640x640:d=1" -frames:v 1 /tmp/attari-render-fixture/assets/scene-02.png
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=frequency=440:duration=2" -c:a pcm_s16le /tmp/attari-render-fixture/assets/voiceover.wav
+          cat > /tmp/attari-render-fixture/job.json <<'JSON'
+          {
+            "images": [
+              {"path": "assets/scene-01.png", "duration": 1},
+              {"path": "assets/scene-02.png", "duration": 1}
+            ],
+            "audio": "assets/voiceover.wav"
+          }
+          JSON
+
+      - name: Render a real MP4 with FFmpeg
+        run: |
+          python render.py --manifest /tmp/attari-render-fixture/job.json --output /tmp/attari-render-fixture/output/reel.mp4
+          test -s /tmp/attari-render-fixture/output/reel.mp4
+
+      - name: Verify MP4 streams and dimensions
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -of json /tmp/attari-render-fixture/output/reel.mp4 > /tmp/attari-render-fixture/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          streams = json.loads(Path("/tmp/attari-render-fixture/probe.json").read_text())["streams"]
+          video = next(s for s in streams if s["codec_type"] == "video")
+          audio = next(s for s in streams if s["codec_type"] == "audio")
+          assert video["codec_name"] == "h264", video
+          assert (video["width"], video["height"]) == (1080, 1920), video
+          assert audio["codec_name"] == "aac", audio
+          print("Verified H.264 1080x1920 video and AAC audio.")
+          PY
