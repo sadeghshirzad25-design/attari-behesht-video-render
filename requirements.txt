@@ -1,1 +1,1 @@
-# No third-party Python packages required for the initial renderer.
+boto3>=1.34,<2.0
