@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: attari-free-stock-reel
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   produce:
