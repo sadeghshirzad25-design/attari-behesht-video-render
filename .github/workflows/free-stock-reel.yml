@@ -1,6 +1,14 @@
 name: Build Attari Behesht free-stock reel
 
 on:
+  push:
+    branches: [improve-motion-audio]
+    paths:
+      - "create_free_stock_reel.py"
+      - "render.py"
+      - "captions.py"
+      - "voiceover.py"
+      - ".github/workflows/free-stock-reel.yml"
   workflow_dispatch:
 
 permissions:
