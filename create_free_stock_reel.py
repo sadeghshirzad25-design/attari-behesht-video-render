@@ -28,7 +28,7 @@ NARRATION = (
 CAPTIONS = [
     {"text": "گیاهان دارویی؛ میراث ارزشمند طبیعت", "start": 0.4, "duration": 4.2},
     {"text": "شناخت درست، انتخاب آگاهانه", "start": 5.0, "duration": 4.2},
-    {"text": "عطاری بهشت | همراه انتخاب آگاهانه شما", "start": 10.0, "duration": 5.0},
+    {"text": "عطاری بهشت، همراه انتخاب آگاهانه شما", "start": 10.0, "duration": 5.0},
 ]
 
 
@@ -98,7 +98,7 @@ def main() -> int:
         raise RuntimeError("Persian voice-over generation returned an empty audio file.")
 
     manifest = {"scenes": scenes, "audio": "assets/voiceover.mp3",
-                "transition": "fade", "captions": CAPTIONS}
+                "transition": "cut", "captions": CAPTIONS}
     (out_dir / "job.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
