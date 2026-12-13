@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Build a no-paid-API Attari Behesht reel from freely licensed Wikimedia Commons video.
 
-The script only selects CC0, CC-BY, CC-BY-SA, or public-domain clips, records
-attribution, generates Iranian Persian narration with the existing voiceover
-adapter, and writes a renderer manifest. It never publishes to social media.
+Only CC0, CC-BY, CC-BY-SA, or public-domain clips are accepted. Source and
+attribution details are saved beside the rendered video. Nothing is published.
 """
 from __future__ import annotations
 
@@ -18,11 +17,13 @@ import urllib.request
 from pathlib import Path
 
 API = "https://commons.wikimedia.org/w/api.php"
-USER_AGENT = "AttariBeheshtReelBuilder/1.0 (free stock video; contact via GitHub repository)"
+USER_AGENT = "AttariBeheshtReelBuilder/1.0 (free stock video; see repository README)"
 QUERIES = [
     "filetype:video green leaves plant",
     "filetype:video herb rosemary mint",
     "filetype:video botanical garden plants",
+    "filetype:video medicinal plants",
+    "filetype:video nature leaves",
 ]
 ALLOWED_LICENSES = ("CC0", "CC BY", "CC BY-SA", "Public domain", "PD")
 NARRATION = (
@@ -56,13 +57,13 @@ def license_allowed(name: str) -> bool:
 def candidates(query: str) -> list[dict]:
     data = api({
         "action": "query", "list": "search", "srnamespace": 6,
-        "srsearch": query, "srlimit": 18,
+        "srsearch": query, "srlimit": 25,
     })
     found = []
     for item in data.get("query", {}).get("search", []):
         meta = api({
             "action": "query", "titles": item["title"], "prop": "imageinfo",
-            "iiprop": "url|extmetadata",
+            "iiprop": "url|mime|extmetadata",
         })
         pages = meta.get("query", {}).get("pages", {})
         page = next(iter(pages.values()), {})
@@ -88,16 +89,20 @@ def candidates(query: str) -> list[dict]:
 
 def download(url: str, target: Path) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=90) as response, target.open("wb") as out:
-        total = 0
-        while True:
-            chunk = response.read(1024 * 1024)
-            if not chunk:
-                break
-            total += len(chunk)
-            if total > 120 * 1024 * 1024:
-                raise RuntimeError("A Commons video exceeded the 120 MB safety limit.")
-            out.write(chunk)
+    with urllib.request.urlopen(req, timeout=90) as response:
+        size = int(response.headers.get("Content-Length", "0") or "0")
+        if size > 120 * 1024 * 1024:
+            raise RuntimeError("A Commons video exceeded the 120 MB safety limit.")
+        with target.open("wb") as out:
+            total = 0
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > 120 * 1024 * 1024:
+                    raise RuntimeError("A Commons video exceeded the 120 MB safety limit.")
+                out.write(chunk)
 
 
 def main() -> int:
@@ -120,10 +125,10 @@ def main() -> int:
         if len(selected) >= 3:
             break
 
-    if len(selected) < 2:
+    if len(selected) < 3:
         raise RuntimeError(
-            f"Only {len(selected)} freely licensed video(s) found; at least 2 are required. "
-            "No synthetic placeholder video will be substituted."
+            f"Only {len(selected)} freely licensed video(s) found; 3 are required "
+            "for this 16.5-second reel. No synthetic placeholder will be substituted."
         )
 
     scenes, attribution = [], []
