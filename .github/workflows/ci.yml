@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   tests:
-    name: Python and FFmpeg validation
+    name: Python, Persian captions, and FFmpeg validation
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,12 +26,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -v
-      - name: Install FFmpeg tools
+      - name: Install Persian font and image dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg
+          sudo apt-get install --yes ffmpeg fonts-noto-core
+          python -m pip install -r requirements-caption.txt
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
       - name: Create synthetic test assets
         run: |
           mkdir -p /tmp/attari-render-fixture/assets
@@ -44,10 +45,15 @@ jobs:
               {"path": "assets/scene-01.png", "duration": 1},
               {"path": "assets/scene-02.png", "duration": 1}
             ],
-            "audio": "assets/voiceover.wav"
+            "audio": "assets/voiceover.wav",
+            "motion": "push_in",
+            "captions": [
+              {"text": "سلام به عطاری بهشت", "start": 0.2, "duration": 1.4},
+              {"text": "آگاهی، کیفیت و انتخاب بهتر", "start": 1.0, "duration": 0.9}
+            ]
           }
           JSON
-      - name: Render a technical MP4 sample
+      - name: Render MP4 with Persian captions
         run: |
           python render.py --manifest /tmp/attari-render-fixture/job.json --output /tmp/attari-render-fixture/output/reel.mp4
           test -s /tmp/attari-render-fixture/output/reel.mp4
@@ -63,12 +69,12 @@ jobs:
           assert video["codec_name"] == "h264", video
           assert (video["width"], video["height"]) == (1080, 1920), video
           assert audio["codec_name"] == "aac", audio
-          print("Verified H.264 1080x1920 video and AAC audio.")
+          print("Verified H.264 1080x1920 MP4 with AAC audio and Persian caption overlays.")
           PY
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-test-reel
+          name: attari-behesht-persian-caption-test
           path: /tmp/attari-render-fixture/output/reel.mp4
           if-no-files-found: error
           retention-days: 3
