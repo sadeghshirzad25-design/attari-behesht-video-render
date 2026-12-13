@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   tests:
-    name: Python, Persian captions, and FFmpeg validation
+    name: Python, Persian captions, mixed media, and FFmpeg validation
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -33,27 +33,27 @@ jobs:
           python -m pip install -r requirements-caption.txt
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-      - name: Create synthetic test assets
+      - name: Create synthetic mixed-media test assets
         run: |
           mkdir -p /tmp/attari-render-fixture/assets
-          ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=0x557744:s=640x640:d=1" -frames:v 1 /tmp/attari-render-fixture/assets/scene-01.png
-          ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=0x887755:s=640x640:d=1" -frames:v 1 /tmp/attari-render-fixture/assets/scene-02.png
-          ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=frequency=440:duration=2" -c:a pcm_s16le /tmp/attari-render-fixture/assets/voiceover.wav
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=0x557744:s=640x640:d=2:r=30" -an -c:v libx264 -pix_fmt yuv420p /tmp/attari-render-fixture/assets/scene-01.mp4
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=0x887755:s=640x640:d=2:r=30" -frames:v 1 /tmp/attari-render-fixture/assets/scene-02.png
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=frequency=440:duration=4" -c:a pcm_s16le /tmp/attari-render-fixture/assets/voiceover.wav
           cat > /tmp/attari-render-fixture/job.json <<'JSON'
           {
-            "images": [
-              {"path": "assets/scene-01.png", "duration": 1},
-              {"path": "assets/scene-02.png", "duration": 1}
+            "scenes": [
+              {"type": "video", "path": "assets/scene-01.mp4", "duration": 2},
+              {"type": "image", "path": "assets/scene-02.png", "duration": 2, "motion": "push_in"}
             ],
             "audio": "assets/voiceover.wav",
-            "motion": "push_in",
+            "transition": "fade",
             "captions": [
               {"text": "سلام به عطاری بهشت", "start": 0.2, "duration": 1.4},
-              {"text": "آگاهی، کیفیت و انتخاب بهتر", "start": 1.0, "duration": 0.9}
+              {"text": "آگاهی، کیفیت و انتخاب بهتر", "start": 2.0, "duration": 1.5}
             ]
           }
           JSON
-      - name: Render MP4 with Persian captions
+      - name: Render mixed video and image scenes with Persian captions
         run: |
           python render.py --manifest /tmp/attari-render-fixture/job.json --output /tmp/attari-render-fixture/output/reel.mp4
           test -s /tmp/attari-render-fixture/output/reel.mp4
@@ -69,12 +69,12 @@ jobs:
           assert video["codec_name"] == "h264", video
           assert (video["width"], video["height"]) == (1080, 1920), video
           assert audio["codec_name"] == "aac", audio
-          print("Verified H.264 1080x1920 MP4 with AAC audio and Persian caption overlays.")
+          print("Verified mixed image/video H.264 1080x1920 MP4 with AAC and Persian captions.")
           PY
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-persian-caption-test
+          name: attari-behesht-mixed-media-reel-test
           path: /tmp/attari-render-fixture/output/reel.mp4
           if-no-files-found: error
           retention-days: 3
