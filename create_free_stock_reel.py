@@ -1,31 +1,37 @@
 #!/usr/bin/env python3
-"""Build a no-paid-API Attari Behesht reel from freely licensed Wikimedia Commons video.
+"""Build a no-paid-API Attari Behesht reel from curated free Pexels video clips.
 
-Only CC0, CC-BY, CC-BY-SA, or public-domain clips are accepted. Source and
-attribution details are saved beside the rendered video. Nothing is published.
+The download endpoints redirect to the original MP4 files. Source pages and
+license notes are written to ATTRIBUTION.json. Nothing is published.
 """
 from __future__ import annotations
 
-import html
 import json
-import re
 import subprocess
 import sys
-import time
-import urllib.parse
 import urllib.request
 from pathlib import Path
 
-API = "https://commons.wikimedia.org/w/api.php"
-USER_AGENT = "AttariBeheshtReelBuilder/1.0 (free stock video; see repository README)"
-QUERIES = [
-    "filetype:video green leaves plant",
-    "filetype:video herb rosemary mint",
-    "filetype:video botanical garden plants",
-    "filetype:video medicinal plants",
-    "filetype:video nature leaves",
+CLIPS = [
+    {
+        "id": 7234465,
+        "page": "https://www.pexels.com/video/close-up-of-green-leaves-of-a-plant-7234465/",
+        "creator": "Artem Podrez",
+        "description": "Vertical close-up of fresh green leaves moving gently",
+    },
+    {
+        "id": 12102336,
+        "page": "https://www.pexels.com/video/close-up-view-of-green-leaves-12102336/",
+        "creator": "See Pexels source page",
+        "description": "Close-up green leaves",
+    },
+    {
+        "id": 5858141,
+        "page": "https://www.pexels.com/video/green-herbs-close-up-5858141/",
+        "creator": "See Pexels source page",
+        "description": "Close-up green herbs",
+    },
 ]
-ALLOWED_LICENSES = ("CC0", "CC BY", "CC BY-SA", "Public domain", "PD")
 NARRATION = (
     "گیاهان دارویی، بخشی از میراث ارزشمند طبیعت‌اند. "
     "شناخت درست آن‌ها و انتخاب آگاهانه، از پرسیدن و یادگرفتن آغاز می‌شود. "
@@ -38,62 +44,26 @@ CAPTIONS = [
 ]
 
 
-def api(params: dict) -> dict:
-    url = API + "?" + urllib.parse.urlencode({"format": "json", **params})
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=35) as response:
-        return json.load(response)
-
-
-def plain(value: str) -> str:
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value or ""))).strip()
-
-
-def license_allowed(name: str) -> bool:
-    value = plain(name).lower()
-    return any(token.lower() in value for token in ALLOWED_LICENSES)
-
-
-def candidates(query: str) -> list[dict]:
-    data = api({
-        "action": "query", "list": "search", "srnamespace": 6,
-        "srsearch": query, "srlimit": 25,
-    })
-    found = []
-    for item in data.get("query", {}).get("search", []):
-        meta = api({
-            "action": "query", "titles": item["title"], "prop": "imageinfo",
-            "iiprop": "url|mime|extmetadata",
-        })
-        pages = meta.get("query", {}).get("pages", {})
-        page = next(iter(pages.values()), {})
-        info = (page.get("imageinfo") or [{}])[0]
-        ext = info.get("extmetadata", {})
-        mime = info.get("mime", "")
-        license_name = plain(ext.get("LicenseShortName", {}).get("value", ""))
-        if not mime.startswith("video/") or not license_allowed(license_name):
-            continue
-        url = info.get("url", "")
-        if not url.startswith("https://"):
-            continue
-        found.append({
-            "title": item["title"], "url": url, "page": info.get("descriptionurl", ""),
-            "license": license_name,
-            "author": plain(ext.get("Artist", {}).get("value", "")),
-            "credit": plain(ext.get("Credit", {}).get("value", "")),
-            "mime": mime,
-        })
-        time.sleep(0.15)
-    return found
-
-
-def download(url: str, target: Path) -> None:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=90) as response:
+def download_clip(item: dict, target: Path) -> None:
+    url = f"https://www.pexels.com/download/video/{item['id']}/"
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+            "Referer": item["page"],
+            "Accept": "video/mp4,application/octet-stream,*/*",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=90) as response:
+        content_type = response.headers.get("Content-Type", "").lower()
+        if "text/html" in content_type or "application/json" in content_type:
+            raise RuntimeError(
+                f"Pexels did not return a video for clip {item['id']} (Content-Type: {content_type})."
+            )
         size = int(response.headers.get("Content-Length", "0") or "0")
         if size > 120 * 1024 * 1024:
-            raise RuntimeError("A Commons video exceeded the 120 MB safety limit.")
-        with target.open("wb") as out:
+            raise RuntimeError(f"Pexels clip {item['id']} exceeds the 120 MB safety limit.")
+        with target.open("wb") as output:
             total = 0
             while True:
                 chunk = response.read(1024 * 1024)
@@ -101,8 +71,10 @@ def download(url: str, target: Path) -> None:
                     break
                 total += len(chunk)
                 if total > 120 * 1024 * 1024:
-                    raise RuntimeError("A Commons video exceeded the 120 MB safety limit.")
-                out.write(chunk)
+                    raise RuntimeError(f"Pexels clip {item['id']} exceeds the 120 MB safety limit.")
+                output.write(chunk)
+    if not target.is_file() or target.stat().st_size < 100_000:
+        raise RuntimeError(f"Downloaded Pexels clip {item['id']} is missing or unexpectedly small.")
 
 
 def main() -> int:
@@ -111,39 +83,20 @@ def main() -> int:
     assets = out_dir / "assets"
     assets.mkdir(parents=True, exist_ok=True)
 
-    selected, seen = [], set()
-    for query in QUERIES:
-        try:
-            for item in candidates(query):
-                if item["url"] not in seen:
-                    selected.append(item)
-                    seen.add(item["url"])
-                if len(selected) >= 3:
-                    break
-        except Exception as exc:
-            print(f"Commons search warning for {query!r}: {exc}", file=sys.stderr)
-        if len(selected) >= 3:
-            break
-
-    if len(selected) < 3:
-        raise RuntimeError(
-            f"Only {len(selected)} freely licensed video(s) found; 3 are required "
-            "for this 16.5-second reel. No synthetic placeholder will be substituted."
-        )
-
     scenes, attribution = [], []
-    for index, item in enumerate(selected[:3], start=1):
-        suffix = ".webm" if "webm" in item["mime"] else ".mp4"
-        target = assets / f"commons-{index:02d}{suffix}"
-        download(item["url"], target)
+    for index, item in enumerate(CLIPS, start=1):
+        target = assets / f"pexels-{item['id']}.mp4"
+        download_clip(item, target)
         scenes.append({
             "type": "video", "path": f"assets/{target.name}",
             "duration": 5.5, "motion": "static",
         })
         attribution.append({
-            "file": item["title"], "creator": item["author"],
-            "license": item["license"], "source_page": item["page"],
-            "credit": item["credit"],
+            "source": "Pexels",
+            "creator": item["creator"],
+            "description": item["description"],
+            "source_page": item["page"],
+            "license": "Pexels License (free stock video; verify current terms before commercial publication)",
         })
 
     (out_dir / "ATTRIBUTION.json").write_text(
@@ -162,7 +115,7 @@ def main() -> int:
     (out_dir / "job.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"Prepared {len(scenes)} real, freely licensed stock-video scenes.")
+    print(f"Prepared {len(scenes)} real Pexels stock-video scenes.")
     print(f"Attribution: {out_dir / 'ATTRIBUTION.json'}")
     print(f"Manifest: {out_dir / 'job.json'}")
     return 0
