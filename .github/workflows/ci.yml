@@ -72,3 +72,11 @@ jobs:
           assert audio["codec_name"] == "aac", audio
           print("Verified H.264 1080x1920 video and AAC audio.")
           PY
+
+      - name: Upload rendered MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-test-reel
+          path: /tmp/attari-render-fixture/output/reel.mp4
+          if-no-files-found: error
+          retention-days: 3
