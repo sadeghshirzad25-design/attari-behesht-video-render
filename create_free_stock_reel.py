@@ -13,24 +13,12 @@ import urllib.request
 from pathlib import Path
 
 CLIPS = [
-    {
-        "id": 7234465,
-        "page": "https://www.pexels.com/video/close-up-of-green-leaves-of-a-plant-7234465/",
-        "creator": "Artem Podrez",
-        "description": "Vertical close-up of fresh green leaves moving gently",
-    },
-    {
-        "id": 12102336,
-        "page": "https://www.pexels.com/video/close-up-view-of-green-leaves-12102336/",
-        "creator": "See Pexels source page",
-        "description": "Close-up green leaves",
-    },
-    {
-        "id": 5858141,
-        "page": "https://www.pexels.com/video/green-herbs-close-up-5858141/",
-        "creator": "See Pexels source page",
-        "description": "Close-up green herbs",
-    },
+    {"id": 7234465, "page": "https://www.pexels.com/video/close-up-of-green-leaves-of-a-plant-7234465/",
+     "creator": "Artem Podrez", "description": "Vertical close-up of fresh green leaves moving gently"},
+    {"id": 12102336, "page": "https://www.pexels.com/video/close-up-view-of-green-leaves-12102336/",
+     "creator": "See Pexels source page", "description": "Close-up green leaves"},
+    {"id": 5858141, "page": "https://www.pexels.com/video/green-herbs-close-up-5858141/",
+     "creator": "See Pexels source page", "description": "Close-up green herbs"},
 ]
 NARRATION = (
     "گیاهان دارویی، بخشی از میراث ارزشمند طبیعت‌اند. "
@@ -57,9 +45,7 @@ def download_clip(item: dict, target: Path) -> None:
     with urllib.request.urlopen(request, timeout=90) as response:
         content_type = response.headers.get("Content-Type", "").lower()
         if "text/html" in content_type or "application/json" in content_type:
-            raise RuntimeError(
-                f"Pexels did not return a video for clip {item['id']} (Content-Type: {content_type})."
-            )
+            raise RuntimeError(f"Pexels did not return video {item['id']} (Content-Type: {content_type}).")
         size = int(response.headers.get("Content-Length", "0") or "0")
         if size > 120 * 1024 * 1024:
             raise RuntimeError(f"Pexels clip {item['id']} exceeds the 120 MB safety limit.")
@@ -78,25 +64,21 @@ def download_clip(item: dict, target: Path) -> None:
 
 
 def main() -> int:
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parent
     out_dir = root / "work" / "free-stock-reel"
     assets = out_dir / "assets"
     assets.mkdir(parents=True, exist_ok=True)
 
     scenes, attribution = [], []
-    for index, item in enumerate(CLIPS, start=1):
+    for item in CLIPS:
         target = assets / f"pexels-{item['id']}.mp4"
         download_clip(item, target)
-        scenes.append({
-            "type": "video", "path": f"assets/{target.name}",
-            "duration": 5.5, "motion": "static",
-        })
+        scenes.append({"type": "video", "path": f"assets/{target.name}",
+                       "duration": 5.5, "motion": "static"})
         attribution.append({
-            "source": "Pexels",
-            "creator": item["creator"],
-            "description": item["description"],
-            "source_page": item["page"],
-            "license": "Pexels License (free stock video; verify current terms before commercial publication)",
+            "source": "Pexels", "creator": item["creator"],
+            "description": item["description"], "source_page": item["page"],
+            "license": "Pexels License (review current terms before commercial publication)",
         })
 
     (out_dir / "ATTRIBUTION.json").write_text(
@@ -108,16 +90,12 @@ def main() -> int:
         "--voice", "fa-IR-FaridNeural", "--output", str(voice),
     ], check=True)
 
-    manifest = {
-        "scenes": scenes, "audio": "assets/voiceover.mp3",
-        "transition": "fade", "captions": CAPTIONS,
-    }
+    manifest = {"scenes": scenes, "audio": "assets/voiceover.mp3",
+                "transition": "fade", "captions": CAPTIONS}
     (out_dir / "job.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     print(f"Prepared {len(scenes)} real Pexels stock-video scenes.")
-    print(f"Attribution: {out_dir / 'ATTRIBUTION.json'}")
-    print(f"Manifest: {out_dir / 'job.json'}")
     return 0
 
 
