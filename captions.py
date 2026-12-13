@@ -16,8 +16,8 @@ def find_persian_font(explicit: str | None = None) -> Path:
     if explicit:
         candidates.append(Path(explicit))
     candidates.extend([
+        Path("/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"),
         Path("/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf"),
-        Path("/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"),
         Path("/usr/share/fonts/truetype/noto/NotoSansArabicUI-Regular.ttf"),
     ])
     for candidate in candidates:
@@ -70,7 +70,7 @@ def create_caption_png(
 
     font_file = find_persian_font(font_path)
     font = ImageFont.truetype(
-        str(font_file), 54, layout_engine=ImageFont.Layout.RAQM
+        str(font_file), 58, layout_engine=ImageFont.Layout.RAQM
     )
     lines = _wrap_text(cleaned, font, width - 112)
     line_height = 72
