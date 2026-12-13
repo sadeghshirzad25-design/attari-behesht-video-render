@@ -14,21 +14,27 @@ from pathlib import Path
 
 CLIPS = [
     {"id": 7234465, "page": "https://www.pexels.com/video/close-up-of-green-leaves-of-a-plant-7234465/",
-     "creator": "Artem Podrez", "description": "Vertical close-up of fresh green leaves moving gently"},
-    {"id": 12102336, "page": "https://www.pexels.com/video/close-up-view-of-green-leaves-12102336/",
-     "creator": "See Pexels source page", "description": "Close-up green leaves"},
-    {"id": 5858141, "page": "https://www.pexels.com/video/green-herbs-close-up-5858141/",
-     "creator": "See Pexels source page", "description": "Close-up green herbs"},
+     "creator": "Artem Podrez", "description": "Fresh green leaves moving gently", "motion": "push_in"},
+    {"id": 7525923, "page": "https://www.pexels.com/video/a-person-using-mortar-and-pestle-7525923/",
+     "creator": "Nataliya Vaitkevich", "description": "Hands preparing herbal remedies with mortar and pestle", "motion": "pull_out"},
+    {"id": 6095594, "page": "https://www.pexels.com/video/a-person-putting-herbs-in-the-tea-pot-6095594/",
+     "creator": "ROMAN ODINTSOV", "description": "Hands putting herbs into a teapot", "motion": "push_in"},
+    {"id": 5480206, "page": "https://www.pexels.com/video/woman-preparing-some-herbs-5480206/",
+     "creator": "Yan Krukau", "description": "Preparing herbs with mortar by a window", "motion": "pull_out"},
+    {"id": 5480208, "page": "https://www.pexels.com/video/person-crushing-a-flowers-and-leaves-on-the-motar-5480208/",
+     "creator": "Yan Krukau", "description": "Crushing flowers and leaves in a mortar", "motion": "push_in"},
+    {"id": 5480231, "page": "https://www.pexels.com/video/person-putting-the-herbs-in-a-container-5480231/",
+     "creator": "Yan Krukau", "description": "Pouring dried herbs into a container", "motion": "pull_out"},
 ]
 NARRATION = (
     "گیاهان دارویی، بخشی از میراث ارزشمند طبیعت‌اند. "
-    "شناخت درست آن‌ها و انتخاب آگاهانه، از پرسیدن و یادگرفتن آغاز می‌شود. "
-    "در عطاری بهشت، همراه شما برای انتخابی آگاهانه‌تر هستیم."
+    "از برگ‌های تازه تا دمنوش‌های گیاهی، هر انتخابی شناخت می‌خواهد. "
+    "در عطاری بهشت، با آگاهی انتخاب کنید و پیش از مصرف، درباره روش درست استفاده بپرسید."
 )
 CAPTIONS = [
-    {"text": "گیاهان دارویی؛ میراث ارزشمند طبیعت", "start": 0.4, "duration": 4.2},
-    {"text": "شناخت درست، انتخاب آگاهانه", "start": 5.0, "duration": 4.2},
-    {"text": "عطاری بهشت، همراه انتخاب آگاهانه شما", "start": 10.0, "duration": 5.0},
+    {"text": "گیاهان دارویی؛ میراث ارزشمند طبیعت", "start": 0.5, "duration": 3.8},
+    {"text": "از گیاه تا دمنوش؛ شناخت، مهم است", "start": 5.0, "duration": 4.0},
+    {"text": "عطاری بهشت، همراه انتخاب آگاهانه شما", "start": 11.0, "duration": 5.5},
 ]
 
 
@@ -74,7 +80,7 @@ def main() -> int:
         target = assets / f"pexels-{item['id']}.mp4"
         download_clip(item, target)
         scenes.append({"type": "video", "path": f"assets/{target.name}",
-                       "duration": 5.5, "motion": "static"})
+                       "duration": 3.0, "motion": item["motion"]})
         attribution.append({
             "source": "Pexels", "creator": item["creator"],
             "description": item["description"], "source_page": item["page"],
