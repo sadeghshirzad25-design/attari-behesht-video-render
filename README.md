@@ -4,15 +4,20 @@ A small FFmpeg rendering engine for assembling image and audio assets into verti
 
 ## Current status
 - The renderer creates vertical 1080x1920, 30 FPS H.264/AAC MP4 files.
-- The CI workflow runs unit tests, renders a synthetic technical sample, validates its codecs/dimensions, and stores the MP4 as a short-lived GitHub Actions artifact.
-- On manual workflow dispatch, the same workflow also generates two Iranian Persian voice samples: `fa-IR-FaridNeural` and `fa-IR-DilaraNeural`.
-- Voice generation is separate from rendering. It uses the community `edge-tts` package and the Edge Read Aloud service; it is not the official Azure Speech API and depends on external network/service availability.
+- Persian captions are rendered as transparent PNG overlays using Pillow with libraqm shaping and Noto Arabic fonts.
+- Caption timing is controlled by the manifest; captions appear in the lower safe area and use a restrained dark translucent panel.
+- Optional Persian voice-over generation supports `fa-IR-FaridNeural` and `fa-IR-DilaraNeural`.
+- Voice generation uses the community `edge-tts` package and Edge Read Aloud service; it is not the official Azure Speech API and depends on external service availability.
 - No API keys, credentials, or social publishing integrations are included.
 
 ## Local video rendering
-Requirements: Python 3.11+ and FFmpeg available on PATH.
+Requirements: Python 3.11+, FFmpeg, Pillow with libraqm support, and a Persian-capable font (for example Noto Sans Arabic).
 
-Create a JSON manifest and place referenced media files under the manifest directory:
+Install caption dependency:
+
+    python -m pip install -r requirements-caption.txt
+
+Example manifest:
 
     {
       "images": [
@@ -20,33 +25,33 @@ Create a JSON manifest and place referenced media files under the manifest direc
         {"path": "assets/scene-02.jpg", "duration": 4}
       ],
       "audio": "assets/voiceover.mp3",
-      "motion": "push_in"
+      "motion": "push_in",
+      "captions": [
+        {"text": "سلام به عطاری بهشت", "start": 0.0, "duration": 2.5},
+        {"text": "آگاهی، کیفیت و انتخاب بهتر", "start": 2.5, "duration": 3.0}
+      ]
     }
 
 Run:
 
     python render.py --manifest job.json --output output/reel.mp4
 
-Audio is optional. Remote URLs are not downloaded. Image and audio paths are restricted to files inside the manifest directory.
+Caption times are in seconds and must fit within the total image duration. Keep each caption concise (up to 180 characters); split longer narration into multiple timed captions. The optional `font` manifest field can point to a local Persian/Arabic font file.
 
 ## Persian voice-over
 Install the optional dependency:
 
     python -m pip install -r requirements-voice.txt
 
-Generate an MP3 from Persian text:
+Generate an MP3:
 
     python voiceover.py --text "متن فارسی گویندگی" --voice fa-IR-FaridNeural --output assets/voiceover.mp3
 
-Available voices:
-- `fa-IR-FaridNeural` — male
-- `fa-IR-DilaraNeural` — female
-
-You can also use `--text-file` with a UTF-8 text file. The default speaking rate and pitch are unchanged; optional `--rate` and `--pitch` arguments are available. Listen to both generated samples before selecting a production voice; voice quality and availability are not guaranteed.
+Available voices: `fa-IR-FaridNeural` (male) and `fa-IR-DilaraNeural` (female). Listen to samples before selecting a production voice.
 
 ## GitHub Actions
-- Pushes and pull requests to `main` run tests and render a synthetic technical MP4 sample.
-- Manually dispatching **Renderer checks** on the experimental branch also generates both Persian voice samples.
+- Pushes and pull requests to `main` run tests and render a synthetic MP4 with Persian captions.
+- Manual dispatch also generates both Persian voice samples.
 - Artifacts are temporary and expire after three days.
 
 ## Safety
