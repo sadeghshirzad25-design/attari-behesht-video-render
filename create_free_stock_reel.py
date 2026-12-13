@@ -85,10 +85,17 @@ def main() -> int:
         json.dumps(attribution, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     voice = assets / "voiceover.mp3"
-    subprocess.run([
-        sys.executable, str(root / "voiceover.py"), "--text", NARRATION,
-        "--voice", "fa-IR-FaridNeural", "--output", str(voice),
-    ], check=True)
+    # Keep speech synthesis self-contained so CI does not depend on a
+    # separately checked-out helper script.
+    tts_code = (
+        "import asyncio,sys,edge_tts; "
+        "asyncio.run(edge_tts.Communicate("
+        "text=sys.argv[1], voice='fa-IR-FaridNeural', "
+        "rate='-5%', volume='+0%').save(sys.argv[2]))"
+    )
+    subprocess.run([sys.executable, "-c", tts_code, NARRATION, str(voice)], check=True)
+    if not voice.is_file() or voice.stat().st_size < 1024:
+        raise RuntimeError("Persian voice-over generation returned an empty audio file.")
 
     manifest = {"scenes": scenes, "audio": "assets/voiceover.mp3",
                 "transition": "fade", "captions": CAPTIONS}
