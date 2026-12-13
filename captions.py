@@ -7,8 +7,8 @@ from typing import Iterable
 from PIL import Image, ImageDraw, ImageFont, features
 
 
-CANVAS_WIDTH = 960
-CANVAS_HEIGHT = 240
+CANVAS_WIDTH = 1000
+CANVAS_HEIGHT = 210
 
 
 def find_persian_font(explicit: str | None = None) -> Path:
@@ -72,23 +72,23 @@ def create_caption_png(
     font = ImageFont.truetype(
         str(font_file), 58, layout_engine=ImageFont.Layout.RAQM
     )
-    lines = _wrap_text(cleaned, font, width - 112)
-    line_height = 72
-    block_height = len(lines) * line_height + 42
+    lines = _wrap_text(cleaned, font, width - 150)
+    line_height = 76
+    block_height = len(lines) * line_height + 36
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     top = (height - block_height) // 2
     draw.rounded_rectangle(
-        (18, top, width - 18, top + block_height),
+        (24, top, width - 40, top + block_height),
         radius=28,
-        fill=(18, 24, 21, 208),
-        outline=(211, 190, 133, 220),
+        fill=(17, 24, 21, 190),
+        outline=(202, 177, 119, 205),
         width=2,
     )
-    y = top + 20
+    y = top + 18
     for line in lines:
         draw.text(
-            (width // 2, y + line_height // 2),
+            (width // 2 - 8, y + line_height // 2),
             line,
             font=font,
             fill=(255, 252, 244, 255),
