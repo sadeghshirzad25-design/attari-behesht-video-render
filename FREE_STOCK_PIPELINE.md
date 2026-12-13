@@ -1,13 +1,12 @@
 # Free-stock production route
 
-This repository now includes an experimental, no-paid-video-API production route.
+This experimental route produces a real-footage Attari Behesht reel without a paid video-generation API.
 
-## What it does
-1. Searches Wikimedia Commons for real botanical video footage.
-2. Accepts only CC0, CC BY, CC BY-SA, or public-domain material.
-3. Downloads up to three clips and records creator, source page, and license in `ATTRIBUTION.json`.
-4. Generates Iranian Persian narration with the existing Edge TTS adapter.
-5. Builds a Persian-captioned vertical 1080x1920 MP4 using the existing FFmpeg renderer.
+## Pipeline
+1. Download three curated botanical clips from Pexels' free stock video library.
+2. Record each source page and creator in `ATTRIBUTION.json`.
+3. Generate Iranian Persian narration with the existing Edge TTS adapter.
+4. Render Persian captions and a vertical 1080x1920 MP4 with FFmpeg.
 
 ## Run locally
 Install FFmpeg, Noto fonts, and the dependencies in `requirements-caption.txt` and `requirements-voice.txt`, then run:
@@ -18,12 +17,12 @@ python render.py --manifest work/free-stock-reel/job.json --output work/free-sto
 ```
 
 ## Run in GitHub Actions
-Open Actions → **Build Attari Behesht free-stock reel** → Run workflow. The MP4 and attribution record are uploaded as an artifact for seven days.
+The workflow runs on changes to this experimental branch or can be dispatched manually. The MP4 and attribution record are uploaded as an artifact for seven days.
 
-## Important limits
-- This route uses real stock footage, not generative AI footage. It is the zero-paid-API baseline.
-- Commons availability and source-site access can vary. The workflow fails rather than substituting synthetic colour cards if it cannot find at least two eligible clips.
-- Review every source license and attribution record before commercial publication.
+## Limits and safety
+- This is real stock footage, not AI-generated footage. It is the no-paid-API baseline.
+- Pexels URLs and download behavior can change; the workflow fails rather than substituting synthetic colour cards.
+- Pexels footage is free to use under the Pexels License, subject to its restrictions. Review current license terms and each source page before commercial publication.
 - Edge TTS is a community integration and depends on external service availability.
-- This workflow only builds an artifact. It never publishes to Instagram or any other social account.
-- This is an experimental workflow on the `improve-motion-audio` branch. It does not modify `main`.
+- This workflow only builds a review artifact. It never publishes to Instagram or any other social account.
+- This is an experimental workflow on `improve-motion-audio`; it does not merge or modify `main`.
