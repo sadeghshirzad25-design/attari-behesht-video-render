@@ -22,20 +22,16 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
-
       - name: Install FFmpeg tools
         run: |
           sudo apt-get update
           sudo apt-get install --yes ffmpeg
-
       - name: Create synthetic test assets
         run: |
           mkdir -p /tmp/attari-render-fixture/assets
@@ -51,19 +47,16 @@ jobs:
             "audio": "assets/voiceover.wav"
           }
           JSON
-
-      - name: Render a real MP4 with FFmpeg
+      - name: Render a technical MP4 sample
         run: |
           python render.py --manifest /tmp/attari-render-fixture/job.json --output /tmp/attari-render-fixture/output/reel.mp4
           test -s /tmp/attari-render-fixture/output/reel.mp4
-
       - name: Verify MP4 streams and dimensions
         run: |
           ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -of json /tmp/attari-render-fixture/output/reel.mp4 > /tmp/attari-render-fixture/probe.json
           python - <<'PY'
           import json
           from pathlib import Path
-
           streams = json.loads(Path("/tmp/attari-render-fixture/probe.json").read_text())["streams"]
           video = next(s for s in streams if s["codec_type"] == "video")
           audio = next(s for s in streams if s["codec_type"] == "audio")
@@ -72,11 +65,38 @@ jobs:
           assert audio["codec_name"] == "aac", audio
           print("Verified H.264 1080x1920 video and AAC audio.")
           PY
-
       - name: Upload rendered MP4 artifact
         uses: actions/upload-artifact@v4
         with:
           name: attari-behesht-test-reel
           path: /tmp/attari-render-fixture/output/reel.mp4
+          if-no-files-found: error
+          retention-days: 3
+
+  persian-voice-samples:
+    name: Generate Iranian Persian voice samples
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install optional voice dependency
+        run: python -m pip install -r requirements-voice.txt
+      - name: Generate Farid male voice
+        run: |
+          python voiceover.py --text "در عطاری بهشت، کیفیت انتخاب و آگاهی در کنار هم اهمیت دارند. برای آشنایی با محصولات، به فروشگاه ما در فسا سر بزنید." --voice fa-IR-FaridNeural --output output/fa-IR-FaridNeural.mp3
+      - name: Generate Dilara female voice
+        run: |
+          python voiceover.py --text "در عطاری بهشت، کیفیت انتخاب و آگاهی در کنار هم اهمیت دارند. برای آشنایی با محصولات، به فروشگاه ما در فسا سر بزنید." --voice fa-IR-DilaraNeural --output output/fa-IR-DilaraNeural.mp3
+      - name: Upload Persian voice samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-persian-voice-samples
+          path: output/*.mp3
           if-no-files-found: error
           retention-days: 3
