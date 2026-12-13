@@ -143,17 +143,17 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
                 f"fps={FPS},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
                 f"crop={WIDTH}:{HEIGHT},setsar=1"
             )
-            if scene["type"] == "image" and scene["motion"] in {"push_in", "pull_out"}:
-                zoom = (f"min(1+0.08*on/({FPS}*4),1.08)" if scene["motion"] == "push_in"
-                        else f"max(1.08-0.08*on/({FPS}*4),1.0)")
+            if scene["motion"] in {"push_in", "pull_out"}:
+                zoom = (f"min(1+0.035*on/({FPS}*{duration:.3f}),1.035)" if scene["motion"] == "push_in"
+                        else f"max(1.035-0.035*on/({FPS}*{duration:.3f}),1.0)")
                 vf += (f",zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':"
                        f"y='ih/2-(ih/zoom/2)':d=1:s={WIDTH}x{HEIGHT}:fps={FPS}")
             if job["transition"] == "fade":
                 fade_out_start = max(0, duration - 0.25)
                 vf += f",fade=t=in:st=0:d=0.25,fade=t=out:st={fade_out_start:.3f}:d=0.25"
-            vf += ",format=yuv420p"
+            vf += ",eq=contrast=1.035:saturation=0.92:brightness=0.005,format=yuv420p"
             command += ["-vf", vf, "-t", f"{duration:.3f}", "-an", "-c:v", "libx264",
-                        "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+                        "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
                         "-r", str(FPS), str(segment)]
             _run(command)
             segment_paths.append(segment)
@@ -185,7 +185,7 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
                 enable = f"between(t,{start:.3f},{start + duration:.3f})"
                 filters.append(
                     f"[{input_index}:v]format=rgba[cap{index}];"
-                    f"[{previous}][cap{index}]overlay=(W-w)/2:H-h-260:"
+                    f"[{previous}][cap{index}]overlay=(W-w)/2:H-h-250:"
                     f"enable='{enable}'[{next_label}]"
                 )
                 previous = next_label
