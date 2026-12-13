@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a vertical video from a manifest using FFmpeg."""
+"""Render vertical videos from mixed image/video scenes with Persian captions."""
 from __future__ import annotations
 
 import argparse
@@ -14,6 +14,7 @@ from typing import Any
 from captions import create_caption_overlays
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
+TRANSITIONS = {"fade", "cut"}
 
 
 class ManifestError(ValueError):
@@ -37,27 +38,41 @@ def load_manifest(path: Path) -> dict[str, Any]:
         raise ManifestError(f"Cannot read manifest: {exc}") from exc
     if not isinstance(data, dict):
         raise ManifestError("Manifest must be a JSON object.")
-    images = data.get("images")
-    if not isinstance(images, list) or not images:
-        raise ManifestError("'images' must be a non-empty array.")
-    motion = data.get("motion", "push_in")
-    if motion not in {"push_in", "pull_out", "static"}:
-        raise ManifestError("'motion' must be push_in, pull_out, or static.")
+
+    raw_scenes = data.get("scenes")
+    legacy_images = raw_scenes is None
+    if legacy_images:
+        raw_scenes = data.get("images")
+    if not isinstance(raw_scenes, list) or not raw_scenes:
+        raise ManifestError("'scenes' (or legacy 'images') must be a non-empty array.")
+
     root = path.parent.resolve()
-    validated_images = []
-    for index, item in enumerate(images):
+    scenes = []
+    for index, item in enumerate(raw_scenes):
         if not isinstance(item, dict):
-            raise ManifestError(f"images[{index}] must be an object.")
+            raise ManifestError(f"scenes[{index}] must be an object.")
+        kind = item.get("type", "image" if legacy_images else None)
+        if kind not in {"image", "video"}:
+            raise ManifestError(f"scenes[{index}].type must be image or video.")
         try:
             duration = float(item.get("duration", 4))
         except (TypeError, ValueError) as exc:
-            raise ManifestError(f"images[{index}].duration must be numeric.") from exc
+            raise ManifestError(f"scenes[{index}].duration must be numeric.") from exc
         if not 0.5 <= duration <= 30:
-            raise ManifestError(f"images[{index}].duration must be between 0.5 and 30 seconds.")
-        validated_images.append({
-            "path": _safe_asset(root, item.get("path"), f"images[{index}].path"),
+            raise ManifestError(f"scenes[{index}].duration must be between 0.5 and 30 seconds.")
+        scene = {
+            "type": kind,
+            "path": _safe_asset(root, item.get("path"), f"scenes[{index}].path"),
             "duration": duration,
-        })
+            "motion": item.get("motion", data.get("motion", "push_in") if kind == "image" else "static"),
+        }
+        if scene["motion"] not in {"push_in", "pull_out", "static"}:
+            raise ManifestError(f"scenes[{index}].motion must be push_in, pull_out, or static.")
+        scenes.append(scene)
+
+    transition = data.get("transition", "fade")
+    if transition not in TRANSITIONS:
+        raise ManifestError("'transition' must be fade or cut.")
 
     audio = None
     if data.get("audio") is not None:
@@ -67,7 +82,7 @@ def load_manifest(path: Path) -> dict[str, Any]:
     if not isinstance(captions, list):
         raise ManifestError("'captions' must be an array.")
     validated_captions = []
-    total = sum(item["duration"] for item in validated_images)
+    total = sum(scene["duration"] for scene in scenes)
     for index, item in enumerate(captions):
         if not isinstance(item, dict) or not isinstance(item.get("text"), str):
             raise ManifestError(f"captions[{index}] must contain text.")
@@ -75,8 +90,7 @@ def load_manifest(path: Path) -> dict[str, Any]:
         if not text or len(text) > 180:
             raise ManifestError(f"captions[{index}].text must contain 1-180 characters.")
         try:
-            start = float(item["start"])
-            duration = float(item["duration"])
+            start, duration = float(item["start"]), float(item["duration"])
         except (KeyError, TypeError, ValueError) as exc:
             raise ManifestError(f"captions[{index}] needs numeric start and duration.") from exc
         if start < 0 or duration <= 0 or start + duration > total + 0.001:
@@ -84,88 +98,113 @@ def load_manifest(path: Path) -> dict[str, Any]:
         validated_captions.append({"text": text, "start": start, "duration": duration})
 
     return {
-        "images": validated_images,
+        "scenes": scenes,
+        "images": scenes,
         "audio": audio,
-        "motion": motion,
+        "transition": transition,
         "captions": validated_captions,
         "font": data.get("font"),
     }
 
 
+def _run(command: list[str]) -> None:
+    result = subprocess.run(command, check=False)
+    if result.returncode:
+        raise RuntimeError(f"FFmpeg failed with exit code {result.returncode}.")
+
+
+def _escape_concat(path: Path) -> str:
+    return str(path).replace("'", "'\\''")
+
+
 def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") -> None:
     job = load_manifest(manifest_path)
-    if shutil.which(ffmpeg) is None:
+    ffmpeg_path = shutil.which(ffmpeg)
+    if ffmpeg_path is None:
         raise RuntimeError(f"FFmpeg executable not found: {ffmpeg}")
     output_path = output_path.resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    total = sum(item["duration"] for item in job["images"])
+    total = sum(scene["duration"] for scene in job["scenes"])
 
     with tempfile.TemporaryDirectory(prefix="attari-render-") as temp:
         temp_dir = Path(temp)
-        concat = temp_dir / "images.txt"
-        lines = []
-        for item in job["images"]:
-            escaped = str(item["path"]).replace("'", "'\\''")
-            lines.extend([f"file '{escaped}'", f"duration {item['duration']:.3f}"])
-        last = str(job["images"][-1]["path"]).replace("'", "'\\''")
-        lines.append(f"file '{last}'")
-        concat.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        segment_paths = []
+        for index, scene in enumerate(job["scenes"]):
+            segment = temp_dir / f"scene-{index:03d}.mp4"
+            duration = scene["duration"]
+            command = [ffmpeg_path, "-hide_banner", "-loglevel", "error", "-y"]
+            if scene["type"] == "image":
+                command += ["-loop", "1", "-framerate", str(FPS), "-t", f"{duration:.3f}",
+                            "-i", str(scene["path"])]
+            else:
+                command += ["-stream_loop", "-1", "-i", str(scene["path"])]
 
-        cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-               "-f", "concat", "-safe", "0", "-i", str(concat)]
+            vf = (
+                f"fps={FPS},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
+                f"crop={WIDTH}:{HEIGHT},setsar=1"
+            )
+            if scene["type"] == "image" and scene["motion"] in {"push_in", "pull_out"}:
+                zoom = (f"min(1+0.08*on/({FPS}*4),1.08)" if scene["motion"] == "push_in"
+                        else f"max(1.08-0.08*on/({FPS}*4),1.0)")
+                vf += (f",zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':"
+                       f"y='ih/2-(ih/zoom/2)':d=1:s={WIDTH}x{HEIGHT}:fps={FPS}")
+            if job["transition"] == "fade":
+                fade_out_start = max(0, duration - 0.25)
+                vf += f",fade=t=in:st=0:d=0.25,fade=t=out:st={fade_out_start:.3f}:d=0.25"
+            vf += ",format=yuv420p"
+            command += ["-vf", vf, "-t", f"{duration:.3f}", "-an", "-c:v", "libx264",
+                        "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
+                        "-r", str(FPS), str(segment)]
+            _run(command)
+            segment_paths.append(segment)
+
+        concat = temp_dir / "scenes.txt"
+        concat.write_text(
+            "".join(f"file '{_escape_concat(path)}'\n" for path in segment_paths),
+            encoding="utf-8",
+        )
+        base_video = temp_dir / "base.mp4"
+        _run([ffmpeg_path, "-hide_banner", "-loglevel", "error", "-y",
+              "-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(base_video)])
+
+        command = [ffmpeg_path, "-hide_banner", "-loglevel", "error", "-y",
+                   "-i", str(base_video)]
         audio_index = None
         if job["audio"] is not None:
             audio_index = 1
-            cmd += ["-i", str(job["audio"])]
-
-        base_filter = (
-            f"fps={FPS},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
-            f"crop={WIDTH}:{HEIGHT},setsar=1"
-        )
-        if job["motion"] in {"push_in", "pull_out"}:
-            if job["motion"] == "push_in":
-                zoom = f"min(1+0.08*on/({FPS}*4),1.08)"
-            else:
-                zoom = f"max(1.08-0.08*on/({FPS}*4),1.0)"
-            base_filter += (
-                f",zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':"
-                f"y='ih/2-(ih/zoom/2)':d=1:s={WIDTH}x{HEIGHT}:fps={FPS}"
-            )
+            command += ["-i", str(job["audio"])]
 
         if job["captions"]:
-            overlays = create_caption_overlays(
-                job["captions"], temp_dir, font_path=job["font"]
-            )
-            filter_parts = [f"[0:v]{base_filter}[base0]"]
+            overlays = create_caption_overlays(job["captions"], temp_dir, font_path=job["font"])
+            filters = ["[0:v]setpts=PTS-STARTPTS[base0]"]
             previous = "base0"
             for index, (overlay_path, start, duration) in enumerate(overlays):
                 input_index = 2 + index if audio_index is not None else 1 + index
-                cmd += ["-loop", "1", "-framerate", str(FPS), "-i", str(overlay_path)]
+                command += ["-loop", "1", "-framerate", str(FPS), "-i", str(overlay_path)]
                 next_label = f"base{index + 1}"
                 enable = f"between(t,{start:.3f},{start + duration:.3f})"
-                filter_parts.append(
+                filters.append(
                     f"[{input_index}:v]format=rgba[cap{index}];"
                     f"[{previous}][cap{index}]overlay=(W-w)/2:H-h-260:"
                     f"enable='{enable}'[{next_label}]"
                 )
                 previous = next_label
-            cmd += ["-filter_complex", ";".join(filter_parts), "-map", f"[{previous}]"]
+            command += ["-filter_complex", ";".join(filters), "-map", f"[{previous}]"]
         else:
-            cmd += ["-vf", base_filter]
+            command += ["-map", "0:v:0"]
 
         if audio_index is not None:
-            cmd += ["-map", f"{audio_index}:a:0", "-af",
-                    "loudnorm=I=-16:TP=-1.5:LRA=11,apad",
-                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+            command += ["-map", f"{audio_index}:a:0", "-af",
+                        "loudnorm=I=-16:TP=-1.5:LRA=11,apad",
+                        "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
         else:
-            cmd += ["-an"]
+            command += ["-an"]
 
-        cmd += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "veryfast",
-                "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                str(output_path)]
-        result = subprocess.run(cmd, check=False)
-        if result.returncode:
-            raise RuntimeError(f"FFmpeg failed with exit code {result.returncode}.")
+        command += ["-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                    str(output_path)]
+        _run(command)
+
     if not output_path.is_file() or output_path.stat().st_size == 0:
         raise RuntimeError("FFmpeg did not produce a non-empty output file.")
 
