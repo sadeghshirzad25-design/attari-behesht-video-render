@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p public/assets
           cp work/free-stock-reel/assets/* public/assets/
+          base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
       - name: Install Remotion
         run: npm install
       - name: Render cinematic vertical reel

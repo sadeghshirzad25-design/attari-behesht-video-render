@@ -1,5 +1,5 @@
 import React from "react";
-import {AbsoluteFill,Audio,OffthreadVideo,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
+import {AbsoluteFill,Audio,Img,OffthreadVideo,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
 const clips=[
 {file:"pexels-7234465.mp4",kicker:"نگاهی نزدیک به طبیعت",title:"سلامتی از دل طبیعت",sub:"هر انتخاب خوب، با شناخت آغاز می‌شود.",tag:"شناخت"},
 {file:"pexels-7525923.mp4",kicker:"دانش پیش از مصرف",title:"گیاه را بشناسیم",sub:"کیفیت، روش آماده‌سازی و مقدار مصرف مهم‌اند.",tag:"آگاهی"},
@@ -16,12 +16,16 @@ const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
  const lift=interpolate(enter,[0,1],[66,0]),zoom=interpolate(frame,[0,90],[1.13,1.035]);
  const line=interpolate(frame,[0,45,90],[0,260,330],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const glow=interpolate(frame,[0,45,90],[.15,.42,.12],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+ const logoSize=index===5?142:92;
  return <AbsoluteFill>
  <OffthreadVideo src={staticFile("assets/"+item.file)} muted startFrom={0} style={{width:"100%",height:"100%",objectFit:"cover",transform:"scale("+zoom+")"}}/>
  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(5,16,10,.64) 0%,rgba(5,16,10,.05) 34%,rgba(5,16,10,.20) 52%,rgba(4,13,8,.94) 100%)"}}/>
  <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 62%,rgba(216,182,106,"+glow+"),transparent 62%)"}}/>
- <div style={{position:"absolute",top:92,left:76,right:76,display:"flex",alignItems:"center",justifyContent:"space-between",color:ivory,...rtl}}>
-  <div style={{display:"flex",alignItems:"center",gap:14}}><div style={{width:3,height:43,background:gold,borderRadius:3}}/><div><div style={{fontSize:29,fontWeight:900,lineHeight:1.35}}>عطاری بهشت</div><div style={{fontSize:13,opacity:.72}}>انتخاب آگاهانه، زندگی سالم</div></div></div>
+ <div style={{position:"absolute",top:82,left:76,right:76,display:"flex",alignItems:"center",justifyContent:"space-between",color:ivory,...rtl}}>
+  <div style={{display:"flex",alignItems:"center",gap:14}}>
+   <Img src={staticFile("assets/logo.webp")} style={{width:logoSize,height:logoSize,objectFit:"contain",flexShrink:0}}/>
+   <div><div style={{fontSize:29,fontWeight:900,lineHeight:1.35}}>عطاری بهشت</div><div style={{fontSize:13,opacity:.72}}>انتخاب آگاهانه، زندگی سالم</div></div>
+  </div>
   <div style={{display:"flex",alignItems:"center",gap:12,fontSize:18,fontWeight:700}}><span style={{color:gold}}>۰{index+1}</span><span style={{width:34,height:1,background:"rgba(245,240,229,.55)"}}/><span style={{opacity:.72}}>۰۶</span></div>
  </div>
  <div style={{position:"absolute",top:190,left:76,right:76,height:1,background:"rgba(245,240,229,.30)"}}/>
