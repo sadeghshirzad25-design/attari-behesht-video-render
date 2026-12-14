@@ -1,6 +1,6 @@
 import React from "react";
 import {AbsoluteFill,Audio,Img,OffthreadVideo,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
-const clips=[
+const defaultClips=[
 {file:"pexels-7234465.mp4",kicker:"عطر میوه‌های زمستانی",title:"به تازه؛ فراتر از مربا",sub:"یک نوشیدنی ساده و خوش‌عطر برای روزهای سرد.",spoken:"به تازه فقط برای مربا نیست.",tag:"به تازه"},
 {file:"pexels-7525923.mp4",kicker:"یک ترکیب ساده",title:"به تازه و آب داغ",sub:"چند برش به تازه را با آب داغ دم کنید.",spoken:"با عطر طبیعی و طعمی دل‌نشین،",tag:"دم‌آوری"},
 {file:"pexels-6095594.mp4",kicker:"زمان بدهید تا عطر آزاد شود",title:"چند دقیقه صبر کنید",sub:"دمای آب و زمان دم‌آوری، طعم نهایی را تغییر می‌دهد.",spoken:"برای عطر بهتر، فرصت دم‌کشیدن بدهید.",tag:"عطر"},
@@ -46,7 +46,7 @@ const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
  <div style={{position:"absolute",bottom:0,left:0,right:0,height:5,background:"linear-gradient(90deg,transparent,rgba(216,182,106,.7),transparent)"}}/>
  </AbsoluteFill>;
 };
-export const AttariReel:React.FC=()=> <AbsoluteFill style={{background:deep}}>
- {clips.map((item,index)=><Sequence key={item.file} from={index*90} durationInFrames={90}><Scene item={item} index={index}/></Sequence>)}
- <Audio src={staticFile("assets/voiceover.mp3")} volume={1}/>
+export const AttariReel:React.FC<{scenes?:typeof defaultClips;voiceover?:string}>=({scenes=defaultClips,voiceover="assets/voiceover.mp3"})=> <AbsoluteFill style={{background:deep}}>
+ {scenes.map((item,index)=><Sequence key={item.file} from={index*90} durationInFrames={90}><Scene item={item} index={index}/></Sequence>)}
+ <Audio src={staticFile(voiceover)} volume={1}/>
 </AbsoluteFill>;
