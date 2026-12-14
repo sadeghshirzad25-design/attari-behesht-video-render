@@ -9,7 +9,7 @@ const defaultClips=[
 {file:"pexels-5480231.mp4",kicker:"برای انتخابی آگاهانه‌تر",title:"عطاری بهشت",sub:"برای انتخابی آگاهانه‌تر، کنار شماییم.",spoken:"نوشیدنی دل‌چسب؛ نه درمان بیماری.",tag:"همراه شما"}];
 const gold="#D8B66A",ivory="#F5F0E5",deep="#0A1710";
 const rtl={fontFamily:'"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif',direction:"rtl" as const,textAlign:"right" as const};
-const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
+const Scene:React.FC<{item:typeof defaultClips[number];index:number}>=({item,index})=>{
  const frame=useCurrentFrame(),{fps}=useVideoConfig();
  const enter=spring({frame,fps,config:{damping:19,stiffness:88,mass:.85}});
  const opacity=interpolate(frame,[0,12,72,90],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
