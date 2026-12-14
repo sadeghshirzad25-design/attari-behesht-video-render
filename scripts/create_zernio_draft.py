@@ -47,7 +47,8 @@ def request_json(url: str, method: str, payload: dict | None = None, token: str 
 def main() -> int:
     token = os.environ.get("ZERNIO_API_KEY", "").strip()
     if not token:
-        raise RuntimeError("ZERNIO_API_KEY is missing.")
+        print("ZERNIO_API_KEY is not configured; render completed, no Zernio draft was created.")
+        return 0
     if not VIDEO.is_file() or VIDEO.stat().st_size < 100_000:
         raise RuntimeError(f"Verified render is missing or too small: {VIDEO}")
     size = VIDEO.stat().st_size
