@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-API_BASE = "https://api.zernio.com/v1"
+API_BASE = "https://zernio.com/api/v1"
 ACCOUNT_ID = "6b1e675462961d48a6a783e3"
 VIDEO = Path("work/free-stock-reel/attari-behesht-remotion.mp4")
 CAPTION = """🍐 به تازه؛ فقط برای مربا نیست!
