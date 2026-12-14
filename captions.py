@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont, features
 
 
 CANVAS_WIDTH = 1000
-CANVAS_HEIGHT = 210
+CANVAS_HEIGHT = 230
 
 
 def find_persian_font(explicit: str | None = None) -> Path:
@@ -57,7 +57,7 @@ def create_caption_png(
     width: int = CANVAS_WIDTH,
     height: int = CANVAS_HEIGHT,
 ) -> Path:
-    cleaned = " ".join(text.split())
+    cleaned = " ".join(text.replace("\u200c", " ").replace("ي", "ی").replace("ك", "ک").split())
     if not cleaned:
         raise ValueError("Caption text must not be empty.")
     if len(cleaned) > 180:
@@ -70,10 +70,10 @@ def create_caption_png(
 
     font_file = find_persian_font(font_path)
     font = ImageFont.truetype(
-        str(font_file), 58, layout_engine=ImageFont.Layout.RAQM
+        str(font_file), 64, layout_engine=ImageFont.Layout.RAQM
     )
     lines = _wrap_text(cleaned, font, width - 150)
-    line_height = 76
+    line_height = 82
     block_height = len(lines) * line_height + 36
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
@@ -81,17 +81,18 @@ def create_caption_png(
     draw.rounded_rectangle(
         (24, top, width - 40, top + block_height),
         radius=28,
-        fill=(17, 24, 21, 190),
-        outline=(202, 177, 119, 205),
+        fill=(28, 43, 34, 158),
+        outline=(202, 177, 119, 150),
         width=2,
     )
-    y = top + 18
+    draw.rounded_rectangle((width // 2 - 72, top + 7, width // 2 + 72, top + 11), radius=2, fill=(202, 177, 119, 230))
+    y = top + 20
     for line in lines:
         draw.text(
             (width // 2 - 8, y + line_height // 2),
             line,
             font=font,
-            fill=(255, 252, 244, 255),
+            fill=(250, 246, 235, 255),
             anchor="mm",
             align="center",
             direction="rtl",
