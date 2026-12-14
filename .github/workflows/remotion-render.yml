@@ -2,7 +2,7 @@ name: Render Attari Behesht with Remotion
 on:
   push:
     branches: [remotion-editorial-v1]
-    paths: ["src/**","package.json","package-lock.json","remotion.config.ts",".github/workflows/remotion-render.yml","create_free_stock_reel.py"]
+    paths: ["src/**","package.json","package-lock.json","remotion.config.ts",".github/workflows/remotion-render.yml","create_free_stock_reel.py","scripts/**"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,6 +51,14 @@ jobs:
           assert float(d["format"]["duration"])>=17
           print("Remotion render validated:",d["format"]["duration"],"seconds")
           PY
+      - name: Create Instagram Reel draft in Zernio
+        if: ${{ secrets.ZERNIO_API_KEY != '' }}
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+        run: python scripts/create_zernio_draft.py
+      - name: Report skipped Zernio handoff
+        if: ${{ secrets.ZERNIO_API_KEY == '' }}
+        run: echo "ZERNIO_API_KEY is not configured; render artifact is ready, no social draft was created."
       - uses: actions/upload-artifact@v4
         with:
           name: attari-behesht-remotion-editorial
