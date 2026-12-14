@@ -84,7 +84,7 @@ def main() -> int:
         "platforms": [{
             "platform": "instagram",
             "accountId": ACCOUNT_ID,
-            "platformSpecificData": {"instagram": {"contentType": "reel"}},
+            "platformSpecificData": {"instagram": {"shareToFeed": True}},
         }],
         "isDraft": True,
     }
