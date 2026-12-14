@@ -1,0 +1,141 @@
+{
+  "catalog_version": 1,
+  "checked_on": "2026-12-14",
+  "source": "Mixkit public stock-video library",
+  "license_policy": "Only use individual clips whose detail page explicitly says 'Free Download' and 'commercial or personal use' under Mixkit Stock Video Free License. Reject every Restricted License clip.",
+  "items": [
+    {
+      "id": "mixkit-994",
+      "title": "Farmer's market display of fresh herbs",
+      "url": "https://mixkit.co/free-stock-video/farmers-market-display-of-fresh-herbs-994/",
+      "tags": [
+        "fresh herbs",
+        "market",
+        "botanical",
+        "close-up"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 26,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-14",
+      "fit": "herb assortment / product knowledge"
+    },
+    {
+      "id": "mixkit-5028",
+      "title": "Detailed view of the dry herbs of a desert",
+      "url": "https://mixkit.co/free-stock-video/detailed-view-of-the-dry-herbs-of-a-desert-5028/",
+      "tags": [
+        "dry herbs",
+        "dried plants",
+        "nature",
+        "wind"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 22,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-14",
+      "fit": "dried botanicals / seasonal nature"
+    },
+    {
+      "id": "mixkit-125",
+      "title": "Small green leaves",
+      "url": "https://mixkit.co/free-stock-video/small-green-leaves-125/",
+      "tags": [
+        "green leaves",
+        "plant",
+        "close-up",
+        "wind"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 11,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-14",
+      "fit": "plant introduction / botanical detail"
+    },
+    {
+      "id": "mixkit-100925",
+      "title": "Water Droplets on Green Bush",
+      "url": "https://mixkit.co/free-stock-video/water-droplets-on-green-bush-100925/",
+      "tags": [
+        "water",
+        "green leaves",
+        "vertical",
+        "macro"
+      ],
+      "orientation": "portrait",
+      "duration_seconds": 11,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-14",
+      "fit": "freshness / plant care"
+    },
+    {
+      "id": "mixkit-3737",
+      "title": "Green leaves in detail view",
+      "url": "https://mixkit.co/free-stock-video/green-leaves-in-detail-view-3737/",
+      "tags": [
+        "green leaves",
+        "backlight",
+        "vertical",
+        "macro"
+      ],
+      "orientation": "portrait",
+      "duration_seconds": 12,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-14",
+      "fit": "plant structure / botanical education"
+    },
+    {
+      "id": "mixkit-94",
+      "title": "Green leaves closeup",
+      "url": "https://mixkit.co/free-stock-video/green-leaves-closeup-94/",
+      "tags": [
+        "green leaves",
+        "plant",
+        "extreme close-up",
+        "pan"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 28,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-14",
+      "fit": "plant details / general botanical b-roll"
+    },
+    {
+      "id": "mixkit-1873",
+      "title": "Leaves and branches of a tree",
+      "url": "https://mixkit.co/free-stock-video/leaves-and-branches-of-a-tree-1873/",
+      "tags": [
+        "leaves",
+        "branches",
+        "nature",
+        "sunlight"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 15,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-14",
+      "fit": "natural atmosphere / seasonal context"
+    }
+  ],
+  "rejected_examples": [
+    {
+      "id": "mixkit-22268",
+      "title": "Brewing hot fruit tea",
+      "url": "https://mixkit.co/free-stock-video/brewing-hot-fruit-tea-22268/",
+      "reason": "Free download is explicitly Restricted License / personal use only; not approved for a business Instagram reel."
+    },
+    {
+      "id": "mixkit-20824",
+      "title": "Tea leaves drying",
+      "url": "https://mixkit.co/free-stock-video/tea-leaves-drying-20824/",
+      "reason": "Free download is explicitly Restricted License / personal use only; not approved for a business Instagram reel."
+    }
+  ]
+}
