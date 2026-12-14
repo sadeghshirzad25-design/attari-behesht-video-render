@@ -9,7 +9,7 @@ const clips=[
 {file:"pexels-5480231.mp4",kicker:"همراه شما در فسا",title:"عطاری بهشت",sub:"برای انتخابی آگاهانه‌تر، کنار شماییم."}
 ];
 const gold="#D8B66A",ivory="#F5F0E5";
-const rtl={fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif,direction:"rtl" as const,textAlign:"right" as const};
+const rtl={fontFamily:'"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif',direction:"rtl" as const,textAlign:"right" as const};
 const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
  const frame=useCurrentFrame(),{fps}=useVideoConfig();
  const enter=spring({frame,fps,config:{damping:18,stiffness:95,mass:.8}});
@@ -17,7 +17,7 @@ const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
  const lift=interpolate(enter,[0,1],[58,0]);
  const zoom=interpolate(frame,[0,90],[1.09,1]);
  return <AbsoluteFill>
-  <OffthreadVideo src={staticFile(item.file)} muted startFrom={0} style={{width:"100%",height:"100%",objectFit:"cover",transform:"scale("+zoom+")"}}/>
+  <OffthreadVideo src={staticFile("assets/"+item.file)} muted startFrom={0} style={{width:"100%",height:"100%",objectFit:"cover",transform:"scale("+zoom+")"}}/>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(7,18,12,.48),rgba(7,18,12,.04) 36%,rgba(5,14,9,.18) 54%,rgba(4,13,8,.91))"}}/>
   <AbsoluteFill style={{background:"linear-gradient(110deg,rgba(11,28,19,.24),transparent 58%,rgba(10,20,14,.18))"}}/>
   <div style={{position:"absolute",top:112,left:84,right:84,display:"flex",alignItems:"center",justifyContent:"space-between",color:ivory,...rtl}}>
@@ -45,5 +45,5 @@ const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
 };
 export const AttariReel:React.FC=()=> <AbsoluteFill style={{background:"#0A1710"}}>
  {clips.map((item,index)=><Sequence key={item.file} from={index*90} durationInFrames={90}><Scene item={item} index={index}/></Sequence>)}
- <Audio src={staticFile("voiceover.mp3")} volume={1}/>
+ <Audio src={staticFile("assets/voiceover.mp3")} volume={1}/>
 </AbsoluteFill>;

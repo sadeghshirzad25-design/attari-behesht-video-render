@@ -28,6 +28,10 @@ jobs:
           python -m pip install -r requirements-voice.txt
       - name: Download real Pexels footage and prepare Persian narration
         run: python create_free_stock_reel.py
+      - name: Stage Remotion public assets
+        run: |
+          mkdir -p public/assets
+          cp work/free-stock-reel/assets/* public/assets/
       - name: Install Remotion
         run: npm install
       - name: Render cinematic vertical reel
