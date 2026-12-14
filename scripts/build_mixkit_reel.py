@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Build a topic-specific Persian reel manifest from already validated Mixkit clips."""
+"""Build a topic-specific Persian reel manifest from already validated Mixkit clips.
+Voice timing guard: narration is deliberately compressed to fit the 18-second composition.
+"""
 from __future__ import annotations
 import asyncio, json, subprocess, sys
 from pathlib import Path
