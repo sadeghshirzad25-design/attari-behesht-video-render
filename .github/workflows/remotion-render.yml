@@ -1,0 +1,58 @@
+name: Render Attari Behesht with Remotion
+on:
+  push:
+    branches: [remotion-editorial-v1]
+    paths: ["src/**","package.json","package-lock.json","remotion.config.ts",".github/workflows/remotion-render.yml","create_free_stock_reel.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: attari-remotion-editorial
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system tools and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install -r requirements-voice.txt
+      - name: Download real Pexels footage and prepare Persian narration
+        run: python create_free_stock_reel.py
+      - name: Install Remotion
+        run: npm install
+      - name: Render cinematic vertical reel
+        run: npx remotion render src/index.tsx AttariReel work/free-stock-reel/attari-behesht-remotion.mp4 --codec=h264 --crf=18
+      - name: Validate MP4
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/free-stock-reel/attari-behesht-remotion.mp4 > work/free-stock-reel/remotion-probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("work/free-stock-reel/remotion-probe.json").read_text())
+          v=next(x for x in d["streams"] if x["codec_type"]=="video")
+          a=next(x for x in d["streams"] if x["codec_type"]=="audio")
+          assert (v["width"],v["height"])==(1080,1920),v
+          assert a["codec_name"]=="aac",a
+          assert float(d["format"]["duration"])>=17
+          print("Remotion render validated:",d["format"]["duration"],"seconds")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-remotion-editorial
+          path: |
+            work/free-stock-reel/attari-behesht-remotion.mp4
+            work/free-stock-reel/ATTRIBUTION.json
+            work/free-stock-reel/remotion-probe.json
+          if-no-files-found: error
+          retention-days: 7
