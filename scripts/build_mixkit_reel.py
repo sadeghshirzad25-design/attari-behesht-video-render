@@ -22,11 +22,11 @@ SCENES=[
  {"file":"mixkit-94.mp4","kicker":"انتخاب آگاهانه از شناخت شروع می‌شود","title":"عطاری بهشت","sub":"برای شناخت بهتر گیاهان و انتخاب مسئولانه، همراه شما هستیم.","spoken":"برای انتخاب آگاهانه‌تر، عطاری بهشت در کنار شماست.","tag":"همراه شما"},
 ]
 NARRATION=("برای انتخاب درست، گیاه را بشناسیم. "
-"نام و مشخصاتش را بررسی کنیم. "
-"برگ، گل و ریشه یکسان نیستند. "
-"روش آماده‌سازی را درست یاد بگیریم. "
-"طبیعی بودن، همیشه به معنی بی‌خطر بودن نیست. "
-"عطاری بهشت؛ همراه انتخاب آگاهانه.")
+"نام و مشخصات را بررسی کنیم. "
+"برگ، گل و ریشه متفاوت‌اند. "
+"روش آماده‌سازی را بدانیم. "
+"طبیعی، همیشه بی‌خطر نیست. "
+"عطاری بهشت؛ انتخاب آگاهانه.")
 
 async def main():
     if not REPORT.is_file():
@@ -45,7 +45,7 @@ async def main():
         if not clip.is_file() or clip.stat().st_size<100_000:
             raise RuntimeError(f"Validated scene clip is missing: {clip}")
     voice=ASSETS/"voiceover.mp3"
-    await edge_tts.Communicate(text=NARRATION,voice="fa-IR-FaridNeural",rate="+8%",volume="+0%").save(str(voice))
+    await edge_tts.Communicate(text=NARRATION,voice="fa-IR-FaridNeural",rate="+12%",volume="+0%").save(str(voice))
     if not voice.is_file() or voice.stat().st_size<1024:
         raise RuntimeError("Persian voice-over generation failed.")
     duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(voice)],text=True).strip())
