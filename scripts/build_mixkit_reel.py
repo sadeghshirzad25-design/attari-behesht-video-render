@@ -19,12 +19,12 @@ SCENES=[
  {"file":"mixkit-5028.mp4","kicker":"یک نکته مهم","title":"مصرف بیشتر، بهتر نیست","sub":"مقدار و شرایط مصرف را جدی بگیریم؛ طبیعی بودن به معنی بی‌خطر بودن نیست.","spoken":"طبیعی بودن به معنی بی‌خطر بودن برای همه نیست.","tag":"احتیاط"},
  {"file":"mixkit-94.mp4","kicker":"انتخاب آگاهانه از شناخت شروع می‌شود","title":"عطاری بهشت","sub":"برای شناخت بهتر گیاهان و انتخاب مسئولانه، همراه شما هستیم.","spoken":"برای انتخاب آگاهانه‌تر، عطاری بهشت در کنار شماست.","tag":"همراه شما"},
 ]
-NARRATION=("برای انتخاب درست، اول باید خود گیاه را بشناسیم. "
-"نام گیاه و مشخصات محصول را دقیق بررسی کنیم. "
-"برگ، گل و ریشه را نباید یکسان در نظر گرفت. "
-"روش آماده‌سازی را از منبع معتبر و آگاه بپرسیم. "
-"طبیعی بودن به معنی بی‌خطر بودن برای همه نیست. "
-"برای انتخاب آگاهانه‌تر، عطاری بهشت در کنار شماست.")
+NARRATION=("برای انتخاب درست، گیاه را بشناسیم. "
+"نام و مشخصاتش را بررسی کنیم. "
+"برگ، گل و ریشه یکسان نیستند. "
+"روش آماده‌سازی را درست یاد بگیریم. "
+"طبیعی بودن، همیشه به معنی بی‌خطر بودن نیست. "
+"عطاری بهشت؛ همراه انتخاب آگاهانه.")
 
 async def main():
     if not REPORT.is_file():
@@ -43,11 +43,11 @@ async def main():
         if not clip.is_file() or clip.stat().st_size<100_000:
             raise RuntimeError(f"Validated scene clip is missing: {clip}")
     voice=ASSETS/"voiceover.mp3"
-    await edge_tts.Communicate(text=NARRATION,voice="fa-IR-FaridNeural",rate="-4%",volume="+0%").save(str(voice))
+    await edge_tts.Communicate(text=NARRATION,voice="fa-IR-FaridNeural",rate="+8%",volume="+0%").save(str(voice))
     if not voice.is_file() or voice.stat().st_size<1024:
         raise RuntimeError("Persian voice-over generation failed.")
     duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(voice)],text=True).strip())
-    if duration>20.5:
+    if duration>18.0:
         raise RuntimeError(f"Voice-over is too long for the 18-second reel: {duration:.2f}s")
     props={"scenes":SCENES,"voiceover":"assets/voiceover.mp3"}
     OUT.write_text(json.dumps(props,ensure_ascii=False,indent=2),encoding="utf-8")
