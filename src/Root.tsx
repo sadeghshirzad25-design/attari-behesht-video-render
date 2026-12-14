@@ -1,12 +1,12 @@
 import React from "react";
 import {AbsoluteFill,Audio,Img,OffthreadVideo,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
 const clips=[
-{file:"pexels-7234465.mp4",kicker:"نگاهی نزدیک به طبیعت",title:"سلامتی از دل طبیعت",sub:"هر انتخاب خوب، با شناخت آغاز می‌شود.",spoken:"گیاهان دارویی، بخشی از میراث ارزشمند طبیعت‌اند.",tag:"شناخت"},
-{file:"pexels-7525923.mp4",kicker:"دانش پیش از مصرف",title:"گیاه را بشناسیم",sub:"کیفیت، روش آماده‌سازی و مقدار مصرف مهم‌اند.",spoken:"از برگ‌های تازه تا دمنوش‌های گیاهی،",tag:"آگاهی"},
-{file:"pexels-6095594.mp4",kicker:"آیین آرام دم‌آوری",title:"از گیاه تا دمنوش",sub:"جزئیات کوچک، تجربه‌ای متفاوت می‌سازند.",spoken:"هر انتخابی شناخت می‌خواهد.",tag:"دمنوش"},
-{file:"pexels-5480206.mp4",kicker:"انتخاب متناسب با نیاز",title:"با حوصله انتخاب کنید",sub:"نیاز بدن و شرایط هر فرد یکسان نیست.",spoken:"در عطاری بهشت، آگاهانه انتخاب کنید",tag:"انتخاب"},
-{file:"pexels-5480208.mp4",kicker:"میراث ارزشمند طبیعت",title:"ساده، اصیل، آگاهانه",sub:"طبیعت الهام‌بخش است؛ شناخت، راهنمای ماست.",spoken:"و پیش از مصرف،",tag:"طبیعت"},
-{file:"pexels-5480231.mp4",kicker:"همراه شما در فسا",title:"عطاری بهشت",sub:"برای انتخابی آگاهانه‌تر، کنار شماییم.",spoken:"روش درست استفاده را بشناسید.",tag:"همراه شما"}];
+{file:"pexels-7234465.mp4",kicker:"عطر میوه‌های زمستانی",title:"به تازه؛ فراتر از مربا",sub:"یک نوشیدنی ساده و خوش‌عطر برای روزهای سرد.",spoken:"به تازه فقط برای مربا نیست.",tag:"به تازه"},
+{file:"pexels-7525923.mp4",kicker:"یک ترکیب ساده",title:"به تازه و آب داغ",sub:"چند برش به تازه را با آب داغ دم کنید.",spoken:"با عطر طبیعی و طعمی دل‌نشین،",tag:"دم‌آوری"},
+{file:"pexels-6095594.mp4",kicker:"زمان بدهید تا عطر آزاد شود",title:"چند دقیقه صبر کنید",sub:"دمای آب و زمان دم‌آوری، طعم نهایی را تغییر می‌دهد.",spoken:"برای عطر بهتر، فرصت دم‌کشیدن بدهید.",tag:"عطر"},
+{file:"pexels-5480206.mp4",kicker:"یک نکته مهم",title:"خوراکی است، نه دارو",sub:"برای درمان بیماری، به نوشیدنی‌ها تکیه نکنید.",spoken:"در مصرف خوراکی هم آگاهانه آگاهی کنید",tag:"انتخاب"},
+{file:"pexels-5480208.mp4",kicker:"پیش از آماده‌سازی",title:"به را بشویید و دانه‌ها را جدا کنید",sub:"از میوه سالم و مناسب مصرف خوراکی استفاده کنید.",spoken:"یک یادآوری:",tag:"نکته"},
+{file:"pexels-5480231.mp4",kicker:"برای انتخابی آگاهانه‌تر",title:"عطاری بهشت",sub:"برای انتخابی آگاهانه‌تر، کنار شماییم.",spoken:"نوشیدنی دل‌چسب؛ نه درمان بیماری.",tag:"همراه شما"}];
 const gold="#D8B66A",ivory="#F5F0E5",deep="#0A1710";
 const rtl={fontFamily:'"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif',direction:"rtl" as const,textAlign:"right" as const};
 const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
