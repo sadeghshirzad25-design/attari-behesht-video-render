@@ -1,8 +1,6 @@
 name: Render Attari Behesht with Remotion
 on:
-  push:
-    branches: [remotion-editorial-v1]
-    paths: ["src/**","package.json","package-lock.json","remotion.config.ts",".github/workflows/remotion-render.yml","create_free_stock_reel.py","scripts/**"]
+  # Legacy Pexels renderer is manual-only; new topic-specific reels use Mixkit validation workflow.
   workflow_dispatch:
 permissions:
   contents: read
