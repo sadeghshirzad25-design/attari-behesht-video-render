@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "policy": "An asset ID or source URL recorded here must never be selected again for a new reel. Historical Pexels footage is blocked even if a new caption is written.",
+  "used": [
+    {
+      "id": "pexels-7234465",
+      "source": "Pexels",
+      "reason": "legacy footage used by fixed quince-tea reel pipeline"
+    },
+    {
+      "id": "pexels-7525923",
+      "source": "Pexels",
+      "reason": "legacy footage used by fixed quince-tea reel pipeline"
+    },
+    {
+      "id": "pexels-6095594",
+      "source": "Pexels",
+      "reason": "legacy footage used by fixed quince-tea reel pipeline"
+    },
+    {
+      "id": "pexels-5480206",
+      "source": "Pexels",
+      "reason": "legacy footage used by fixed quince-tea reel pipeline"
+    },
+    {
+      "id": "pexels-5480208",
+      "source": "Pexels",
+      "reason": "legacy footage used by fixed quince-tea reel pipeline"
+    },
+    {
+      "id": "pexels-5480231",
+      "source": "Pexels",
+      "reason": "legacy footage used by fixed quince-tea reel pipeline"
+    }
+  ]
+}
