@@ -1,5 +1,12 @@
 name: Validate Mixkit commercial footage
 on:
+  push:
+    branches: [remotion-editorial-v1]
+    paths:
+      - ".github/workflows/mixkit-validation.yml"
+      - "scripts/validate_mixkit_assets.py"
+      - "assets/mixkit_catalog.json"
+      - "assets/used_assets.json"
   workflow_dispatch:
 permissions:
   contents: read
