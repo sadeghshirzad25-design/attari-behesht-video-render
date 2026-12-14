@@ -1,34 +1,72 @@
-name: Validate Mixkit commercial footage
+name: Validate and preview Mixkit reel
 on:
   push:
     branches: [remotion-editorial-v1]
     paths:
       - ".github/workflows/mixkit-validation.yml"
       - "scripts/validate_mixkit_assets.py"
+      - "scripts/build_mixkit_reel.py"
       - "assets/mixkit_catalog.json"
       - "assets/used_assets.json"
+      - "src/Root.tsx"
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  validate:
+  validate-and-render:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           ref: remotion-editorial-v1
-      - name: Install ffmpeg
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install video tools and Persian voice dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg
-      - name: Verify individual licenses and download curated clips
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install -r requirements-voice.txt
+      - name: Verify individual Mixkit commercial licenses and download clips
         run: python scripts/validate_mixkit_assets.py
+      - name: Build topic-specific Persian scene manifest and narration
+        run: python scripts/build_mixkit_reel.py
+      - name: Stage verified footage, narration, and official logo
+        run: |
+          mkdir -p public/assets
+          cp work/mixkit-validation/assets/*.mp4 public/assets/
+          cp work/mixkit-validation/assets/voiceover.mp3 public/assets/
+          base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
+      - name: Install Remotion
+        run: npm install
+      - name: Render six-scene botanical awareness preview
+        run: npx remotion render src/index.tsx AttariReel work/mixkit-validation/attari-behesht-mixkit-preview.mp4 --props=work/mixkit-validation/reel-props.json --codec=h264 --crf=18
+      - name: Validate preview MP4
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/mixkit-validation/attari-behesht-mixkit-preview.mp4 > work/mixkit-validation/remotion-probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("work/mixkit-validation/remotion-probe.json").read_text())
+          v=next(x for x in d["streams"] if x["codec_type"]=="video")
+          a=next(x for x in d["streams"] if x["codec_type"]=="audio")
+          assert (v["width"],v["height"])==(1080,1920),v
+          assert a["codec_name"]=="aac",a
+          assert 17 <= float(d["format"]["duration"]) <= 20
+          print("Mixkit preview validated:",d["format"]["duration"],"seconds")
+          PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mixkit-commercial-footage-validation
+          name: attari-behesht-mixkit-preview
           path: |
-            work/mixkit-validation/assets/*.mp4
+            work/mixkit-validation/attari-behesht-mixkit-preview.mp4
+            work/mixkit-validation/ATTRIBUTION.json
             work/mixkit-validation/validation_report.json
+            work/mixkit-validation/reel-props.json
+            work/mixkit-validation/remotion-probe.json
           if-no-files-found: error
           retention-days: 7
