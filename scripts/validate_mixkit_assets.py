@@ -51,7 +51,7 @@ def video_url_from_page(html: str, page_url: str) -> str:
                     return url
     # Some Mixkit vertical pages expose the MP4 URL in page metadata/inline data rather than JSON-LD.
     normalized = html.replace("\\\\/", "/").replace("\\/", "/").replace("&amp;", "&")
-    candidates = re.findall(r"https?://assets\.mixkit\.co/[^""'\s<>\\]+?\.mp4(?:\?[^""'\s<>\\]*)?", normalized, flags=re.I)
+    candidates = re.findall(r"""https?://assets\.mixkit\.co/[^"'\s<>]+?\.mp4(?:\?[^"'\s<>]*)?""", normalized, flags=re.I)
     for candidate in candidates:
         candidate = unescape(candidate).rstrip(").,;")
         if candidate.startswith("https://assets.mixkit.co/"):
