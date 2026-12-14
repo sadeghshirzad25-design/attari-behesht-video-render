@@ -60,6 +60,11 @@ jobs:
           assert 17 <= float(d["format"]["duration"]) <= 20
           print("Mixkit preview validated:",d["format"]["duration"],"seconds")
           PY
+      - name: Save QC-passed reel as Zernio Instagram draft (never publish)
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ENABLE_ZERNIO_DRAFTS: "true"
+        run: python scripts/create_zernio_draft.py
       - uses: actions/upload-artifact@v4
         with:
           name: attari-behesht-mixkit-preview
