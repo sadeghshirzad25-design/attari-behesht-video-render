@@ -9,6 +9,7 @@ on:
       - "assets/mixkit_catalog.json"
       - "assets/used_assets.json"
       - "src/Root.tsx"
+      - "content/influenza-cold-series-fa.json"
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,7 +34,7 @@ jobs:
           python -m pip install -r requirements-voice.txt
       - name: Verify individual Mixkit commercial licenses and download clips
         run: python scripts/validate_mixkit_assets.py
-      - name: Build topic-specific Persian scene manifest and narration
+      - name: Build Persian influenza awareness scene manifest and narration
         run: python scripts/build_mixkit_reel.py
       - name: Stage verified footage, narration, and official logo
         run: |
@@ -43,7 +44,7 @@ jobs:
           base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
       - name: Install Remotion
         run: npm install
-      - name: Render six-scene botanical awareness preview
+      - name: Render six-scene influenza awareness preview
         run: npx remotion render src/index.tsx AttariReel work/mixkit-validation/attari-behesht-mixkit-preview.mp4 --props=work/mixkit-validation/reel-props.json --codec=h264 --crf=18
       - name: Validate preview MP4
         run: |
