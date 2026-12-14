@@ -45,6 +45,10 @@ def request_json(url: str, method: str, payload: dict | None = None, token: str 
         raise RuntimeError(f"Zernio API returned HTTP {exc.code}: {detail}") from exc
 
 def main() -> int:
+    # Safety gate: do not hand off reels until topic-specific footage and scene QC are enabled.
+    if os.environ.get("ENABLE_ZERNIO_DRAFTS", "").strip().lower() != "true":
+        print("Zernio handoff is paused: topic-specific footage/QC pipeline is not yet enabled.")
+        return 0
     token = os.environ.get("ZERNIO_API_KEY", "").strip()
     if not token:
         print("ZERNIO_API_KEY is not configured; render completed, no Zernio draft was created.")
