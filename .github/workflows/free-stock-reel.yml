@@ -1,0 +1,69 @@
+name: Build Attari Behesht free-stock reel
+
+on:
+  push:
+    branches: [improve-motion-audio]
+    paths:
+      - "create_free_stock_reel.py"
+      - "render.py"
+      - "captions.py"
+      - "voiceover.py"
+      - ".github/workflows/free-stock-reel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: attari-free-stock-reel
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    name: Produce real-footage Persian reel (no paid API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out experimental renderer
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg, Persian fonts, and voice dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core
+          python -m pip install -r requirements-caption.txt
+          python -m pip install -r requirements-voice.txt
+      - name: Find and download openly licensed real video footage
+        run: python create_free_stock_reel.py
+      - name: Render vertical reel
+        run: |
+          python render.py --manifest work/free-stock-reel/job.json --output work/free-stock-reel/attari-behesht-reel.mp4
+      - name: Validate final video
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/free-stock-reel/attari-behesht-reel.mp4 > work/free-stock-reel/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("work/free-stock-reel/probe.json").read_text())
+          video = next(s for s in data["streams"] if s["codec_type"] == "video")
+          audio = next(s for s in data["streams"] if s["codec_type"] == "audio")
+          duration = float(data["format"]["duration"])
+          assert video["codec_name"] == "h264"
+          assert (video["width"], video["height"]) == (1080, 1920)
+          assert audio["codec_name"] == "aac"
+          assert duration >= 10, duration
+          print(f"Validated {duration:.1f}s 1080x1920 H.264/AAC reel.")
+          PY
+      - name: Upload reel and stock-footage attribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-free-stock-reel
+          path: |
+            work/free-stock-reel/attari-behesht-reel.mp4
+            work/free-stock-reel/ATTRIBUTION.json
+            work/free-stock-reel/probe.json
+          if-no-files-found: error
+          retention-days: 7

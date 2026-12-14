@@ -1,34 +1,48 @@
 # Attari Behesht Video Render
 
-A small FFmpeg rendering engine for assembling approved image and audio assets into vertical MP4 videos.
+An FFmpeg-based renderer for vertical social videos with mixed image/video scenes, motion, Persian captions, and voice-over.
 
-## Current status
-- Generic rendering code only; no private brand assets or customer records.
-- The first GitHub Actions workflow runs automated tests only.
-- No API keys, credentials, or external storage integration are included.
-- R2 transfer and remote dispatch are deferred until separately reviewed.
+## Current capabilities
+- 1080x1920 vertical MP4, 30 FPS, H.264/AAC.
+- Mixed image and video scenes in one reel.
+- Image scenes support subtle push-in, pull-out, or static motion.
+- Scene transitions support a short fade or a direct cut.
+- Persian RTL captions are rendered with Pillow/libraqm and Noto fonts.
+- Optional Iranian Persian voices: `fa-IR-FaridNeural` and `fa-IR-DilaraNeural`.
+- Rendering and voice generation do not publish to social accounts.
 
-## Local usage
-Requirements: Python 3.11+ and FFmpeg available on PATH.
-
-Create a JSON manifest like this and place the referenced media files under the manifest directory:
+## Mixed-media manifest
+Place every local asset inside the manifest directory:
 
     {
-      "images": [
-        {"path": "assets/scene-01.jpg", "duration": 4},
-        {"path": "assets/scene-02.jpg", "duration": 4}
+      "scenes": [
+        {"type": "video", "path": "assets/herb-closeup.mp4", "duration": 4},
+        {"type": "image", "path": "assets/product.jpg", "duration": 3, "motion": "push_in"},
+        {"type": "video", "path": "assets/shop-detail.mp4", "duration": 4}
       ],
-      "audio": "assets/voiceover.mp3"
+      "audio": "assets/voiceover.mp3",
+      "transition": "fade",
+      "captions": [
+        {"text": "انتخاب آگاهانه، قدمی برای سبک زندگی سالم", "start": 0.5, "duration": 3.0}
+      ]
     }
 
-Run:
+Supported scene types are `image` and `video`. Image scenes support `push_in`, `pull_out`, or `static`. The top-level transition is `fade` or `cut`. Every scene duration must be between 0.5 and 30 seconds. Local assets only; remote URLs are not fetched. Legacy manifests using the `images` array remain supported.
+
+## Local setup
+Install FFmpeg, Noto fonts, and Pillow with libraqm support:
+
+    python -m pip install -r requirements-caption.txt
+
+Render:
 
     python render.py --manifest job.json --output output/reel.mp4
 
-The renderer normalizes video to 1080x1920, 30 FPS, H.264/AAC, and writes MP4 fast-start metadata. Audio is optional. Remote URLs are not downloaded. Image and audio paths are restricted to files inside the manifest directory.
+## Persian voice-over
+Install `requirements-voice.txt` and run `voiceover.py` with either supported Iranian Persian voice. Edge TTS is a community integration and depends on external service availability.
 
-## GitHub Actions
-The workflow runs tests on pushes and pull requests to main, and manual dispatch. It has read-only repository permissions. It does not render or publish media.
+## CI
+Manual workflow dispatch also creates Persian voice samples. The main render test mixes a short synthetic video clip and an image, applies transitions and Persian captions, verifies output streams, and stores the MP4 artifact for three days.
 
 ## Safety
-Rendering is separate from publishing. No social account is connected. Every final video must be reviewed and explicitly approved before publication.
+No social account is connected to this renderer. No video or audio is published automatically. Use properly licensed assets and review every final output before publication.
