@@ -1,0 +1,27 @@
+name: Validate Mixkit commercial footage
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: remotion-editorial-v1
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+      - name: Verify individual licenses and download curated clips
+        run: python scripts/validate_mixkit_assets.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mixkit-commercial-footage-validation
+          path: |
+            work/mixkit-validation/assets/*.mp4
+            work/mixkit-validation/validation_report.json
+          if-no-files-found: error
+          retention-days: 7
