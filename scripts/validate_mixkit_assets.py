@@ -49,7 +49,14 @@ def video_url_from_page(html: str, page_url: str) -> str:
                     url = next((x for x in url if isinstance(x, str) and x), "")
                 if isinstance(url, str) and url.lower().split("?")[0].endswith((".mp4", ".mov", ".webm")):
                     return url
-    raise RuntimeError(f"No direct video URL found in structured metadata: {page_url}")
+    # Some Mixkit vertical pages expose the MP4 URL in page metadata/inline data rather than JSON-LD.
+    normalized = html.replace("\\\\/", "/").replace("\\/", "/").replace("&amp;", "&")
+    candidates = re.findall(r'https?://assets\\.mixkit\\.co/[^"\\'\\s<>\\\\]+?\\.mp4(?:\\?[^"\\'\\s<>\\\\]*)?', normalized, flags=re.I)
+    for candidate in candidates:
+        candidate = unescape(candidate).rstrip(").,;")
+        if candidate.startswith("https://assets.mixkit.co/"):
+            return candidate
+    raise RuntimeError(f"No direct video URL found in structured metadata or page source: {page_url}")
 
 def main() -> int:
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
