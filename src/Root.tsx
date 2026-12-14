@@ -1,12 +1,12 @@
 import React from "react";
 import {AbsoluteFill,Audio,Img,OffthreadVideo,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
 const clips=[
-{file:"pexels-7234465.mp4",kicker:"نگاهی نزدیک به طبیعت",title:"سلامتی از دل طبیعت",sub:"هر انتخاب خوب، با شناخت آغاز می‌شود.",tag:"شناخت"},
-{file:"pexels-7525923.mp4",kicker:"دانش پیش از مصرف",title:"گیاه را بشناسیم",sub:"کیفیت، روش آماده‌سازی و مقدار مصرف مهم‌اند.",tag:"آگاهی"},
-{file:"pexels-6095594.mp4",kicker:"آیین آرام دم‌آوری",title:"از گیاه تا دمنوش",sub:"جزئیات کوچک، تجربه‌ای متفاوت می‌سازند.",tag:"دمنوش"},
-{file:"pexels-5480206.mp4",kicker:"انتخاب متناسب با نیاز",title:"با حوصله انتخاب کنید",sub:"نیاز بدن و شرایط هر فرد یکسان نیست.",tag:"انتخاب"},
-{file:"pexels-5480208.mp4",kicker:"میراث ارزشمند طبیعت",title:"ساده، اصیل، آگاهانه",sub:"طبیعت الهام‌بخش است؛ شناخت، راهنمای ماست.",tag:"طبیعت"},
-{file:"pexels-5480231.mp4",kicker:"همراه شما در فسا",title:"عطاری بهشت",sub:"برای انتخابی آگاهانه‌تر، کنار شماییم.",tag:"همراه شما"}];
+{file:"pexels-7234465.mp4",kicker:"نگاهی نزدیک به طبیعت",title:"سلامتی از دل طبیعت",sub:"هر انتخاب خوب، با شناخت آغاز می‌شود.",spoken:"گیاهان دارویی، بخشی از میراث ارزشمند طبیعت‌اند.",tag:"شناخت"},
+{file:"pexels-7525923.mp4",kicker:"دانش پیش از مصرف",title:"گیاه را بشناسیم",sub:"کیفیت، روش آماده‌سازی و مقدار مصرف مهم‌اند.",spoken:"از برگ‌های تازه تا دمنوش‌های گیاهی،",tag:"آگاهی"},
+{file:"pexels-6095594.mp4",kicker:"آیین آرام دم‌آوری",title:"از گیاه تا دمنوش",sub:"جزئیات کوچک، تجربه‌ای متفاوت می‌سازند.",spoken:"هر انتخابی شناخت می‌خواهد.",tag:"دمنوش"},
+{file:"pexels-5480206.mp4",kicker:"انتخاب متناسب با نیاز",title:"با حوصله انتخاب کنید",sub:"نیاز بدن و شرایط هر فرد یکسان نیست.",spoken:"در عطاری بهشت، آگاهانه انتخاب کنید",tag:"انتخاب"},
+{file:"pexels-5480208.mp4",kicker:"میراث ارزشمند طبیعت",title:"ساده، اصیل، آگاهانه",sub:"طبیعت الهام‌بخش است؛ شناخت، راهنمای ماست.",spoken:"و پیش از مصرف،",tag:"طبیعت"},
+{file:"pexels-5480231.mp4",kicker:"همراه شما در فسا",title:"عطاری بهشت",sub:"برای انتخابی آگاهانه‌تر، کنار شماییم.",spoken:"روش درست استفاده را بشناسید.",tag:"همراه شما"}];
 const gold="#D8B66A",ivory="#F5F0E5",deep="#0A1710";
 const rtl={fontFamily:'"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif',direction:"rtl" as const,textAlign:"right" as const};
 const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
@@ -36,7 +36,7 @@ const Scene:React.FC<{item:typeof clips[number];index:number}>=({item,index})=>{
   <div style={{marginTop:18,fontSize:30,lineHeight:1.85,color:"rgba(250,246,236,.96)",fontWeight:500,maxWidth:870,textShadow:"0 3px 18px rgba(0,0,0,.45)"}}>{item.sub}</div>
   <div style={{marginTop:30,width:line,height:3,background:"linear-gradient(90deg,rgba(216,182,106,.12),"+gold+")",marginLeft:"auto"}}/>
  </div>
- <div style={{position:"absolute",bottom:96,left:76,right:76,display:"flex",justifyContent:"space-between",alignItems:"center",color:"rgba(245,240,229,.92)",fontSize:17,...rtl}}>
+ <div style={{position:"absolute",bottom:166,left:82,right:82,display:"flex",justifyContent:"center",opacity,transform:"translateY("+interpolate(enter,[0,1],[18,0])+"px)"}}><div style={{maxWidth:900,padding:"13px 28px",borderRadius:18,background:"rgba(7,19,12,.66)",border:"1px solid rgba(216,182,106,.48)",boxShadow:"0 10px 36px rgba(0,0,0,.22)",color:ivory,fontSize:27,lineHeight:1.75,fontWeight:700,textAlign:"center",direction:"rtl",fontFamily:'"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif'}}>{item.spoken}</div></div>\n <div style={{position:"absolute",bottom:96,left:76,right:76,display:"flex",justifyContent:"space-between",alignItems:"center",color:"rgba(245,240,229,.92)",fontSize:17,...rtl}}>
   <span>فسا · بلوار صاحب‌الزمان</span><span style={{direction:"ltr",fontFamily:"Arial,sans-serif",letterSpacing:1.2,fontSize:16}}>0917 555 0040</span><span style={{direction:"ltr",fontFamily:"Arial,sans-serif",letterSpacing:1.2,fontSize:14}}>ATTARI BEHESHT</span>
  </div>
  <div style={{position:"absolute",top:260,right:30,bottom:260,width:1,background:"rgba(216,182,106,.48)"}}/>
