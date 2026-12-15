@@ -12,8 +12,8 @@ OUT.mkdir(parents=True, exist_ok=True)
 CLIPS = [
     {"id": 13721415, "file": "manuscript.mp4", "creator": "Lina Kanaan", "page": "https://www.pexels.com/video/turning-pages-in-book-13721415/", "description": "Close-up of a book with Arabic script pages turning"},
     {"id": 30845605, "file": "walking.mp4", "creator": "Matthias Groeneveld", "page": "https://www.pexels.com/video/solitary-walk-in-misty-forest-at-dawn-30845605/", "description": "Solitary walk in misty forest at dawn"},
-    {"id": 7594023, "file": "food.mp4", "creator": "Miriam Alonso", "page": "https://www.pexels.com/video/woman-preparing-food-7594023/", "description": "Close-up of healthy food preparation"},
-    {"id": 855184, "file": "sleep.mp4", "creator": "Pixabay", "page": "https://www.pexels.com/video/girl-sitting-near-the-window-855184/", "description": "Quiet moment by a window at sunset"},
+    {"id": 7953037, "file": "food.mp4", "creator": "Thirdman", "page": "https://www.pexels.com/video/traditional-food-on-table-with-lighted-candles-7953037/", "description": "Cinematic traditional meal arranged on a table with candlelight"},
+    {"id": 38883117, "file": "sleep.mp4", "creator": "Javid Hashimov", "page": "https://www.pexels.com/video/sunlight-streaming-through-window-dust-particles-38883117/", "description": "Quiet atmospheric window light and dust particles for a restful room mood"},
 ]
 NARRATION = """هزار سال پیش، ابن‌سینا در کتاب قانون، دربارهٔ نگهداری تندرستی از چند اصل مهم سخن گفت.
 یکی از آن‌ها، حرکت و فعالیت متناسب با توان بدن بود؛ نه بی‌تحرکی و نه افراط.
@@ -47,6 +47,6 @@ async def main():
         raise RuntimeError("Persian narration audio is empty")
     attribution = [{"source":"Pexels","creator":c["creator"],"description":c["description"],"source_page":c["page"],"license":"Pexels License; verify current terms before commercial use"} for c in CLIPS]
     (OUT / "ATTRIBUTION.json").write_text(json.dumps(attribution,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("Prepared four stock clips and Persian voice-over.")
+    print("Prepared four topic-matched clips and Persian voice-over.")
 if __name__ == "__main__":
     asyncio.run(main())
