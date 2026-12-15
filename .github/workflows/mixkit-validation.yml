@@ -9,6 +9,8 @@ on:
       - "assets/mixkit_catalog.json"
       - "assets/used_assets.json"
       - "src/Root.tsx"
+      - "src/EditorialMotion.tsx"
+      - "src/index.tsx"
       - "content/influenza-cold-series-fa.json"
   workflow_dispatch:
     inputs:
@@ -78,7 +80,7 @@ jobs:
           path: |
             work/mixkit-validation/attari-behesht-mixkit-preview.mp4
             work/mixkit-validation/ATTRIBUTION.json
-            work/mixkit-validation/validation_report.json
+            work/mixkit-validation/validation-report.json
             work/mixkit-validation/reel-props.json
             work/mixkit-validation/remotion-probe.json
           if-no-files-found: error

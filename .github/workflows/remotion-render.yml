@@ -2,6 +2,12 @@ name: Render Attari Behesht with Remotion
 on:
   # Legacy Pexels renderer is manual-only; new topic-specific reels use Mixkit validation workflow.
   workflow_dispatch:
+    inputs:
+      create_zernio_draft:
+        description: "Create a Zernio draft after successful render"
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -47,11 +53,12 @@ jobs:
           assert (v["width"],v["height"])==(1080,1920),v
           assert a["codec_name"]=="aac",a
           assert float(d["format"]["duration"])>=17
-          print("Remotion render validated:",d["format"]["duration"],"seconds")
           PY
-      - name: Create Instagram Reel draft in Zernio (skips safely if key is absent)
+      - name: Create Instagram Reel draft in Zernio (never publish)
+        if: github.event_name == 'workflow_dispatch' && inputs.create_zernio_draft == true
         env:
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          ENABLE_ZERNIO_DRAFTS: "true"
         run: python scripts/create_zernio_draft.py
       - uses: actions/upload-artifact@v4
         with:
