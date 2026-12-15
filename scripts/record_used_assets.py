@@ -39,19 +39,30 @@ def main() -> int:
         raise RuntimeError("QC gate failed: rendered scene props do not match the validated footage.")
     history = json.loads(HISTORY.read_text(encoding="utf-8"))
     used = history.setdefault("used", [])
-    used_ids = {x.get("id") for x in used}
-    used_urls = {x.get("source_url") for x in used if x.get("source_url")}
+    reel_id = os.environ.get("ATTARI_REEL_ID", "").strip()
+    workflow_run_id = os.environ.get("GITHUB_RUN_ID", "")
+    commit_sha = os.environ.get("GITHUB_SHA", "")
     external_report = [x for x in report if x.get("source") in ("Mixkit", "Pexels")]
-    if any(x["id"] in used_ids or x.get("source_page") in used_urls for x in external_report):
-        raise RuntimeError("Refusing to record footage that already appears in the usage ledger.")
     now = datetime.now(timezone.utc).isoformat()
     for row in external_report:
+        existing = next((x for x in used if x.get("id") == row["id"] or x.get("source_url") == row.get("source_page")), None)
+        if existing:
+            same_unpublished_reel = (
+                reel_id and existing.get("reel_id") == reel_id
+                and existing.get("reuse_for_revision") is True
+            )
+            if not same_unpublished_reel:
+                raise RuntimeError(f"Refusing to reuse footage from another reel: {row['id']}")
+            existing["last_revision_workflow_run_id"] = workflow_run_id
+            existing["last_revision_commit_sha"] = commit_sha
+            existing["last_revised_at_utc"] = now
+            existing["revision_count"] = int(existing.get("revision_count", 0)) + 1
+            continue
         used.append({
             "id": row["id"], "source": row.get("source", "Mixkit"), "source_url": row["source_page"],
             "scene_role": row["scene_role"], "reason": "QC-passed Attari Behesht reel footage",
-            "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
-            "commit_sha": os.environ.get("GITHUB_SHA", ""),
-            "recorded_at_utc": now
+            "workflow_run_id": workflow_run_id, "commit_sha": commit_sha, "recorded_at_utc": now,
+            "reel_id": reel_id, "reuse_for_revision": bool(reel_id)
         })
     HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Recorded {len(external_report)} stock footage IDs after successful render QC; original motion graphics are not tracked as stock.")
