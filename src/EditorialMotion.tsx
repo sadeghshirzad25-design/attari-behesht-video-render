@@ -60,15 +60,46 @@ export const EditorialMotion: React.FC<Props> = ({index, frame, fps}) => {
         </div>;
       })}
     </div>}
-    {index === 3 && <div style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 26, width: "100%"}}>
-      <div style={{...card, flex: "0 1 560px", display: "flex", alignItems: "center", gap: 24}}>
-        <div style={{width: 76, height: 104, border: "3px solid rgba(216,182,106,.9)", borderTop: "0", borderRadius: "8px 8px 24px 24px",
-          background: "linear-gradient(180deg,rgba(216,182,106,.08),rgba(216,182,106,.34))", position: "relative", overflow: "hidden",
-          transform: `translateY(${Math.sin(frame/8)*5}px)`}}>
-          <div style={{position: "absolute", left: 0, right: 0, bottom: 0, height: `${38+Math.sin(frame/9)*5}%`,
-            background: "linear-gradient(180deg,rgba(216,182,106,.28),rgba(216,182,106,.72))"}}/>
+    {index === 3 && <div style={{position:"absolute",inset:-520,display:"flex",alignItems:"center",justifyContent:"center",overflow:"hidden",
+      background:"radial-gradient(ellipse at 50% 48%,rgba(36,79,51,.74),rgba(8,24,16,.22) 46%,transparent 72%)"}}>
+      {[0,1,2].map(i=><div key={i} style={{position:"absolute",width:560+i*190,height:560+i*190,borderRadius:"50%",
+        border:"1px solid rgba(216,182,106,"+(.25-i*.055)+")",transform:`rotate(${frame*(i%2===0?0.18:-0.12)+i*28}deg) scale(${1+Math.sin(frame/16+i)*.025})`,
+        boxShadow:"0 0 42px rgba(216,182,106,.055)"}}/>)}
+      <div style={{...card,position:"relative",zIndex:2,flex:"0 1 900px",padding:"54px 58px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:42,
+        borderRadius:34,background:"linear-gradient(135deg,rgba(18,47,31,.96),rgba(5,19,12,.94))",
+        boxShadow:"0 34px 100px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.12)"}}>
+        <div style={{flex:"1 1 auto"}}>
+          <div style={{...label,fontSize:24,marginBottom:16}}>مراقبت حمایتی</div>
+          <div style={{...headline,fontSize:54,lineHeight:1.55}}>استراحت و مایعات</div>
+          <div style={{marginTop:18,color:"rgba(245,240,229,.9)",fontSize:25,lineHeight:1.9}}>
+            در روزهای بیماری، بدن به استراحت و دریافت مایعات کافی نیاز دارد.
+          </div>
+          <div style={{display:"flex",gap:12,marginTop:26,flexWrap:"wrap"}}>
+            {["آب کافی","استراحت","ماندن در خانه"].map((x,i)=><span key={x} style={{padding:"11px 18px",borderRadius:99,
+              border:"1px solid rgba(216,182,106,.48)",background:"rgba(216,182,106,.08)",fontSize:20,color:ivory,
+              transform:`translateY(${Math.sin(frame/8+i)*4}px)`}}>{x}</span>)}
+          </div>
         </div>
-        <div><div style={label}>مراقبت حمایتی</div><div style={headline}>استراحت + مایعات</div></div>
+        <div style={{position:"relative",width:210,height:290,flex:"0 0 210px",display:"flex",alignItems:"center",justifyContent:"center",
+          transform:`translateY(${Math.sin(frame/10)*7}px) rotate(${Math.sin(frame/17)*1.5}deg)`}}>
+          <div style={{position:"absolute",width:230,height:230,borderRadius:"50%",border:"1px solid rgba(216,182,106,.26)",
+            boxShadow:"0 0 60px rgba(216,182,106,.13)",transform:`scale(${1+Math.sin(frame/13)*.045})`}}/>
+          <div style={{position:"absolute",top:42,left:52,width:108,height:178,border:"4px solid rgba(245,240,229,.88)",
+            borderTop:"0",borderRadius:"8px 8px 34px 34px",overflow:"hidden",
+            background:"linear-gradient(120deg,rgba(255,255,255,.18),rgba(255,255,255,.02) 42%,rgba(216,182,106,.12))",
+            boxShadow:"inset 0 0 25px rgba(255,255,255,.1),0 22px 50px rgba(0,0,0,.34)"}}>
+            <div style={{position:"absolute",left:0,right:0,bottom:0,height:`${54+Math.sin(frame/9)*4}%`,
+              background:"linear-gradient(180deg,rgba(240,202,123,.56),rgba(177,111,43,.9))",borderTop:"2px solid rgba(255,237,192,.78)"}}/>
+            {[0,1,2].map(i=><div key={i} style={{position:"absolute",top:14+i*18,left:18+i*24,width:3,height:42,
+              borderRadius:99,background:"rgba(255,247,225,.72)",opacity:.75-i*.14,
+              transform:`translateY(${-frame*.55-i*8}px) rotate(${(i-1)*12}deg)`}}/>)}
+          </div>
+          <div style={{position:"absolute",top:24,left:84,width:42,height:18,borderRadius:"50%",
+            background:"rgba(216,182,106,.18)",filter:"blur(10px)",transform:`translateY(${Math.sin(frame/7)*10}px)`}}/>
+          {[0,1,2,3].map(i=><div key={i} style={{position:"absolute",left:18+i*46,top:220+(i%2)*18,width:25,height:12,
+            borderRadius:"100% 0 100% 0",background:"linear-gradient(135deg,#B7C58B,#476B45)",
+            transform:`rotate(${i%2?34:-28}deg) translateY(${Math.sin(frame/8+i)*5}px)`,opacity:.9}}/>)}
+        </div>
       </div>
     </div>}
     {index === 4 && <div style={{...card, width: "100%", maxWidth: 820, margin: "0 auto", textAlign: "center", borderColor: "rgba(216,182,106,.72)"}}>
