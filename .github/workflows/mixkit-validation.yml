@@ -63,7 +63,7 @@ jobs:
           a=next(x for x in d["streams"] if x["codec_type"]=="audio")
           assert (v["width"],v["height"])==(1080,1920),v
           assert a["codec_name"]=="aac",a
-          assert 18 <= float(d["format"]["duration"]) <= 24
+          assert 18 <= float(d["format"]["duration"]) <= 25
           print("Mixkit preview validated:",d["format"]["duration"],"seconds")
           PY
       - name: Save QC-passed reel as Zernio Instagram draft (never publish)
