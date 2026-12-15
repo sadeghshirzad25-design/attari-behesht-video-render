@@ -11,6 +11,12 @@ on:
       - "src/Root.tsx"
       - "content/influenza-cold-series-fa.json"
   workflow_dispatch:
+    inputs:
+      create_zernio_draft:
+        description: "Create a Zernio draft after a successful preview"
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -61,6 +67,7 @@ jobs:
           print("Mixkit preview validated:",d["format"]["duration"],"seconds")
           PY
       - name: Save QC-passed reel as Zernio Instagram draft (never publish)
+        if: github.event_name == 'workflow_dispatch' && inputs.create_zernio_draft == true
         env:
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
           ENABLE_ZERNIO_DRAFTS: "true"
