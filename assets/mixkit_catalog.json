@@ -540,6 +540,126 @@
       "preferred_roles": [
         "medical_guidance"
       ]
+    },
+    {
+      "id": "mixkit-4524",
+      "title": "Little girl coughing loudly",
+      "url": "https://mixkit.co/free-stock-video/little-girl-coughing-loudly-4524/",
+      "tags": [
+        "child",
+        "girl",
+        "face",
+        "home",
+        "cold",
+        "health",
+        "virus",
+        "illness",
+        "cough",
+        "sick",
+        "fever",
+        "portrait"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 10,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-15",
+      "fit": "close-up cough / opening hook",
+      "preferred_roles": [
+        "opening"
+      ]
+    },
+    {
+      "id": "mixkit-4536",
+      "title": "Sick blonde little girl coughing",
+      "url": "https://mixkit.co/free-stock-video/sick-blonde-little-girl-coughing-4536/",
+      "tags": [
+        "child",
+        "girl",
+        "care",
+        "medicine",
+        "home",
+        "kid",
+        "bed",
+        "cold",
+        "health",
+        "illness",
+        "cough",
+        "sick",
+        "flu"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 15,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-15",
+      "fit": "flu-like illness and fever context",
+      "preferred_roles": [
+        "fever"
+      ]
+    },
+    {
+      "id": "mixkit-4538",
+      "title": "Little girl breathing from the mask of a vaporizer",
+      "url": "https://mixkit.co/free-stock-video/little-girl-breathing-from-the-mask-of-a-vaporizer-4538/",
+      "tags": [
+        "child",
+        "girl",
+        "care",
+        "home",
+        "kid",
+        "health",
+        "virus",
+        "breathing",
+        "illness",
+        "living room",
+        "cough",
+        "sick",
+        "fever",
+        "portrait"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 10,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-15",
+      "fit": "respiratory symptom visual",
+      "preferred_roles": [
+        "symptoms"
+      ]
+    },
+    {
+      "id": "mixkit-4554",
+      "title": "Female doctor visiting a sick girl",
+      "url": "https://mixkit.co/free-stock-video/female-doctor-visiting-a-sick-girl-4554/",
+      "tags": [
+        "child",
+        "woman",
+        "family",
+        "girl",
+        "care",
+        "doctor",
+        "medicine",
+        "medical",
+        "cold",
+        "health",
+        "virus",
+        "illness",
+        "patient",
+        "daughter",
+        "cough",
+        "sick",
+        "flu"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 15,
+      "license": "Mixkit Stock Video Free License",
+      "commercial_use_verified": true,
+      "verified_on": "2026-12-15",
+      "fit": "doctor consultation and clinician guidance",
+      "preferred_roles": [
+        "medical_guidance"
+      ]
     }
   ],
   "rejected_examples": [
