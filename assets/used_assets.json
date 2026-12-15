@@ -31,6 +31,66 @@
       "id": "pexels-5480231",
       "source": "Pexels",
       "reason": "legacy footage used by fixed quince-tea reel pipeline"
+    },
+    {
+      "id": "mixkit-4729",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/girl-in-a-car-coughing-with-face-mask-4729/",
+      "scene_role": "opening",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49467810429",
+      "commit_sha": "2913c17c2e50b9d96e72925eca3ec32a3ad028d7",
+      "recorded_at_utc": "2026-12-15T05:05:01.451529+00:00"
+    },
+    {
+      "id": "mixkit-4532",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/mother-checking-her-sick-sons-thermometer-4532/",
+      "scene_role": "fever",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49467810429",
+      "commit_sha": "2913c17c2e50b9d96e72925eca3ec32a3ad028d7",
+      "recorded_at_utc": "2026-12-15T05:05:01.451529+00:00"
+    },
+    {
+      "id": "mixkit-4734",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/man-at-a-fair-coughing-loudly-4734/",
+      "scene_role": "symptoms",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49467810429",
+      "commit_sha": "2913c17c2e50b9d96e72925eca3ec32a3ad028d7",
+      "recorded_at_utc": "2026-12-15T05:05:01.451529+00:00"
+    },
+    {
+      "id": "mixkit-4540",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/sick-girl-sheltered-while-drinking-a-tea-4540/",
+      "scene_role": "supportive_care",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49467810429",
+      "commit_sha": "2913c17c2e50b9d96e72925eca3ec32a3ad028d7",
+      "recorded_at_utc": "2026-12-15T05:05:01.451529+00:00"
+    },
+    {
+      "id": "mixkit-4582",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/doctor-at-home-consultation-4582/",
+      "scene_role": "medical_guidance",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49467810429",
+      "commit_sha": "2913c17c2e50b9d96e72925eca3ec32a3ad028d7",
+      "recorded_at_utc": "2026-12-15T05:05:01.451529+00:00"
+    },
+    {
+      "id": "mixkit-125",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/small-green-leaves-125/",
+      "scene_role": "botanical",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49467810429",
+      "commit_sha": "2913c17c2e50b9d96e72925eca3ec32a3ad028d7",
+      "recorded_at_utc": "2026-12-15T05:05:01.451529+00:00"
     }
   ]
 }
