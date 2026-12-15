@@ -6,7 +6,7 @@ on:
       scheduled_for:
         description: "Iran local date/time, YYYY-MM-DDTHH:mm:ss"
         required: true
-        default: "2026-12-16T18:30:00"
+        default: "2026-12-19T18:30:00"
         type: string
 
 permissions:
