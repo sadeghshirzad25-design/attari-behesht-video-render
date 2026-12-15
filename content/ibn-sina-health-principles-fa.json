@@ -1,0 +1,77 @@
+{
+  "project_id": "ibn-sina-health-principles-fa-v1",
+  "brand": "عطاری بهشت",
+  "format": {
+    "aspect_ratio": "9:16",
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "target_duration_seconds": 32
+  },
+  "status": "production_brief_only_not_rendered",
+  "publishing": {
+    "create_zernio_draft": false,
+    "publish": false
+  },
+  "editorial_note": "بازخوانی تاریخیِ محورهای حفظ‌الصحه در قانون ابن‌سینا؛ نه نقل‌قول مستقیم و نه توصیه درمانی امروزی.",
+  "visual_direction": {
+    "style": "premium cinematic editorial, restrained olive-green, warm ivory and antique-gold palette",
+    "avoid": [
+      "generic herb stock icons",
+      "cartoon illustrations",
+      "reused influenza footage",
+      "fake manuscript text",
+      "busy layouts",
+      "text in the top safe area"
+    ],
+    "assets": "Use licensed, topic-matched archival/manuscript, garden, walking, meal and restful-sleep visuals. Do not substitute unrelated product shots.",
+    "motion": "slow parallax, controlled push-ins, elegant line reveals, layered depth, subtle particles, no aggressive transitions",
+    "typography": "high-legibility Persian RTL typography; preserve correct shaping and punctuation"
+  },
+  "scenes": [
+    {
+      "id": "opening",
+      "duration": 6,
+      "visual": "Authentic old Persian medical manuscript / open folio in a quiet library, macro paper texture, warm directional light; avoid fabricated readable writing.",
+      "on_screen": "ابن‌سینا؛ سه اصل برای حفظ تندرستی",
+      "narration": "هزار سال پیش، ابن‌سینا در کتاب قانون، دربارهٔ نگهداری تندرستی از چند اصل مهم سخن گفت."
+    },
+    {
+      "id": "movement",
+      "duration": 6,
+      "visual": "Elegant cinematic footage of a person walking at a measured pace in a historical garden at dawn; face not identifiable.",
+      "on_screen": "حرکتِ متناسب",
+      "narration": "یکی از آن‌ها، حرکت و فعالیت متناسب با توان بدن بود؛ نه بی‌تحرکی و نه افراط."
+    },
+    {
+      "id": "food",
+      "duration": 6,
+      "visual": "Carefully styled seasonal food and water on a simple refined table; realistic food macro, no supplement/product packaging.",
+      "on_screen": "خوراکِ سنجیده",
+      "narration": "اصل دیگر، توجه به خوراک و نوشیدنی و رعایت اندازه و کیفیت آن‌ها بود."
+    },
+    {
+      "id": "sleep",
+      "duration": 6,
+      "visual": "Quiet bedroom at dusk, natural window light fading, folded linen, calm restful atmosphere; premium editorial cinematography.",
+      "on_screen": "نظمِ خواب و بیداری",
+      "narration": "خواب و بیداری منظم هم بخشی از تدبیر زندگی روزانه به شمار می‌آمد."
+    },
+    {
+      "id": "closing",
+      "duration": 8,
+      "visual": "Return to manuscript with elegant transition to official Attari Behesht logo; understated gold line animation.",
+      "on_screen": "میراث حکیمان؛ نگاهی آگاهانه به زندگی امروز",
+      "narration": "این‌ها بازخوانی تاریخی‌اند، نه نسخهٔ درمانی. برای شناخت بیشتر میراث حکیمان و دنیای گیاهان، همراه عطاری بهشت باشید."
+    }
+  ],
+  "quality_gate": [
+    "Check Persian RTL shaping and spelling frame-by-frame.",
+    "No captions or logo intrude into top safe area.",
+    "Each scene visual matches its narration; no repeated unrelated footage.",
+    "Voice is fa-IR and must be listened to before approval.",
+    "Music is licensed or generated, low under narration.",
+    "Export MP4 and ffprobe-check 1440x2560 or higher, 30fps, H.264/AAC.",
+    "Human visual review required; technical CI success alone is not approval."
+  ]
+}
