@@ -91,6 +91,66 @@
       "workflow_run_id": "49467810429",
       "commit_sha": "2913c17c2e50b9d96e72925eca3ec32a3ad028d7",
       "recorded_at_utc": "2026-12-15T05:05:01.451529+00:00"
+    },
+    {
+      "id": "mixkit-4799",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/boy-with-face-mask-coughs-and-rubs-his-eyes-4799/",
+      "scene_role": "opening",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49469202673",
+      "commit_sha": "1e3360bf6a5070bef9f849d8992c2d55e29dcb9a",
+      "recorded_at_utc": "2026-12-15T05:16:22.586919+00:00"
+    },
+    {
+      "id": "mixkit-4563",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/mother-attending-to-her-sick-daughter-4563/",
+      "scene_role": "fever",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49469202673",
+      "commit_sha": "1e3360bf6a5070bef9f849d8992c2d55e29dcb9a",
+      "recorded_at_utc": "2026-12-15T05:16:22.586919+00:00"
+    },
+    {
+      "id": "mixkit-4584",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/sick-girl-with-fever-is-cared-for-by-her-mom-4584/",
+      "scene_role": "symptoms",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49469202673",
+      "commit_sha": "1e3360bf6a5070bef9f849d8992c2d55e29dcb9a",
+      "recorded_at_utc": "2026-12-15T05:16:22.586919+00:00"
+    },
+    {
+      "id": "mixkit-4710",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/sick-little-girl-lying-on-a-sofa-4710/",
+      "scene_role": "supportive_care",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49469202673",
+      "commit_sha": "1e3360bf6a5070bef9f849d8992c2d55e29dcb9a",
+      "recorded_at_utc": "2026-12-15T05:16:22.586919+00:00"
+    },
+    {
+      "id": "mixkit-4834",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/therapist-in-his-office-talking-to-the-camera-4834/",
+      "scene_role": "medical_guidance",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49469202673",
+      "commit_sha": "1e3360bf6a5070bef9f849d8992c2d55e29dcb9a",
+      "recorded_at_utc": "2026-12-15T05:16:22.586919+00:00"
+    },
+    {
+      "id": "mixkit-3737",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/green-leaves-in-detail-view-3737/",
+      "scene_role": "botanical",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49469202673",
+      "commit_sha": "1e3360bf6a5070bef9f849d8992c2d55e29dcb9a",
+      "recorded_at_utc": "2026-12-15T05:16:22.586919+00:00"
     }
   ]
 }
