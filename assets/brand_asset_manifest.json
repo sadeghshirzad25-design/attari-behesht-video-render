@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "brand": "عطاری بهشت",
+  "status": "awaiting_verified_brand_assets",
+  "policy": {
+    "never_infer_product_identity_from_generic_botanical_stock": true,
+    "never_use_unidentified_drive_images": true,
+    "product_claims_require_owner_approved_product_photo": true,
+    "official_logo_must_be_exact_original_brand_file": true,
+    "commercial_stock_requires_item_level_license_verification": true,
+    "unverified_assets_must_not_enter_render_queue": true
+  },
+  "drive_library": {
+    "root_folder": "AttariBehesht_Media",
+    "product_photos_folder": "01_Product_Photos",
+    "official_logo_folder": "02_Official_Brand_Logo",
+    "botanicals_folder": "03_Botanicals_and_Ingredients",
+    "licenses_folder": "04_Licenses_and_Attributions"
+  },
+  "required_asset_fields": [
+    "asset_id",
+    "filename",
+    "drive_file_id",
+    "role",
+    "subject",
+    "source",
+    "rights_status",
+    "owner_approved",
+    "verified_on",
+    "allowed_topics"
+  ],
+  "allowed_roles": [
+    "official_logo",
+    "product_photo",
+    "ingredient_botanical",
+    "educational_broll"
+  ],
+  "assets": []
+}
