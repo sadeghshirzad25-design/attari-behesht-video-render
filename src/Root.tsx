@@ -49,6 +49,6 @@ const Scene:React.FC<{item:typeof defaultClips[number];index:number}>=({item,ind
  </AbsoluteFill>;
 };
 export const AttariReel:React.FC<{scenes?:typeof defaultClips;voiceover?:string}>=({scenes=defaultClips,voiceover="assets/voiceover.mp3"})=> <AbsoluteFill style={{background:deep}}>
- {scenes.map((item,index)=><Sequence key={item.file} from={index*90} durationInFrames={90}><Scene item={item} index={index}/></Sequence>)}
+ {scenes.map((item,index)=><Sequence key={item.file} from={index*120} durationInFrames={120}><Scene item={item} index={index}/></Sequence>)}
  <Audio src={staticFile(voiceover)} volume={1}/>
 </AbsoluteFill>;

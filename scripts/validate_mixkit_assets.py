@@ -67,7 +67,10 @@ def main() -> int:
     assets_dir.mkdir(parents=True, exist_ok=True)
     report = []
     # Deliberately validate a small curated batch before wiring it into production rendering.
-    selected = catalog["items"][:6]
+    selected_ids = {"mixkit-4729", "mixkit-4532", "mixkit-4734", "mixkit-4540", "mixkit-4582", "mixkit-100925"}
+    selected = [x for x in catalog["items"] if x["id"] in selected_ids]
+    if len(selected) != 6:
+        raise RuntimeError("The curated six-scene asset set is incomplete.")
     for item in selected:
         if item["id"] in used:
             raise RuntimeError(f"Asset already used/blocked: {item['id']}")

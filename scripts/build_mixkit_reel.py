@@ -14,18 +14,18 @@ REPORT=WORK/"validation_report.json"
 OUT=WORK/"reel-props.json"
 
 SCENES=[
- {"file":"mixkit-4729.mp4","kicker":"این روزها سرفه و تب زیاد شده","title":"سرماخوردگی یا آنفولانزا؟","sub":"این دو بیماری شبیه‌اند، اما یکی نیستند.","spoken":"سرماخوردگی و آنفولانزا یکی نیستند.","tag":"تفاوت را بدانیم"},
+ {"file":"mixkit-4729.mp4","kicker":"این روزها سرفه و تب زیاد شده","title":"سرماخوردگی یا آنفولانزا؟","sub":"این دو بیماری شبیه‌اند، اما یکی نیستند.","spoken":"سرماخوردگی و آنفولانزا شبیه‌اند، اما یکی نیستند.","tag":"تفاوت را بدانیم"},
  {"file":"mixkit-4532.mp4","kicker":"به شروع علائم توجه کنید","title":"شروع علائم یکسان نیست","sub":"سرماخوردگی اغلب تدریجی است؛ آنفولانزا معمولاً ناگهانی‌تر شروع می‌شود.","spoken":"سرماخوردگی اغلب تدریجی است؛ آنفولانزا ناگهانی‌تر.","tag":"شروع بیماری"},
- {"file":"mixkit-4734.mp4","kicker":"علائم را جدی بگیریم","title":"تب و بدن‌درد شدید","sub":"تب، بدن‌درد و خستگی شدید می‌توانند در آنفولانزا دیده شوند.","spoken":"تب و بدن‌درد شدید در آنفولانزا شایع‌اند.","tag":"علائم"},
- {"file":"mixkit-4540.mp4","kicker":"مراقبت حمایتی مهم است","title":"استراحت و مایعات","sub":"نوشیدن مایعات و استراحت به مراقبت هنگام بیماری کمک می‌کند.","spoken":"استراحت و نوشیدن مایعات را فراموش نکنیم.","tag":"مراقبت"},
- {"file":"mixkit-4582.mp4","kicker":"چه زمانی باید کمک بگیریم؟","title":"در گروه پرخطر هستید؟","sub":"برای سالمندان، بارداران و بیماران زمینه‌ای، تماس زودهنگام با پزشک مهم است.","spoken":"اگر پرخطر هستید، زود با پزشک تماس بگیرید.","tag":"هشدار"},
- {"file":"mixkit-4799.mp4","kicker":"از انتقال بیماری کم کنیم","title":"بهداشت تنفسی را رعایت کنیم","sub":"هنگام بیماری در خانه بمانیم و هنگام سرفه، دهان و بینی را بپوشانیم.","spoken":"برای محافظت از دیگران، بهداشت تنفسی را رعایت کنیم.","tag":"پیشگیری"}
+ {"file":"mixkit-4734.mp4","kicker":"علائم را جدی بگیریم","title":"تب و بدن‌درد شدید","sub":"تب، بدن‌درد و خستگی شدید می‌توانند در آنفولانزا دیده شوند.","spoken":"آنفولانزا می‌تواند با تب و بدن‌درد شدید همراه باشد.","tag":"علائم"},
+ {"file":"mixkit-4540.mp4","kicker":"مراقبت حمایتی مهم است","title":"استراحت و مایعات","sub":"نوشیدن مایعات، استراحت و ماندن در خانه هنگام بیماری مهم است.","spoken":"هنگام بیماری استراحت کنیم، مایعات کافی بنوشیم و در خانه بمانیم.","tag":"مراقبت"},
+ {"file":"mixkit-4582.mp4","kicker":"چه زمانی باید کمک بگیریم؟","title":"در گروه پرخطر هستید؟","sub":"سالمندان، بارداران و بیماران زمینه‌ای با شروع علائم زود با پزشک تماس بگیرند.","spoken":"اگر سالمند، باردار یا دارای بیماری زمینه‌ای هستید، زود با پزشک تماس بگیرید.","tag":"هشدار"},
+ {"file":"mixkit-100925.mp4","kicker":"گیاهان؛ همراه مراقبت آگاهانه","title":"گیاهی، اما نه جایگزین درمان","sub":"دمنوش‌ها جایگزین تشخیص یا درمان پزشکی نیستند.","spoken":"فرآورده‌های گیاهی جایگزین تشخیص یا درمان پزشکی نیستند.","tag":"عطاری بهشت"}
 ]
-NARRATION=("سرماخوردگی معمولاً تدریجی است؛ آنفولانزا ناگهانی. "
-"تب و بدن‌درد شدید را جدی بگیریم. "
-"استراحت و مایعات کمک می‌کند. "
-"افراد پرخطر زود با پزشک تماس بگیرند. "
-"هنگام سرفه دهان را بپوشانیم.")
+NARRATION=("سرماخوردگی و آنفولانزا شبیه هم‌اند، اما یکی نیستند. "
+"سرماخوردگی اغلب آرام و تدریجی شروع می‌شود؛ آنفولانزا معمولاً ناگهانی‌تر است و ممکن است با تب، بدن‌درد و خستگی شدید همراه باشد. "
+"از روی علائم به‌تنهایی نمی‌توان تشخیص قطعی داد. هنگام بیماری استراحت کنیم، مایعات کافی بنوشیم و در خانه بمانیم. "
+"سالمندان، زنان باردار و افراد دارای بیماری زمینه‌ای بهتر است با شروع علائم زود با پزشک تماس بگیرند. "
+"دمنوش و فرآورده‌های گیاهی جایگزین تشخیص یا درمان پزشکی نیستند. عطاری بهشت؛ انتخاب آگاهانه.")
 
 async def main():
     if not REPORT.is_file():
@@ -45,11 +45,14 @@ async def main():
             raise RuntimeError(f"Validated scene clip is missing: {clip}")
     voice=ASSETS/"voiceover.mp3"
     await edge_tts.Communicate(text=NARRATION,voice="fa-IR-FaridNeural",rate="+12%",volume="+0%").save(str(voice))
+    normalized=voice.with_name("voiceover-normalized.mp3")
+    subprocess.run(["ffmpeg","-y","-i",str(voice),"-af","loudnorm=I=-16:TP=-1.5:LRA=11","-ar","48000","-b:a","192k",str(normalized)],check=True,capture_output=True)
+    normalized.replace(voice)
     if not voice.is_file() or voice.stat().st_size<1024:
         raise RuntimeError("Persian voice-over generation failed.")
     duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(voice)],text=True).strip())
-    if duration>18.0:
-        raise RuntimeError(f"Voice-over is too long for the 18-second reel: {duration:.2f}s")
+    if duration>24.0:
+        raise RuntimeError(f"Voice-over is too long for the 24-second reel: {duration:.2f}s")
     props={"scenes":SCENES,"voiceover":"assets/voiceover.mp3"}
     OUT.write_text(json.dumps(props,ensure_ascii=False,indent=2),encoding="utf-8")
     attribution=[{"id":x["id"],"title":x["title"],"source_page":x["source_page"],"license":x["license"],"commercial_use_verified":True} for x in report]
