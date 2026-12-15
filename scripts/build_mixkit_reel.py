@@ -23,8 +23,8 @@ SCENES=[
 ]
 NARRATION=("سرماخوردگی اغلب تدریجی شروع می‌شود؛ آنفولانزا ناگهانی‌تر. "
 "تب و بدن‌درد شدید می‌تواند در آنفولانزا دیده شود. تشخیص قطعی فقط با علائم ممکن نیست. "
-"استراحت و نوشیدن مایعات مهم‌اند. افراد پرخطر زود با پزشک تماس بگیرند. "
-"تنگی نفس یا درد قفسه سینه؟ فوراً کمک پزشکی بگیرید. "
+"استراحت و مایعات مهم‌اند. افراد پرخطر زود با پزشک تماس بگیرند. "
+"تنگی نفس یا درد قفسه سینه؟ فوراً کمک بگیرید. "
 "دمنوش‌ها جایگزین تشخیص یا درمان پزشکی نیستند.")
 
 async def main():
@@ -44,7 +44,7 @@ async def main():
         if not clip.is_file() or clip.stat().st_size<100_000:
             raise RuntimeError(f"Validated scene clip is missing: {clip}")
     voice=ASSETS/"voiceover.mp3"
-    await edge_tts.Communicate(text=NARRATION,voice="fa-IR-FaridNeural",rate="+18%",volume="+0%").save(str(voice))
+    await edge_tts.Communicate(text=NARRATION,voice="fa-IR-FaridNeural",rate="+20%",volume="+0%").save(str(voice))
     normalized=voice.with_name("voiceover-normalized.mp3")
     subprocess.run(["ffmpeg","-y","-i",str(voice),"-af","loudnorm=I=-16:TP=-1.5:LRA=11","-ar","48000","-b:a","192k",str(normalized)],check=True,capture_output=True)
     normalized.replace(voice)
