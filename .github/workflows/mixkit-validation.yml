@@ -6,8 +6,8 @@ on:
       - ".github/workflows/mixkit-validation.yml"
       - "scripts/validate_mixkit_assets.py"
       - "scripts/build_mixkit_reel.py"
+      - "scripts/record_used_assets.py"
       - "assets/mixkit_catalog.json"
-      - "assets/used_assets.json"
       - "src/Root.tsx"
       - "src/EditorialMotion.tsx"
       - "src/index.tsx"
@@ -20,7 +20,10 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: attari-mixkit-preview
+  cancel-in-progress: false
 jobs:
   validate-and-render:
     runs-on: ubuntu-latest
@@ -40,7 +43,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
           python -m pip install -r requirements-voice.txt
-      - name: Verify individual Mixkit commercial licenses and download clips
+      - name: Select unused scene-role footage, verify individual licenses, and download
         run: python scripts/validate_mixkit_assets.py
       - name: Build Persian influenza awareness scene manifest and narration
         run: python scripts/build_mixkit_reel.py
@@ -68,6 +71,13 @@ jobs:
           assert 18 <= float(d["format"]["duration"]) <= 25
           print("Mixkit preview validated:",d["format"]["duration"],"seconds")
           PY
+      - name: Record footage usage only after QC passes
+        run: |
+          python scripts/record_used_assets.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/used_assets.json
+          git diff --cached --quiet || (git commit -m "chore: record QC-passed reel footage usage" && git push origin HEAD:remotion-editorial-v1)
       - name: Save QC-passed reel as Zernio Instagram draft (never publish)
         if: github.event_name == 'workflow_dispatch' && inputs.create_zernio_draft == true
         env:
@@ -80,7 +90,7 @@ jobs:
           path: |
             work/mixkit-validation/attari-behesht-mixkit-preview.mp4
             work/mixkit-validation/ATTRIBUTION.json
-            work/mixkit-validation/validation-report.json
+            work/mixkit-validation/validation_report.json
             work/mixkit-validation/reel-props.json
             work/mixkit-validation/remotion-probe.json
           if-no-files-found: error
