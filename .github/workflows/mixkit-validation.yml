@@ -46,6 +46,8 @@ jobs:
           sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
           python -m pip install -r requirements-voice.txt
       - name: Select unused scene-role footage, verify individual licenses, and download
+        env:
+          ATTARI_REEL_ID: influenza-cold-2026-12-15
         run: python scripts/validate_mixkit_assets.py
       - name: Build Persian influenza awareness scene manifest and narration
         run: python scripts/build_mixkit_reel.py
@@ -76,6 +78,8 @@ jobs:
       - name: Run audio, black-frame, and visual-review quality gate
         run: python scripts/quality_gate.py
       - name: Record footage usage only after QC passes
+        env:
+          ATTARI_REEL_ID: influenza-cold-2026-12-15
         run: |
           python scripts/record_used_assets.py
           git config user.name "github-actions[bot]"
