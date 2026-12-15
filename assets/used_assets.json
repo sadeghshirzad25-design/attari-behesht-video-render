@@ -160,7 +160,9 @@
       "reason": "QC-passed Attari Behesht reel footage",
       "workflow_run_id": "49475465836",
       "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
-      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00",
+      "reel_id": "influenza-cold-2026-12-15",
+      "reuse_for_revision": true
     },
     {
       "id": "pexels-6687852",
@@ -170,7 +172,9 @@
       "reason": "QC-passed Attari Behesht reel footage",
       "workflow_run_id": "49475465836",
       "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
-      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00",
+      "reel_id": "influenza-cold-2026-12-15",
+      "reuse_for_revision": true
     },
     {
       "id": "pexels-5239305",
@@ -180,7 +184,9 @@
       "reason": "QC-passed Attari Behesht reel footage",
       "workflow_run_id": "49475465836",
       "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
-      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00",
+      "reel_id": "influenza-cold-2026-12-15",
+      "reuse_for_revision": true
     },
     {
       "id": "pexels-6687848",
@@ -190,7 +196,9 @@
       "reason": "QC-passed Attari Behesht reel footage",
       "workflow_run_id": "49475465836",
       "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
-      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00",
+      "reel_id": "influenza-cold-2026-12-15",
+      "reuse_for_revision": true
     },
     {
       "id": "pexels-8313044",
@@ -200,7 +208,9 @@
       "reason": "QC-passed Attari Behesht reel footage",
       "workflow_run_id": "49475465836",
       "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
-      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00",
+      "reel_id": "influenza-cold-2026-12-15",
+      "reuse_for_revision": true
     },
     {
       "id": "mixkit-994",
@@ -210,7 +220,9 @@
       "reason": "QC-passed Attari Behesht reel footage",
       "workflow_run_id": "49475465836",
       "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
-      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00",
+      "reel_id": "influenza-cold-2026-12-15",
+      "reuse_for_revision": true
     },
     {
       "id": "mixkit-4524",
