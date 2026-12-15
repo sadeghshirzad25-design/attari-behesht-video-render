@@ -1,4 +1,5 @@
 name: Render Attari Behesht Ibn Sina Reel
+# Re-render after replacing abstract sleep footage with a bedroom scene.
 on:
   workflow_dispatch:
   push:
