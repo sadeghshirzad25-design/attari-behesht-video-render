@@ -1,6 +1,10 @@
 name: Render Attari Behesht Ibn Sina Reel
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ibn-sina-render.yml"
 permissions:
   contents: read
 concurrency:
