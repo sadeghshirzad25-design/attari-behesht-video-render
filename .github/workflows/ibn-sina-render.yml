@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/ibn-sina-render.yml"
+      - "scripts/create_ibn_sina_assets.py"
 permissions:
   contents: read
 concurrency:
