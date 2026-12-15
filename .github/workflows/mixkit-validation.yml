@@ -7,6 +7,7 @@ on:
       - "scripts/validate_mixkit_assets.py"
       - "scripts/build_mixkit_reel.py"
       - "scripts/record_used_assets.py"
+      - "scripts/create_zernio_draft.py"
       - "scripts/quality_gate.py"
       - "requirements-voice.txt"
       - "assets/mixkit_catalog.json"
@@ -91,6 +92,8 @@ jobs:
         env:
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
           ENABLE_ZERNIO_DRAFTS: "true"
+          ATTARI_REEL_ID: influenza-cold-2026-12-15
+          ATTARI_REEL_REVISION: "2"
         run: python scripts/create_zernio_draft.py
       - uses: actions/upload-artifact@v4
         with:
