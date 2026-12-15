@@ -95,6 +95,7 @@ export const EditorialMotion: React.FC<Props> = ({index, frame, fps}) => {
           {["نوشیدنی گرم", "انتخاب آگاهانه", "بدون ادعای درمان"].map((x, i) => <span key={x} style={{padding: "9px 15px", borderRadius: 99,
             border: "1px solid rgba(216,182,106,.48)", color: ivory, fontSize: 18, fontWeight: 800,
             background: "rgba(216,182,106,.08)", transform: `translateY(${Math.sin(frame/9+i)*3}px)`}}>{x}</span>)}
+        </div>
       </div>
       <div style={{position: "relative", width: 230, height: 280, flex: "0 0 230px", transform: `translateY(${Math.sin(frame/12)*6}px)`}}>
         <div style={{position: "absolute", right: 9, top: 96, width: 54, height: 62, border: `9px solid ${gold}`,
