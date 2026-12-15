@@ -211,6 +211,56 @@
       "workflow_run_id": "49475465836",
       "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
       "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+    },
+    {
+      "id": "mixkit-4524",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/little-girl-coughing-loudly-4524/",
+      "scene_role": "opening",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49492555519",
+      "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
+      "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00"
+    },
+    {
+      "id": "mixkit-4536",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/sick-blonde-little-girl-coughing-4536/",
+      "scene_role": "fever",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49492555519",
+      "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
+      "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00"
+    },
+    {
+      "id": "mixkit-4538",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/little-girl-breathing-from-the-mask-of-a-vaporizer-4538/",
+      "scene_role": "symptoms",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49492555519",
+      "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
+      "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00"
+    },
+    {
+      "id": "mixkit-4554",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/female-doctor-visiting-a-sick-girl-4554/",
+      "scene_role": "medical_guidance",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49492555519",
+      "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
+      "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00"
+    },
+    {
+      "id": "mixkit-5028",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/detailed-view-of-the-dry-herbs-of-a-desert-5028/",
+      "scene_role": "botanical",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49492555519",
+      "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
+      "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00"
     }
   ]
 }
