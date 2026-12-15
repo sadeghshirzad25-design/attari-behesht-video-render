@@ -2,7 +2,7 @@
   "catalog_version": 1,
   "checked_on": "2026-12-15",
   "source": "Mixkit public stock-video library",
-  "license_policy": "Only use individual clips whose detail page explicitly says 'Free Download' and 'commercial or personal use' under Mixkit Stock Video Free License. Reject every Restricted License clip.",
+  "license_policy": "Mixkit: use only individually verified Mixkit Stock Video Free License clips and reject Restricted License items. Pexels: use only individually checked pages marked Free, with the official Pexels License permitting commercial use; do not imply endorsement by depicted people. All downloads must pass MP4 signature and ffprobe checks.",
   "items": [
     {
       "id": "mixkit-4729",
@@ -119,7 +119,11 @@
       "license": "Mixkit Stock Video Free License",
       "commercial_use_verified": true,
       "verified_on": "2026-12-14",
-      "fit": "herb assortment / product knowledge"
+      "fit": "herb assortment / product knowledge",
+      "preferred_roles": [
+        "botanical"
+      ],
+      "download_test": "passed; MP4 signature verified via assets.mixkit.co"
     },
     {
       "id": "mixkit-5028",
@@ -372,6 +376,170 @@
       "verified_on": "2026-12-15",
       "fit": "medical guidance and clinician advice",
       "download_test": "passed"
+    },
+    {
+      "id": "pexels-6415285",
+      "source": "Pexels",
+      "title": "Adult man coughing against a dark background",
+      "url": "https://www.pexels.com/video/a-man-coughing-6415285/",
+      "download_url": "https://videos.pexels.com/video-files/6415285/6415285-hd_1920_1080_30fps.mp4",
+      "tags": [
+        "adult",
+        "man",
+        "cough",
+        "coughing",
+        "sick",
+        "flu",
+        "health",
+        "symptoms",
+        "illness"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 7.8,
+      "license": "Pexels License",
+      "commercial_use_verified": true,
+      "license_page": "https://www.pexels.com/license/",
+      "license_evidence": "Individual Pexels page marked Free; official Pexels License allows commercial use; verified 2026-12-15",
+      "verified_on": "2026-12-15",
+      "author": "Engin Akyurt",
+      "fit": "adult cough / opening hook",
+      "download_test": "passed; MP4 signature and 1920x1080 30fps verified",
+      "priority": 1000,
+      "preferred_roles": [
+        "opening"
+      ]
+    },
+    {
+      "id": "pexels-6687852",
+      "source": "Pexels",
+      "title": "Adult woman wrapped in a blanket while feeling unwell",
+      "url": "https://www.pexels.com/video/sick-woman-wearing-her-cardigan-6687852/",
+      "download_url": "https://videos.pexels.com/video-files/6687852/6687852-hd_1080_1920_25fps.mp4",
+      "tags": [
+        "adult",
+        "woman",
+        "sick",
+        "blanket",
+        "flu",
+        "cold",
+        "illness",
+        "resting",
+        "health",
+        "symptoms"
+      ],
+      "orientation": "portrait",
+      "duration_seconds": 16.08,
+      "license": "Pexels License",
+      "commercial_use_verified": true,
+      "license_page": "https://www.pexels.com/license/",
+      "license_evidence": "Individual Pexels page marked Free; official Pexels License allows commercial use; verified 2026-12-15",
+      "verified_on": "2026-12-15",
+      "author": "Pavel Danilyuk",
+      "fit": "adult flu-like malaise / fever context",
+      "download_test": "passed; MP4 signature and 1080x1920 25fps verified",
+      "priority": 1000,
+      "preferred_roles": [
+        "fever"
+      ]
+    },
+    {
+      "id": "pexels-5239305",
+      "source": "Pexels",
+      "title": "Adult woman with cold using a tissue while resting",
+      "url": "https://www.pexels.com/video/woman-under-flu-cleaning-her-nose-with-tissue-5239305/",
+      "download_url": "https://videos.pexels.com/video-files/5239305/5239305-hd_1920_1080_25fps.mp4",
+      "tags": [
+        "adult",
+        "woman",
+        "cold",
+        "tissue",
+        "runny nose",
+        "sick",
+        "flu",
+        "illness",
+        "resting",
+        "blanket"
+      ],
+      "orientation": "landscape",
+      "duration_seconds": 13.48,
+      "license": "Pexels License",
+      "commercial_use_verified": true,
+      "license_page": "https://www.pexels.com/license/",
+      "license_evidence": "Individual Pexels page marked Free; official Pexels License allows commercial use; verified 2026-12-15",
+      "verified_on": "2026-12-15",
+      "author": "Kaboompics",
+      "fit": "adult cold symptoms / tissue and runny nose",
+      "download_test": "passed; MP4 signature and 1920x1080 25fps verified",
+      "priority": 1000,
+      "preferred_roles": [
+        "symptoms"
+      ]
+    },
+    {
+      "id": "pexels-6687848",
+      "source": "Pexels",
+      "title": "Adult man comforting an unwell woman at home",
+      "url": "https://www.pexels.com/video/man-putting-a-blanket-on-a-sick-woman-6687848/",
+      "download_url": "https://videos.pexels.com/video-files/6687848/6687848-hd_1080_1920_25fps.mp4",
+      "tags": [
+        "adult",
+        "woman",
+        "man",
+        "care",
+        "blanket",
+        "sick",
+        "supportive care",
+        "resting",
+        "home care",
+        "comfort"
+      ],
+      "orientation": "portrait",
+      "duration_seconds": 24.08,
+      "license": "Pexels License",
+      "commercial_use_verified": true,
+      "license_page": "https://www.pexels.com/license/",
+      "license_evidence": "Individual Pexels page marked Free; official Pexels License allows commercial use; verified 2026-12-15",
+      "verified_on": "2026-12-15",
+      "author": "Pavel Danilyuk",
+      "fit": "supportive home care / adult comfort",
+      "download_test": "passed; MP4 signature and 1080x1920 25fps verified",
+      "priority": 1000,
+      "preferred_roles": [
+        "supportive_care"
+      ]
+    },
+    {
+      "id": "pexels-8313044",
+      "source": "Pexels",
+      "title": "Doctor and patient discussing health indoors",
+      "url": "https://www.pexels.com/video/video-of-woman-talking-to-a-doctor-8313044/",
+      "download_url": "https://videos.pexels.com/video-files/8313044/8313044-hd_1080_1920_30fps.mp4",
+      "tags": [
+        "doctor",
+        "patient",
+        "consultation",
+        "medical advice",
+        "healthcare",
+        "adult",
+        "medical professional",
+        "talking",
+        "clinic",
+        "vertical"
+      ],
+      "orientation": "portrait",
+      "duration_seconds": 10.5,
+      "license": "Pexels License",
+      "commercial_use_verified": true,
+      "license_page": "https://www.pexels.com/license/",
+      "license_evidence": "Individual Pexels page marked Free; official Pexels License allows commercial use; verified 2026-12-15",
+      "verified_on": "2026-12-15",
+      "author": "RDNE Stock project",
+      "fit": "doctor-patient consultation / medical guidance",
+      "download_test": "passed; MP4 signature and 1080x1920 30fps verified",
+      "priority": 1000,
+      "preferred_roles": [
+        "medical_guidance"
+      ]
     }
   ],
   "rejected_examples": [

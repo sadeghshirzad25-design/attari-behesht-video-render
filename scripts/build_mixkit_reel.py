@@ -45,7 +45,10 @@ async def main():
         if clip_id in used_ids:
             raise RuntimeError("Each scene must use a distinct footage asset.")
         used_ids.add(clip_id)
-        if row.get("license") != "Mixkit Stock Video Free License" or row.get("license_check") != "passed on individual detail page":
+        source = row.get("source", "Mixkit")
+        valid_mixkit = source == "Mixkit" and row.get("license") == "Mixkit Stock Video Free License" and row.get("license_check") == "passed on individual detail page"
+        valid_pexels = source == "Pexels" and row.get("license") == "Pexels License" and row.get("license_check", "").startswith("Pexels page marked Free; official commercial-use license verified")
+        if not (valid_mixkit or valid_pexels):
             raise RuntimeError(f"Scene asset has no verified commercial license: {clip_id}")
         if not clip.is_file() or clip.stat().st_size < 100_000:
             raise RuntimeError(f"Validated scene clip is missing: {clip}")
@@ -72,9 +75,10 @@ async def main():
     props = {"scenes": scenes, "voiceover": "assets/voiceover.mp3"}
     OUT.write_text(json.dumps(props, ensure_ascii=False, indent=2), encoding="utf-8")
     attribution = [
-        {"id":x["id"], "scene_role":x["scene_role"], "title":x["title"],
+        {"id":x["id"], "source":x.get("source", "Mixkit"), "author":x.get("author", ""),
+         "scene_role":x["scene_role"], "title":x["title"],
          "source_page":x["source_page"], "license":x["license"],
-         "commercial_use_verified":True}
+         "license_check":x["license_check"], "commercial_use_verified":True}
         for x in report
     ]
     (WORK / "ATTRIBUTION.json").write_text(

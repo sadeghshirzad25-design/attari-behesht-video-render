@@ -46,7 +46,7 @@ def main() -> int:
     now = datetime.now(timezone.utc).isoformat()
     for row in report:
         used.append({
-            "id": row["id"], "source": "Mixkit", "source_url": row["source_page"],
+            "id": row["id"], "source": row.get("source", "Mixkit"), "source_url": row["source_page"],
             "scene_role": row["scene_role"], "reason": "QC-passed Attari Behesht reel footage",
             "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
             "commit_sha": os.environ.get("GITHUB_SHA", ""),

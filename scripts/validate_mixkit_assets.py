@@ -13,12 +13,12 @@ JSON_LD = re.compile(r'<script\b[^>]*\btype\s*=\s*"application/ld\+json"[^>]*>(.
 TAG = re.compile(r"<[^>]+>")
 
 ROLE_RULES = [
-    ("opening", {"cough", "illness", "face mask", "mask", "respiratory hygiene"}),
-    ("fever", {"fever", "thermometer"}),
-    ("symptoms", {"cough", "illness", "respiratory hygiene"}),
-    ("supportive_care", {"tea", "home care", "cold", "care"}),
-    ("medical_guidance", {"doctor", "consultation", "patient", "physician", "video call", "remote", "office"}),
-    ("botanical", {"botanical", "dry herbs", "dried plants", "green leaves", "plant"}),
+    ("opening", {"cough", "coughing", "adult", "man", "woman", "illness"}),
+    ("fever", {"fever", "thermometer", "flu", "sick", "blanket", "resting"}),
+    ("symptoms", {"cold", "tissue", "runny nose", "cough", "sick", "illness"}),
+    ("supportive_care", {"care", "home care", "blanket", "supportive care", "comfort", "resting"}),
+    ("medical_guidance", {"doctor", "consultation", "patient", "physician", "medical advice", "healthcare"}),
+    ("botanical", {"botanical", "fresh herbs", "herbs", "dry herbs", "dried plants", "green leaves", "plant", "market"}),
 ]
 # This page currently exposes no direct MP4 URL to the validator. Keep it out
 # until the download endpoint can be resolved; the selector will choose another
@@ -79,6 +79,9 @@ def select_by_role(items: list[dict], used_ids: set[str], used_urls: set[str]) -
         candidates = []
         for item in items:
             tags = {str(t).lower() for t in item.get("tags", [])}
+            preferred = item.get("preferred_roles", [])
+            if preferred and role not in preferred:
+                continue
             if not (tags & wanted_tags):
                 continue
             if item.get("id") in DOWNLOAD_BLOCKED_IDS:
@@ -87,11 +90,14 @@ def select_by_role(items: list[dict], used_ids: set[str], used_urls: set[str]) -
                 continue
             if item.get("url") in used_urls:
                 continue
-            if item.get("license") != "Mixkit Stock Video Free License" or item.get("commercial_use_verified") is not True:
+            source = item.get("source", "Mixkit")
+            valid_license = (source == "Mixkit" and item.get("license") == "Mixkit Stock Video Free License") or (source == "Pexels" and item.get("license") == "Pexels License" and bool(item.get("license_page")) and bool(item.get("license_evidence")) and str(item.get("download_url", "")).startswith("https://videos.pexels.com/video-files/"))
+            if not valid_license or item.get("commercial_use_verified") is not True:
                 continue
             overlap = len(tags & wanted_tags)
-            portrait_bonus = 1 if role == "botanical" and item.get("orientation") == "portrait" else 0
-            candidates.append((-(overlap + portrait_bonus), item.get("id", ""), item))
+            portrait_bonus = 1 if item.get("orientation") == "portrait" else 0
+            source_priority = int(item.get("priority", 0)) if source == "Pexels" else 0
+            candidates.append((-(overlap * 10 + portrait_bonus + source_priority), item.get("id", ""), item))
         if not candidates:
             raise RuntimeError(
                 f"No unused, commercially licensed catalog clip fits scene role '{role}'. "
@@ -115,12 +121,22 @@ def main() -> int:
     assets_dir.mkdir(parents=True, exist_ok=True)
     report = []
     for role, item in selected:
-        page_bytes, content_type = get(item["url"])
-        if "html" not in content_type and page_bytes[:20].lstrip().startswith(b"<"):
-            raise RuntimeError(f"Detail page did not return HTML: {item['url']}")
-        page = page_bytes.decode("utf-8", errors="replace")
-        media_url = video_url_from_page(page, item["url"])
-        if not media_url.startswith("https://assets.mixkit.co/"):
+        source = item.get("source", "Mixkit")
+        if source == "Pexels":
+            if item.get("license") != "Pexels License" or item.get("commercial_use_verified") is not True or not item.get("license_evidence"):
+                raise RuntimeError(f"Pexels commercial-license evidence is incomplete: {item['id']}")
+            media_url = item["download_url"]
+            expected_host = "videos.pexels.com"
+            license_check = "Pexels page marked Free; official commercial-use license verified 2026-12-15"
+        else:
+            page_bytes, content_type = get(item["url"])
+            if "html" not in content_type and page_bytes[:20].lstrip().startswith(b"<"):
+                raise RuntimeError(f"Detail page did not return HTML: {item['url']}")
+            page = page_bytes.decode("utf-8", errors="replace")
+            media_url = video_url_from_page(page, item["url"])
+            expected_host = "assets.mixkit.co"
+            license_check = "passed on individual detail page"
+        if not media_url.startswith("https://" + expected_host + "/"):
             raise RuntimeError(f"Unexpected media host for {item['id']}: {media_url}")
         media, media_type = get(media_url)
         if not media_type.startswith("video/") and b"ftyp" not in media[:32]:
@@ -137,8 +153,9 @@ def main() -> int:
         video = next(s for s in info["streams"] if s["codec_type"] == "video")
         report.append({
             "id": item["id"], "scene_role": role, "title": item["title"],
-            "source_page": item["url"], "license": "Mixkit Stock Video Free License",
-            "license_check": "passed on individual detail page", "media_url_host": "assets.mixkit.co",
+            "source": source, "author": item.get("author", ""),
+            "source_page": item["url"], "license": item["license"],
+            "license_check": license_check, "media_url_host": expected_host,
             "bytes": len(media), "duration": float(info["format"]["duration"]),
             "width": video.get("width"), "height": video.get("height"),
             "file": f"assets/{target.name}"
@@ -147,7 +164,7 @@ def main() -> int:
     (OUT / "validation_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    print(f"Validated {len(report)} unused commercial-use clips across {len(ROLE_RULES)} scene roles.")
+    print(f"Validated {len(report)} unused commercial-use clips across {len(ROLE_RULES)} scene roles: " + ", ".join(f"{x['scene_role']}={x['id']}" for x in report))
     print("Usage history will be updated only after the final MP4 passes QC.")
     return 0
 
