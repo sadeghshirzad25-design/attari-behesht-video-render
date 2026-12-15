@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "brand": "عطاری بهشت",
-  "status": "awaiting_verified_brand_assets",
+  "status": "official_logo_verified_product_photos_pending",
   "policy": {
     "never_infer_product_identity_from_generic_botanical_stock": true,
     "never_use_unidentified_drive_images": true,
@@ -11,11 +11,11 @@
     "unverified_assets_must_not_enter_render_queue": true
   },
   "drive_library": {
-    "root_folder": "AttariBehesht_Media",
-    "product_photos_folder": "01_Product_Photos",
-    "official_logo_folder": "02_Official_Brand_Logo",
-    "botanicals_folder": "03_Botanicals_and_Ingredients",
-    "licenses_folder": "04_Licenses_and_Attributions"
+    "root_folder_id": "1zDtKBbovyG73wRaFeeBTzF5SL8fULYHY",
+    "product_photos_folder_id": "1GCstmTOG9MrlzpqjgEG0hPPL5JTdIODr",
+    "official_logo_folder_id": "1h5hZzONMbGnT_izo7ykg_aPMF5Kyt5Zl",
+    "botanicals_folder_id": "1E6BJO-ebCW0l7pSx3YaqFy0YclvsTmVi",
+    "licenses_folder_id": "1JJp9XF9PfvFQ8YiPMfTCA9HlcCmYL1jT"
   },
   "required_asset_fields": [
     "asset_id",
@@ -35,5 +35,19 @@
     "ingredient_botanical",
     "educational_broll"
   ],
-  "assets": []
+  "assets": [
+    {
+      "asset_id": "attari-logo-repo-webp-001",
+      "filename": "Attari-Behesht-Official-Logo.webp",
+      "drive_file_id": "1u15I5jTtzrA8_361FpHz9KbXIxjkbVHU",
+      "role": "official_logo",
+      "subject": "Exact 160x160 WebP logo asset already embedded in the Attari Behesht video-render repository.",
+      "source": "public/assets/logo.webp.b64 in the existing GitHub repository; copied byte-for-byte to Drive",
+      "rights_status": "existing_official_brand_asset",
+      "owner_approved": true,
+      "verified_on": "2026-12-15",
+      "allowed_topics": ["all"],
+      "repository_source": "https://github.com/sadeghshirzad25-design/attari-behesht-video-render/blob/remotion-editorial-v1/public/assets/logo.webp.b64"
+    }
+  ]
 }
