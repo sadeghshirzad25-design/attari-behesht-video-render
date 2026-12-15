@@ -7,6 +7,7 @@ on:
       - "scripts/validate_mixkit_assets.py"
       - "scripts/build_mixkit_reel.py"
       - "scripts/record_used_assets.py"
+      - "scripts/quality_gate.py"
       - "assets/mixkit_catalog.json"
       - "src/Root.tsx"
       - "src/EditorialMotion.tsx"
@@ -71,6 +72,8 @@ jobs:
           assert 18 <= float(d["format"]["duration"]) <= 25
           print("Mixkit preview validated:",d["format"]["duration"],"seconds")
           PY
+      - name: Run audio, black-frame, and visual-review quality gate
+        run: python scripts/quality_gate.py
       - name: Record footage usage only after QC passes
         run: |
           python scripts/record_used_assets.py
@@ -93,5 +96,7 @@ jobs:
             work/mixkit-validation/validation_report.json
             work/mixkit-validation/reel-props.json
             work/mixkit-validation/remotion-probe.json
+            work/mixkit-validation/quality_gate.json
+            work/mixkit-validation/visual-review-sheet.jpg
           if-no-files-found: error
           retention-days: 7
