@@ -8,6 +8,7 @@ on:
       - "scripts/build_mixkit_reel.py"
       - "scripts/record_used_assets.py"
       - "scripts/quality_gate.py"
+      - "requirements-voice.txt"
       - "assets/mixkit_catalog.json"
       - "src/Root.tsx"
       - "src/EditorialMotion.tsx"
