@@ -1,0 +1,99 @@
+name: Schedule approved Ibn Sina v5 reel in Zernio
+
+on:
+  workflow_dispatch:
+    inputs:
+      scheduled_for:
+        description: "Iran local date/time, YYYY-MM-DDTHH:mm:ss"
+        required: true
+        default: "2026-12-16T18:30:00"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: attari-ibn-sina-v5-zernio
+  cancel-in-progress: false
+
+jobs:
+  upload-and-schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download approved render artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: attari-behesht-ibn-sina-reel-review
+          repository: sadeghshirzad25-design/attari-behesht-video-render
+          run-id: 49619013083
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: approved-artifact
+
+      - name: Locate and validate MP4
+        id: media
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="$(find approved-artifact -type f -name 'attari-behesht-ibn-sina.mp4' -print -quit)"
+          test -n "$FILE"
+          test -s "$FILE"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c%s "$FILE")" >> "$GITHUB_OUTPUT"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of csv=p=0 "$FILE" | grep -Fx 'h264,1080,1920'
+
+      - name: Upload video to Zernio and schedule Instagram Reel
+        env:
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          VIDEO_FILE: ${{ steps.media.outputs.file }}
+          SCHEDULED_FOR: ${{ inputs.scheduled_for }}
+          VIDEO_SIZE: ${{ steps.media.outputs.size }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ZERNIO_API_KEY"
+          [[ "$SCHEDULED_FOR" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$ ]]
+          python - <<'PY'
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          value = datetime.strptime(os.environ["SCHEDULED_FOR"], "%Y-%m-%dT%H:%M:%S")
+          if value.replace(tzinfo=ZoneInfo("Asia/Tehran")) <= datetime.now(ZoneInfo("Asia/Tehran")):
+              raise SystemExit("scheduled_for must be in the future (Asia/Tehran)")
+          PY
+
+          PRESIGN="$(curl --fail --silent --show-error https://zernio.com/api/v1/media/presign \
+            -H "Authorization: Bearer $ZERNIO_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"filename\":\"attari-behesht-ibn-sina-v5.mp4\",\"contentType\":\"video/mp4\",\"size\":$VIDEO_SIZE}")"
+          UPLOAD_URL="$(echo "$PRESIGN" | jq -er '.uploadUrl')"
+          PUBLIC_URL="$(echo "$PRESIGN" | jq -er '.publicUrl')"
+
+          curl --fail --silent --show-error -X PUT "$UPLOAD_URL" \
+            -H "Content-Type: video/mp4" \
+            --data-binary "@$VIDEO_FILE" >/dev/null
+
+          BODY="$(jq -n \
+            --arg url "$PUBLIC_URL" \
+            --arg content "سه اصل ساده برای حفظ تندرستی از نگاه ابن‌سینا؛ بازخوانی کوتاهی از آموزه‌های تدبیر حفظ‌الصحه در کتاب قانون. این محتوا نگاهی تاریخی و آموزشی دارد و جایگزین توصیه پزشکی نیست.\n\nعطاری بهشت | فسا\n@attaribehesht.ir" \
+            --arg scheduled "$SCHEDULED_FOR" \
+            '{
+              content: $content,
+              mediaItems: [{url: $url, type: "video"}],
+              platforms: [{
+                platform: "instagram",
+                accountId: "6b1e675462961d48a6a783e3",
+                platformSpecificData: {shareToFeed: true}
+              }],
+              scheduledFor: $scheduled,
+              timezone: "Asia/Tehran"
+            }')"
+
+          RESULT="$(curl --fail --silent --show-error https://zernio.com/api/v1/posts \
+            -H "Authorization: Bearer $ZERNIO_API_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Idempotency-Key: attari-ibn-sina-v5-49619013083" \
+            -d "$BODY")"
+          echo "$RESULT" | jq '{id: .post._id, status: .post.status, scheduledFor: .post.scheduledFor, platforms: .post.platforms}'
+          test "$(echo "$RESULT" | jq -r '.post.status')" = "scheduled"
