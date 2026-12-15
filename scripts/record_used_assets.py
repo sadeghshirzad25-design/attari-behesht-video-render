@@ -41,10 +41,11 @@ def main() -> int:
     used = history.setdefault("used", [])
     used_ids = {x.get("id") for x in used}
     used_urls = {x.get("source_url") for x in used if x.get("source_url")}
-    if any(x["id"] in used_ids or x["source_page"] in used_urls for x in report):
+    external_report = [x for x in report if x.get("source") in ("Mixkit", "Pexels")]
+    if any(x["id"] in used_ids or x.get("source_page") in used_urls for x in external_report):
         raise RuntimeError("Refusing to record footage that already appears in the usage ledger.")
     now = datetime.now(timezone.utc).isoformat()
-    for row in report:
+    for row in external_report:
         used.append({
             "id": row["id"], "source": row.get("source", "Mixkit"), "source_url": row["source_page"],
             "scene_role": row["scene_role"], "reason": "QC-passed Attari Behesht reel footage",
@@ -53,7 +54,7 @@ def main() -> int:
             "recorded_at_utc": now
         })
     HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Recorded {len(report)} footage IDs after successful render QC.")
+    print(f"Recorded {len(external_report)} stock footage IDs after successful render QC; original motion graphics are not tracked as stock.")
     return 0
 
 if __name__ == "__main__":
