@@ -222,7 +222,11 @@
       "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
       "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00",
       "reel_id": "influenza-cold-2026-12-15",
-      "reuse_for_revision": true
+      "reuse_for_revision": true,
+      "last_revision_workflow_run_id": "49493777419",
+      "last_revision_commit_sha": "8189d9541f2ab6b602744102a7d8961d13ceebad",
+      "last_revised_at_utc": "2026-12-15T08:06:53.893268+00:00",
+      "revision_count": 1
     },
     {
       "id": "mixkit-4536",
@@ -234,7 +238,11 @@
       "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
       "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00",
       "reel_id": "influenza-cold-2026-12-15",
-      "reuse_for_revision": true
+      "reuse_for_revision": true,
+      "last_revision_workflow_run_id": "49493777419",
+      "last_revision_commit_sha": "8189d9541f2ab6b602744102a7d8961d13ceebad",
+      "last_revised_at_utc": "2026-12-15T08:06:53.893268+00:00",
+      "revision_count": 1
     },
     {
       "id": "mixkit-4538",
@@ -246,7 +254,11 @@
       "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
       "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00",
       "reel_id": "influenza-cold-2026-12-15",
-      "reuse_for_revision": true
+      "reuse_for_revision": true,
+      "last_revision_workflow_run_id": "49493777419",
+      "last_revision_commit_sha": "8189d9541f2ab6b602744102a7d8961d13ceebad",
+      "last_revised_at_utc": "2026-12-15T08:06:53.893268+00:00",
+      "revision_count": 1
     },
     {
       "id": "mixkit-4554",
@@ -258,7 +270,11 @@
       "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
       "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00",
       "reel_id": "influenza-cold-2026-12-15",
-      "reuse_for_revision": true
+      "reuse_for_revision": true,
+      "last_revision_workflow_run_id": "49493777419",
+      "last_revision_commit_sha": "8189d9541f2ab6b602744102a7d8961d13ceebad",
+      "last_revised_at_utc": "2026-12-15T08:06:53.893268+00:00",
+      "revision_count": 1
     },
     {
       "id": "mixkit-5028",
@@ -270,7 +286,11 @@
       "commit_sha": "8a3a4eeb632d1b2d81a151671ec671892e5675d1",
       "recorded_at_utc": "2026-12-15T07:59:18.042120+00:00",
       "reel_id": "influenza-cold-2026-12-15",
-      "reuse_for_revision": true
+      "reuse_for_revision": true,
+      "last_revision_workflow_run_id": "49493777419",
+      "last_revision_commit_sha": "8189d9541f2ab6b602744102a7d8961d13ceebad",
+      "last_revised_at_utc": "2026-12-15T08:06:53.893268+00:00",
+      "revision_count": 1
     }
   ]
 }
