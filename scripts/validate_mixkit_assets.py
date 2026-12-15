@@ -9,12 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "assets" / "mixkit_catalog.json"
 HISTORY = ROOT / "assets" / "used_assets.json"
 OUT = ROOT / "work" / "mixkit-validation"
-JSON_LD = re.compile(r'<script[^>]+type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>', re.I | re.S)
+JSON_LD = re.compile(r'<script[^>]+type="application/ld\\+json"[^>]*>(.*?)</script>', re.I | re.S)
 TAG = re.compile(r"<[^>]+>")
 
-# The selector is role-based, not a fixed list of clip IDs. A clip is never
-# reused in a later QC-passed reel; if a role has no unused licensed match,
-# the build stops rather than silently substituting unrelated footage.
 ROLE_RULES = [
     ("opening", {"cough", "illness", "face mask", "mask", "respiratory hygiene"}),
     ("fever", {"fever", "thermometer"}),
@@ -31,7 +28,7 @@ def get(url: str) -> tuple[bytes, str]:
 
 def video_url_from_page(html: str, page_url: str) -> str:
     visible = unescape(TAG.sub(" ", html))
-    compact = re.sub(r"\\s+", " ", visible).lower()
+    compact = re.sub(r"\s+", " ", visible).lower()
     required = ("free download", "commercial or personal use", "mixkit stock video free license")
     if not all(term in compact for term in required):
         if "restricted license" in compact or "personal use only" in compact:
@@ -60,8 +57,11 @@ def video_url_from_page(html: str, page_url: str) -> str:
                     url = next((x for x in url if isinstance(x, str) and x), "")
                 if isinstance(url, str) and url.lower().split("?")[0].endswith((".mp4", ".mov", ".webm")):
                     return url
-    normalized = html.replace("\\\\/", "/").replace("\\/", "/").replace("&amp;", "&")
-    candidates = re.findall(r"""https?://assets\\.mixkit\\.co/[^"'\\s<>]+?\\.mp4(?:\\?[^"'\\s<>]*)?""", normalized, flags=re.I)
+    normalized = html.replace("\\/", "/").replace("&amp;", "&")
+    candidates = re.findall(
+        r"""https?://assets\.mixkit\.co/[^"'\s<>]+?\.mp4(?:\?[^"'\s<>]*)?""",
+        normalized, flags=re.I
+    )
     for candidate in candidates:
         candidate = unescape(candidate).rstrip(").,;")
         if candidate.startswith("https://assets.mixkit.co/"):
