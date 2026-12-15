@@ -47,12 +47,18 @@ export const EditorialMotion: React.FC<Props> = ({index, frame, fps}) => {
       </div>
     </div>}
     {index === 2 && <div style={{display: "flex", justifyContent: "center", gap: 16, width: "100%", direction: "rtl"}}>
-      {["تب", "بدن‌درد", "خستگی شدید"].map((item, i) => <div key={item} style={{padding: "22px 28px", minWidth: 190, textAlign: "center",
-        borderRadius: 22, background: "linear-gradient(145deg,rgba(18,39,28,.9),rgba(5,17,11,.78))",
-        border: "1px solid rgba(216,182,106,.52)", color: ivory, fontFamily: font, fontSize: 29, fontWeight: 900,
-        boxShadow: "0 18px 55px rgba(0,0,0,.28)", transform: `translateY(${Math.sin((frame+i*8)/8)*7}px) scale(${.94+entrance*.06})`}}>
-        <span style={{display: "block", width: 10, height: 10, borderRadius: 20, margin: "0 auto 12px", background: gold, boxShadow: "0 0 20px rgba(216,182,106,.75)"}}/>{item}
-      </div>)}
+      {["سرفه", "آبریزش بینی", "گلودرد"].map((item, i) => {
+        const badgeIn = spring({frame: Math.max(0, frame - 9 - i * 6), fps, config: {damping: 14, stiffness: 110, mass: .62}});
+        const breathe = 1 + Math.sin((frame + i * 9) / 10) * .018;
+        return <div key={item} style={{padding: "24px 24px", minWidth: 188, textAlign: "center",
+          borderRadius: 24, background: "linear-gradient(145deg,rgba(18,39,28,.94),rgba(5,17,11,.84))",
+          border: "1px solid rgba(216,182,106,.62)", color: ivory, fontFamily: font, fontSize: 28, fontWeight: 900,
+          boxShadow: "0 20px 58px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.1)",
+          opacity: badgeIn, transform: `translateY(${(1-badgeIn)*34}px) scale(${(.92+badgeIn*.08)*breathe})`}}>
+          <span style={{display: "block", width: 11, height: 11, borderRadius: 20, margin: "0 auto 13px", background: gold,
+            boxShadow: `0 0 ${12 + Math.sin(frame/7+i)*5}px rgba(216,182,106,.8)`}}/>{item}
+        </div>;
+      })}
     </div>}
     {index === 3 && <div style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 26, width: "100%"}}>
       <div style={{...card, flex: "0 1 560px", display: "flex", alignItems: "center", gap: 24}}>
@@ -78,36 +84,37 @@ export const EditorialMotion: React.FC<Props> = ({index, frame, fps}) => {
         تنگی نفس یا درد قفسه سینه؟ کمک پزشکی فوری.
       </div>
     </div>}
-    {index === 5 && <div style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 28, width: "100%", direction: "rtl"}}>
+    {index === 5 && <div style={{display: "flex", alignItems: "center", justifyContent: "center", gap: 34, width: "100%", direction: "rtl"}}>
       <div style={{...card, flex: "1 1 560px", padding: "30px 34px"}}>
         <div style={label}>در عطاری بهشت</div>
         <div style={headline}>گیاهان را آگاهانه انتخاب کنیم</div>
-        <div style={{marginTop: 12, color: "rgba(245,240,229,.88)", fontSize: 22, lineHeight: 1.8}}>
+        <div style={{marginTop: 12, color: "rgba(245,240,229,.9)", fontSize: 22, lineHeight: 1.8}}>
           نوشیدنی گرم می‌تواند همراه مراقبت روزمره باشد؛ نه جایگزین تشخیص و درمان.
         </div>
         <div style={{display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20}}>
-          {["گیاه خشک", "دمنوش", "انتخاب آگاهانه"].map((x, i) => <span key={x} style={{padding: "9px 15px", borderRadius: 99,
+          {["نوشیدنی گرم", "انتخاب آگاهانه", "بدون ادعای درمان"].map((x, i) => <span key={x} style={{padding: "9px 15px", borderRadius: 99,
             border: "1px solid rgba(216,182,106,.48)", color: ivory, fontSize: 18, fontWeight: 800,
             background: "rgba(216,182,106,.08)", transform: `translateY(${Math.sin(frame/9+i)*3}px)`}}>{x}</span>)}
-        </div>
       </div>
-      <div style={{position: "relative", width: 190, height: 250, flex: "0 0 190px", transform: `translateY(${Math.sin(frame/12)*7}px) rotate(-3deg)`}}>
-        <div style={{position: "absolute", top: 0, left: 48, right: 48, height: 26, borderRadius: 8,
-          background: "linear-gradient(90deg,#8C7040,#E6D09A,#9B7A42)", boxShadow: "0 8px 18px rgba(0,0,0,.35)"}}/>
-        <div style={{position: "absolute", top: 22, left: 26, right: 26, bottom: 0, overflow: "hidden",
-          borderRadius: "20px 20px 42px 42px", border: "2px solid rgba(245,240,229,.72)",
-          background: "linear-gradient(135deg,rgba(242,239,215,.22),rgba(216,182,106,.10) 45%,rgba(10,35,21,.58))",
-          boxShadow: "inset 0 0 28px rgba(245,240,229,.18),0 24px 60px rgba(0,0,0,.35)", backdropFilter: "blur(8px)"}}>
-          <div style={{position: "absolute", left: 18, right: 18, top: 104, height: 3, background: "rgba(216,182,106,.75)", transform: "rotate(-7deg)"}}/>
-          {[0,1,2,3,4].map(i => <span key={i} style={{position: "absolute", left: `${18+i*9}%`, bottom: `${28+(i%3)*12}%`, width: 44, height: 21,
-            borderRadius: "100% 0 100% 0", background: "linear-gradient(135deg,#9EAF75,#34583B)",
-            boxShadow: "0 5px 12px rgba(0,0,0,.22)", transform: `rotate(${i%2===0?-32:28}deg) translateY(${Math.sin(frame/8+i)*5}px)`}}/>)}
-          <div style={{position: "absolute", left: 12, right: 12, bottom: 24, height: 48, borderRadius: 10,
-            background: "linear-gradient(135deg,rgba(245,240,229,.92),rgba(216,182,106,.84))", color: "#17271C",
-            display: "flex", alignItems: "center", justifyContent: "center", fontFamily: font, fontSize: 19, fontWeight: 900}}>بهشت</div>
+      <div style={{position: "relative", width: 230, height: 280, flex: "0 0 230px", transform: `translateY(${Math.sin(frame/12)*6}px)`}}>
+        <div style={{position: "absolute", right: 9, top: 96, width: 54, height: 62, border: `9px solid ${gold}`,
+          borderLeft: 0, borderRadius: "0 28px 28px 0", opacity: .9, transform: `rotate(${Math.sin(frame/15)*3}deg)`}}/>
+        <div style={{position: "absolute", top: 88, left: 22, width: 166, height: 148, overflow: "hidden",
+          borderRadius: "16px 16px 48px 48px", border: "3px solid rgba(245,240,229,.78)",
+          background: "linear-gradient(135deg,rgba(245,240,229,.28),rgba(216,182,106,.08) 48%,rgba(10,35,21,.58))",
+          boxShadow: "inset 0 0 26px rgba(245,240,229,.16),0 25px 60px rgba(0,0,0,.38)", backdropFilter: "blur(8px)"}}>
+          <div style={{position: "absolute", left: 0, right: 0, bottom: 0, height: `${54+Math.sin(frame/11)*2}%`,
+            background: "linear-gradient(180deg,rgba(216,182,106,.52),rgba(153,91,36,.88))", borderTop: "2px solid rgba(255,230,174,.72)"}}/>
+          <div style={{position: "absolute", left: 0, right: 0, top: 22, height: 2, background: "rgba(255,239,202,.24)"}}/>
         </div>
-        <div style={{position: "absolute", top: 66, left: 12, width: 10, height: 10, borderRadius: 20, background: gold, boxShadow: "0 0 22px " + gold,
-          transform: `translateY(${Math.sin(frame/6)*12}px)`}}/>
+        <div style={{position: "absolute", left: 4, right: 4, top: 232, height: 17, borderRadius: "50%",
+          background: "linear-gradient(180deg,rgba(245,240,229,.78),rgba(216,182,106,.3))", boxShadow: "0 12px 25px rgba(0,0,0,.3)"}}/>
+        {[0,1,2].map(i => <div key={i} style={{position: "absolute", top: `${36-i*11}px`, left: `${67+i*29}px`, width: 22, height: 38,
+          borderLeft: "3px solid rgba(245,240,229,.76)", borderRadius: "50%", opacity: .72-i*.12,
+          transform: `translateY(${Math.sin(frame/7+i*2)*8}px) rotate(${(i-1)*13+Math.sin(frame/10+i)*5}deg) scaleX(${.8+Math.sin(frame/8+i)*.12})`}}/>)}
+        {[0,1,2,3].map(i => <span key={i} style={{position: "absolute", left: `${8+i*12}%`, top: `${150+(i%2)*30}px`, width: 34, height: 17,
+          borderRadius: "100% 0 100% 0", background: "linear-gradient(135deg,#A9B77D,#34583B)",
+          boxShadow: "0 5px 12px rgba(0,0,0,.24)", transform: `rotate(${i%2===0?-34:28}deg) translateY(${Math.sin(frame/9+i)*7}px)`}}/>)}
       </div>
     </div>}
   </div>;
