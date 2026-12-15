@@ -50,8 +50,9 @@ async def main():
         valid_generated = source == "Generated" and row.get("license") == "Original motion graphic" and row.get("license_check", "").startswith("Generated in-house with FFmpeg and Remotion")
         if not (valid_mixkit or valid_pexels or valid_generated):
             raise RuntimeError(f"Scene asset has no verified commercial license: {clip_id}")
-        if not clip.is_file() or clip.stat().st_size < 100_000:
-            raise RuntimeError(f"Validated scene clip is missing: {clip}")
+        minimum_size = 1_000 if valid_generated else 100_000
+        if not clip.is_file() or clip.stat().st_size < minimum_size:
+            raise RuntimeError(f"Validated scene clip is missing or unexpectedly small: {clip}")
         scenes.append({**template, "file": clip_name})
     voice = ASSETS / "voiceover.mp3"
     await edge_tts.Communicate(
