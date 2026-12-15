@@ -1,4 +1,5 @@
 import React from "react";
+import {EditorialMotion} from "./EditorialMotion";
 import {AbsoluteFill,Audio,Img,OffthreadVideo,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
 const defaultClips=[
 {file:"pexels-7234465.mp4",kicker:"عطر میوه‌های زمستانی",title:"به تازه؛ فراتر از مربا",sub:"یک نوشیدنی ساده و خوش‌عطر برای روزهای سرد.",spoken:"به تازه فقط برای مربا نیست.",tag:"به تازه"},
@@ -21,6 +22,7 @@ const Scene:React.FC<{item:typeof defaultClips[number];index:number}>=({item,ind
  <OffthreadVideo src={staticFile("assets/"+item.file)} muted startFrom={0} style={{width:"100%",height:"100%",objectFit:"cover",transform:"scale("+zoom+")"}}/>
  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(5,16,10,.64) 0%,rgba(5,16,10,.05) 34%,rgba(5,16,10,.20) 52%,rgba(4,13,8,.94) 100%)"}}/>
  <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 62%,rgba(216,182,106,"+glow+"),transparent 62%)"}}/>
+ <EditorialMotion index={index} frame={frame} fps={fps}/>
  <div style={{position:"absolute",top:82,left:76,right:76,display:"flex",alignItems:"center",justifyContent:"space-between",color:ivory,...rtl}}>
   <div style={{display:"flex",alignItems:"center",gap:14}}>
    <Img src={staticFile("assets/logo.webp")} style={{width:logoSize,height:logoSize,objectFit:"contain",flexShrink:0}}/>
