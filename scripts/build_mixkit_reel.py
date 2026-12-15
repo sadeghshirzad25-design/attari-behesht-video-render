@@ -47,7 +47,8 @@ async def main():
         source = row.get("source", "Mixkit")
         valid_mixkit = source == "Mixkit" and row.get("license") == "Mixkit Stock Video Free License" and row.get("license_check") == "passed on individual detail page"
         valid_pexels = source == "Pexels" and row.get("license") == "Pexels License" and row.get("license_check", "").startswith("Pexels page marked Free; official commercial-use license verified")
-        if not (valid_mixkit or valid_pexels):
+        valid_generated = source == "Generated" and row.get("license") == "Original motion graphic" and row.get("license_check", "").startswith("Generated in-house with FFmpeg and Remotion")
+        if not (valid_mixkit or valid_pexels or valid_generated):
             raise RuntimeError(f"Scene asset has no verified commercial license: {clip_id}")
         if not clip.is_file() or clip.stat().st_size < 100_000:
             raise RuntimeError(f"Validated scene clip is missing: {clip}")
@@ -78,7 +79,7 @@ async def main():
          "scene_role":x["scene_role"], "title":x["title"],
          "source_page":x["source_page"], "license":x["license"],
          "license_check":x["license_check"], "commercial_use_verified":True}
-        for x in report
+        for x in report if x.get("source") in ("Mixkit", "Pexels")
     ]
     (WORK / "ATTRIBUTION.json").write_text(
         json.dumps(attribution, ensure_ascii=False, indent=2), encoding="utf-8"
