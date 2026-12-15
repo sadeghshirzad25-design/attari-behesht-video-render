@@ -16,8 +16,8 @@ ROLE_RULES = [
     ("opening", {"cough", "illness", "face mask", "mask", "respiratory hygiene"}),
     ("fever", {"fever", "thermometer"}),
     ("symptoms", {"cough", "illness", "respiratory hygiene"}),
-    ("supportive_care", {"tea", "home care", "cold"}),
-    ("medical_guidance", {"doctor", "consultation", "patient"}),
+    ("supportive_care", {"tea", "home care", "cold", "care"}),
+    ("medical_guidance", {"doctor", "consultation", "patient", "physician", "video call", "remote", "office"}),
     ("botanical", {"botanical", "dry herbs", "dried plants", "green leaves", "plant"}),
 ]
 # This page currently exposes no direct MP4 URL to the validator. Keep it out
