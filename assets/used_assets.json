@@ -151,6 +151,66 @@
       "workflow_run_id": "49469202673",
       "commit_sha": "1e3360bf6a5070bef9f849d8992c2d55e29dcb9a",
       "recorded_at_utc": "2026-12-15T05:16:22.586919+00:00"
+    },
+    {
+      "id": "pexels-6415285",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/video/a-man-coughing-6415285/",
+      "scene_role": "opening",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49475465836",
+      "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+    },
+    {
+      "id": "pexels-6687852",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/video/sick-woman-wearing-her-cardigan-6687852/",
+      "scene_role": "fever",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49475465836",
+      "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+    },
+    {
+      "id": "pexels-5239305",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/video/woman-under-flu-cleaning-her-nose-with-tissue-5239305/",
+      "scene_role": "symptoms",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49475465836",
+      "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+    },
+    {
+      "id": "pexels-6687848",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/video/man-putting-a-blanket-on-a-sick-woman-6687848/",
+      "scene_role": "supportive_care",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49475465836",
+      "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+    },
+    {
+      "id": "pexels-8313044",
+      "source": "Pexels",
+      "source_url": "https://www.pexels.com/video/video-of-woman-talking-to-a-doctor-8313044/",
+      "scene_role": "medical_guidance",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49475465836",
+      "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
+    },
+    {
+      "id": "mixkit-994",
+      "source": "Mixkit",
+      "source_url": "https://mixkit.co/free-stock-video/farmers-market-display-of-fresh-herbs-994/",
+      "scene_role": "botanical",
+      "reason": "QC-passed Attari Behesht reel footage",
+      "workflow_run_id": "49475465836",
+      "commit_sha": "48599068948bda0a8e2ac835f5aca10e46a1ee9c",
+      "recorded_at_utc": "2026-12-15T06:02:18.200419+00:00"
     }
   ]
 }
