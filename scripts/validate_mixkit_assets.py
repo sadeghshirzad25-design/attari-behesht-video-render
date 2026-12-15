@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Select, individually license-check, and download unused Mixkit footage by scene role."""
 from __future__ import annotations
-import json, re, subprocess, sys, urllib.request
+import json, os, re, subprocess, sys, urllib.request
 from pathlib import Path
 from html import unescape
 
@@ -112,8 +112,17 @@ def main() -> int:
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     history = json.loads(HISTORY.read_text(encoding="utf-8"))
     used_rows = history.get("used", [])
-    used_ids = {x.get("id") for x in used_rows if x.get("id")}
-    used_urls = {x.get("source_url") for x in used_rows if x.get("source_url")}
+    reel_id = os.environ.get("ATTARI_REEL_ID", "").strip()
+    # Assets may be reused only when revising the same unpublished reel.
+    # A different reel_id never receives this exception.
+    same_reel_revision = [
+        x for x in used_rows
+        if reel_id and x.get("reel_id") == reel_id and x.get("reuse_for_revision") is True
+    ]
+    reusable_ids = {x.get("id") for x in same_reel_revision if x.get("id")}
+    reusable_urls = {x.get("source_url") for x in same_reel_revision if x.get("source_url")}
+    used_ids = {x.get("id") for x in used_rows if x.get("id") and x.get("id") not in reusable_ids}
+    used_urls = {x.get("source_url") for x in used_rows if x.get("source_url") and x.get("source_url") not in reusable_urls}
     selected = select_by_role(catalog["items"], used_ids, used_urls)
     OUT.mkdir(parents=True, exist_ok=True)
     assets_dir = OUT / "assets"
