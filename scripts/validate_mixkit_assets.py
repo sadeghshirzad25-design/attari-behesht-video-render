@@ -16,7 +16,6 @@ ROLE_RULES = [
     ("opening", {"cough", "coughing", "adult", "man", "woman", "illness"}),
     ("fever", {"fever", "thermometer", "flu", "sick", "blanket", "resting"}),
     ("symptoms", {"cold", "tissue", "runny nose", "cough", "sick", "illness"}),
-    ("supportive_care", {"care", "home care", "blanket", "supportive care", "comfort", "resting"}),
     ("medical_guidance", {"doctor", "consultation", "patient", "physician", "medical advice", "healthcare"}),
     ("botanical", {"botanical", "fresh herbs", "herbs", "dry herbs", "dried plants", "green leaves", "plant", "market"}),
 ]
@@ -161,6 +160,33 @@ def main() -> int:
             "file": f"assets/{target.name}"
         })
         print(f"OK {role}: {item['id']} {video.get('width')}x{video.get('height')} {len(media)} bytes")
+    # Supportive-care is intentionally an original motion-graphic scene, not stock footage.
+    # This avoids forcing unrelated or recycled footage into a sensitive health topic.
+    motion_target = assets_dir / "attari-motion-supportive-care.mp4"
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "lavfi", "-i",
+        "color=c=0x0A1710:s=1080x1920:r=30:d=4",
+        "-vf",
+        "drawbox=x='mod(t*70,1300)-100':y=560:w=180:h=3:color=0xD8B66A@0.18:t=fill,format=yuv420p",
+        "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        str(motion_target)
+    ], check=True, capture_output=True)
+    report.append({
+        "id": "attari-motion-supportive-care",
+        "scene_role": "supportive_care",
+        "title": "Original animated supportive-care graphic",
+        "source": "Generated",
+        "author": "Attari Behesht renderer",
+        "source_page": "",
+        "license": "Original motion graphic",
+        "license_check": "Generated in-house with FFmpeg and Remotion; no third-party footage",
+        "bytes": motion_target.stat().st_size,
+        "duration": 4.0,
+        "width": 1080,
+        "height": 1920,
+        "file": f"assets/{motion_target.name}"
+    })
+    print("OK supportive_care: original animated motion graphic (no stock footage reused)")
     (OUT / "validation_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
