@@ -11,6 +11,7 @@ on:
       - "scripts/quality_gate.py"
       - "requirements-voice.txt"
       - "assets/mixkit_catalog.json"
+      - "assets/used_assets.json"
       - "src/Root.tsx"
       - "src/EditorialMotion.tsx"
       - "src/index.tsx"
