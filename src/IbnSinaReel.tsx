@@ -10,6 +10,7 @@ const scenes = [
 ];
 
 const gold = "#D8B66A";
+const sleepScene = (file:string) => file === "sleep.mp4";
 const ivory = "#F5F0E5";
 const font = '"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif';
 
@@ -21,8 +22,8 @@ const Scene: React.FC<{item: typeof scenes[number]; index:number}> = ({item,inde
   const zoom = interpolate(frame,[0,duration],[1.08,1.0],{extrapolateRight:"clamp"});
   const rise = interpolate(frame,[0,30],[36,0],{extrapolateRight:"clamp"});
   return <AbsoluteFill style={{background:"#08150E"}}>
-    <OffthreadVideo src={staticFile("assets/"+item.file)} muted style={{width:"100%",height:"100%",objectFit:"cover",transform:`scale(${zoom})`}}/>
-    <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,13,8,.16) 0%,rgba(4,13,8,.08) 35%,rgba(4,13,8,.86) 100%)"}}/>
+    <OffthreadVideo src={staticFile("assets/"+item.file)} muted style={{width:"100%",height:"100%",objectFit:"cover",transform:`scale(${zoom})`,filter:sleepScene(item.file)?"brightness(1.28) saturate(1.08)":"none"}}/>
+    <AbsoluteFill style={{background:sleepScene(item.file)?"linear-gradient(180deg,rgba(4,13,8,.05) 0%,rgba(4,13,8,.02) 35%,rgba(4,13,8,.58) 100%)":"linear-gradient(180deg,rgba(4,13,8,.16) 0%,rgba(4,13,8,.08) 35%,rgba(4,13,8,.86) 100%)"}}/>
     <div style={{position:"absolute",top:0,left:0,right:0,height:7,background:`linear-gradient(90deg,transparent,${gold},transparent)`}}/>
     <div style={{position:"absolute",top:88,left:72,right:72,textAlign:"center",direction:"rtl",fontFamily:font,color:ivory,opacity:fade}}>
       <span style={{display:"inline-block",padding:"12px 25px",border:"1px solid rgba(216,182,106,.65)",borderRadius:99,background:"rgba(8,23,15,.55)",fontSize:26,fontWeight:800,color:gold}}>{item.kicker}</span>
