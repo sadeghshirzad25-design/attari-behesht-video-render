@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "assets" / "mixkit_catalog.json"
 HISTORY = ROOT / "assets" / "used_assets.json"
 OUT = ROOT / "work" / "mixkit-validation"
-JSON_LD = re.compile(r'<script[^>]+type="application/ld\\+json"[^>]*>(.*?)</script>', re.I | re.S)
+JSON_LD = re.compile(r'<script\b[^>]*\btype\s*=\s*"application/ld\+json"[^>]*>(.*?)</script>', re.I | re.S)
 TAG = re.compile(r"<[^>]+>")
 
 ROLE_RULES = [
