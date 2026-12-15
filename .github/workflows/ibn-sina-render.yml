@@ -1,6 +1,8 @@
 name: Render Attari Behesht Ibn Sina Reel
 on:
   workflow_dispatch:
+  push:
+    branches: [remotion-editorial-v1]
 permissions:
   contents: read
 concurrency:
