@@ -12,7 +12,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 CLIPS = [
     {"id": 13721415, "file": "manuscript.mp4", "creator": "Lina Kanaan", "page": "https://www.pexels.com/video/turning-pages-in-book-13721415/", "description": "Close-up of a book with Arabic script pages turning"},
     {"id": 30845605, "file": "walking.mp4", "creator": "Matthias Groeneveld", "page": "https://www.pexels.com/video/solitary-walk-in-misty-forest-at-dawn-30845605/", "description": "Solitary walk in misty forest at dawn"},
-    {"id": 7953037, "file": "food.mp4", "creator": "Thirdman", "page": "https://www.pexels.com/video/traditional-food-on-table-with-lighted-candles-7953037/", "description": "Cinematic traditional meal arranged on a table with candlelight"},
+    {"id": 9096925, "file": "food.mp4", "creator": "Timur Weber", "page": "https://www.pexels.com/video/person-putting-food-on-plate-9096925/", "description": "Close-up of a plated meal; checked for a clear food subject and no Ramadan greeting overlay"},
     {"id": 38883117, "file": "sleep.mp4", "creator": "Javid Hashimov", "page": "https://www.pexels.com/video/sunlight-streaming-through-window-dust-particles-38883117/", "description": "Quiet atmospheric window light and dust particles for a restful room mood"},
 ]
 NARRATION = """هزار سال پیش، ابن‌سینا در کتاب قانون، دربارهٔ نگهداری تندرستی از چند اصل مهم سخن گفت.
