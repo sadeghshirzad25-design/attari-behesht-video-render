@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upload a QC-passed Remotion MP4 to Zernio and save an Instagram Reel draft only."""
 from __future__ import annotations
-import json, os, sys, urllib.error, urllib.request
+import json, os, sys, uuid, urllib.error, urllib.request
 from pathlib import Path
 
 API_BASE = "https://zernio.com/api/v1"
@@ -24,11 +24,12 @@ CAPTION = """🤧 سرماخوردگی یا آنفولانزا؟ این دو ی�
 
 #عطاری_بهشت #عطاری_فسا #آنفولانزا #سرماخوردگی #سلامت_زمستان"""
 
-def request_json(url: str, method: str, payload: dict | None = None, token: str | None = None):
+def request_json(url: str, method: str, payload: dict | None = None, token: str | None = None, idempotency_key: str | None = None):
     body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
     headers = {"Accept": "application/json"}
     if body is not None: headers["Content-Type"] = "application/json"
     if token: headers["Authorization"] = f"Bearer {token}"
+    if idempotency_key: headers["Idempotency-Key"] = idempotency_key
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=90) as response:
@@ -56,10 +57,15 @@ def main() -> int:
         with urllib.request.urlopen(put,timeout=300) as response:
             if response.status not in (200,201,204): raise RuntimeError(f"Media upload returned HTTP {response.status}")
     except urllib.error.HTTPError as exc: raise RuntimeError(f"Media upload failed with HTTP {exc.code}") from exc
-    payload={"content":CAPTION,"mediaItems":[{"type":"video","url":public_url}],
+    reel_id=os.environ.get("ATTARI_REEL_ID","influenza-cold-2026-12-15").strip()
+    revision=os.environ.get("ATTARI_REEL_REVISION","2").strip()
+    idempotency_key=str(uuid.uuid5(uuid.NAMESPACE_URL,f"attari-behesht:{reel_id}:{revision}"))
+    payload={"content":"برای انتخاب آگاهانه گیاهان و نوشیدنی‌های گرم، همراه عطاری بهشت باشید.\n\n"+CAPTION,
+      "title":"سرماخوردگی یا آنفولانزا؟","contentType":"reel",
+      "mediaItems":[{"type":"video","url":public_url}],
       "platforms":[{"platform":"instagram","accountId":ACCOUNT_ID,
       "platformSpecificData":{"instagram":{"shareToFeed":True}}}],"isDraft":True}
-    created=request_json(f"{API_BASE}/posts","POST",payload,token)
+    created=request_json(f"{API_BASE}/posts","POST",payload,token,idempotency_key=idempotency_key)
     result=created.get("data",created); post=result.get("post",result)
     post_id=post.get("_id") or post.get("id"); status=post.get("status")
     if not post_id: raise RuntimeError(f"Zernio did not return a post ID: {created}")
