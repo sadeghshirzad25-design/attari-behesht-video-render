@@ -20,6 +20,10 @@ ROLE_RULES = [
     ("medical_guidance", {"doctor", "consultation", "patient"}),
     ("botanical", {"botanical", "dry herbs", "dried plants", "green leaves", "plant"}),
 ]
+# This page currently exposes no direct MP4 URL to the validator. Keep it out
+# until the download endpoint can be resolved; the selector will choose another
+# individually licensed botanical clip rather than fail after five downloads.
+DOWNLOAD_BLOCKED_IDS = {"mixkit-100925"}
 
 def get(url: str) -> tuple[bytes, str]:
     req = urllib.request.Request(url, headers={"User-Agent": "AttariBeheshtFootageBot/1.1 (+commercial-license-check)"})
@@ -76,6 +80,8 @@ def select_by_role(items: list[dict], used_ids: set[str], used_urls: set[str]) -
         for item in items:
             tags = {str(t).lower() for t in item.get("tags", [])}
             if not (tags & wanted_tags):
+                continue
+            if item.get("id") in DOWNLOAD_BLOCKED_IDS:
                 continue
             if item.get("id") in used_ids or item.get("id") in chosen_ids:
                 continue
