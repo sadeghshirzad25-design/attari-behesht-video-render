@@ -9,29 +9,27 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "assets" / "mixkit_catalog.json"
 HISTORY = ROOT / "assets" / "used_assets.json"
 OUT = ROOT / "work" / "mixkit-validation"
-JSON_LD = re.compile(r'<script\b[^>]*\btype\s*=\s*"application/ld\+json"[^>]*>(.*?)</script>', re.I | re.S)
+JSON_LD = re.compile(r'<script\\b[^>]*\\btype\\s*=\\s*"application/ld\\+json"[^>]*>(.*?)</script>', re.I | re.S)
 TAG = re.compile(r"<[^>]+>")
 
 ROLE_RULES = [
     ("opening", {"cough", "coughing", "adult", "man", "woman", "illness"}),
     ("fever", {"fever", "thermometer", "flu", "sick", "blanket", "resting"}),
     ("symptoms", {"cold", "tissue", "runny nose", "cough", "sick", "illness"}),
+    ("supportive_care", {"tea", "home care", "supportive care", "resting", "comfort", "blanket"}),
     ("medical_guidance", {"doctor", "consultation", "patient", "physician", "medical advice", "healthcare"}),
     ("botanical", {"botanical", "fresh herbs", "herbs", "dry herbs", "dried plants", "green leaves", "plant", "market"}),
 ]
-# This page currently exposes no direct MP4 URL to the validator. Keep it out
-# until the download endpoint can be resolved; the selector will choose another
-# individually licensed botanical clip rather than fail after five downloads.
 DOWNLOAD_BLOCKED_IDS = {"mixkit-100925"}
 
 def get(url: str) -> tuple[bytes, str]:
-    req = urllib.request.Request(url, headers={"User-Agent": "AttariBeheshtFootageBot/1.1 (+commercial-license-check)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "AttariBeheshtFootageBot/1.2 (+commercial-license-check)"})
     with urllib.request.urlopen(req, timeout=45) as res:
         return res.read(), res.headers.get("Content-Type", "").lower()
 
 def video_url_from_page(html: str, page_url: str) -> str:
     visible = unescape(TAG.sub(" ", html))
-    compact = re.sub(r"\s+", " ", visible).lower()
+    compact = re.sub(r"\\s+", " ", visible).lower()
     required = ("free download", "commercial or personal use", "mixkit stock video free license")
     if not all(term in compact for term in required):
         if "restricted license" in compact or "personal use only" in compact:
@@ -61,10 +59,7 @@ def video_url_from_page(html: str, page_url: str) -> str:
                 if isinstance(url, str) and url.lower().split("?")[0].endswith((".mp4", ".mov", ".webm")):
                     return url
     normalized = html.replace("\\/", "/").replace("&amp;", "&")
-    candidates = re.findall(
-        r"""https?://assets\.mixkit\.co/[^"'\s<>]+?\.mp4(?:\?[^"'\s<>]*)?""",
-        normalized, flags=re.I
-    )
+    candidates = re.findall(r"""https?://assets\\.mixkit\\.co/[^"'\\s<>]+?\\.mp4(?:\\?[^"'\\s<>]*)?""", normalized, flags=re.I)
     for candidate in candidates:
         candidate = unescape(candidate).rstrip(").,;")
         if candidate.startswith("https://assets.mixkit.co/"):
@@ -98,10 +93,7 @@ def select_by_role(items: list[dict], used_ids: set[str], used_urls: set[str]) -
             source_priority = int(item.get("priority", 0)) if source == "Pexels" else 0
             candidates.append((-(overlap * 10 + portrait_bonus + source_priority), item.get("id", ""), item))
         if not candidates:
-            raise RuntimeError(
-                f"No unused, commercially licensed catalog clip fits scene role '{role}'. "
-                "Add and individually verify new relevant footage; do not recycle or substitute unrelated clips."
-            )
+            raise RuntimeError(f"No unused, commercially licensed catalog clip fits scene role '{role}'. Add and individually verify new relevant footage; do not recycle or substitute unrelated clips.")
         candidates.sort(key=lambda row: (row[0], row[1]))
         item = candidates[0][2]
         chosen.append((role, item))
@@ -113,12 +105,7 @@ def main() -> int:
     history = json.loads(HISTORY.read_text(encoding="utf-8"))
     used_rows = history.get("used", [])
     reel_id = os.environ.get("ATTARI_REEL_ID", "").strip()
-    # Assets may be reused only when revising the same unpublished reel.
-    # A different reel_id never receives this exception.
-    same_reel_revision = [
-        x for x in used_rows
-        if reel_id and x.get("reel_id") == reel_id and x.get("reuse_for_revision") is True
-    ]
+    same_reel_revision = [x for x in used_rows if reel_id and x.get("reel_id") == reel_id and x.get("reuse_for_revision") is True]
     reusable_ids = {x.get("id") for x in same_reel_revision if x.get("id")}
     reusable_urls = {x.get("source_url") for x in same_reel_revision if x.get("source_url")}
     used_ids = {x.get("id") for x in used_rows if x.get("id") and x.get("id") not in reusable_ids}
@@ -153,59 +140,24 @@ def main() -> int:
             raise RuntimeError(f"Downloaded file is too small or not an MP4: {item['id']}")
         target = assets_dir / f"{item['id']}.mp4"
         target.write_bytes(media)
-        probe = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height",
-             "-of", "json", str(target)], check=True, capture_output=True, text=True
-        )
-        info = json.loads(probe.stdout)
-        video = next(s for s in info["streams"] if s["codec_type"] == "video")
+        probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(target)], check=True, capture_output=True, text=True)
+        duration = float(probe.stdout.strip())
+        if duration < 2:
+            raise RuntimeError(f"Footage is too short: {item['id']}")
         report.append({
-            "id": item["id"], "scene_role": role, "title": item["title"],
-            "source": source, "author": item.get("author", ""),
-            "source_page": item["url"], "license": item["license"],
-            "license_check": license_check, "media_url_host": expected_host,
-            "bytes": len(media), "duration": float(info["format"]["duration"]),
-            "width": video.get("width"), "height": video.get("height"),
-            "file": f"assets/{target.name}"
+            "scene_role": role, "id": item["id"], "file": target.name, "source": source,
+            "title": item["title"], "author": item.get("author", ""),
+            "source_page": item.get("url", item.get("source_page", "")),
+            "license": item["license"], "license_check": license_check,
+            "duration_seconds": duration,
         })
-        print(f"OK {role}: {item['id']} {video.get('width')}x{video.get('height')} {len(media)} bytes")
-    # Supportive-care is intentionally an original motion-graphic scene, not stock footage.
-    # This avoids forcing unrelated or recycled footage into a sensitive health topic.
-    motion_target = assets_dir / "attari-motion-supportive-care.mp4"
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "lavfi", "-i",
-        "color=c=0x0A1710:s=1080x1920:r=30:d=4",
-        "-vf",
-        "drawbox=x='mod(t*70,1300)-100':y=560:w=180:h=3:color=0xD8B66A@0.18:t=fill,format=yuv420p",
-        "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-        str(motion_target)
-    ], check=True, capture_output=True)
-    report.append({
-        "id": "attari-motion-supportive-care",
-        "scene_role": "supportive_care",
-        "title": "Original animated supportive-care graphic",
-        "source": "Generated",
-        "author": "Attari Behesht renderer",
-        "source_page": "",
-        "license": "Original motion graphic",
-        "license_check": "Generated in-house with FFmpeg and Remotion; no third-party footage",
-        "bytes": motion_target.stat().st_size,
-        "duration": 4.0,
-        "width": 1080,
-        "height": 1920,
-        "file": f"assets/{motion_target.name}"
-    })
-    print("OK supportive_care: original animated motion graphic (no stock footage reused)")
-    (OUT / "validation_report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(f"Validated {len(report)} unused commercial-use clips across {len(ROLE_RULES)} scene roles: " + ", ".join(f"{x['scene_role']}={x['id']}" for x in report))
-    print("Usage history will be updated only after the final MP4 passes QC.")
+    (OUT / "validation_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except Exception as exc:
-        print(f"Mixkit validation failed: {exc}", file=sys.stderr)
+        print(f"Mixkit asset validation failed: {exc}", file=sys.stderr)
         raise SystemExit(1)
