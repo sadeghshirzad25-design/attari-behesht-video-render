@@ -23,10 +23,10 @@ jobs:
           node-version: "20"
           cache: npm
           cache-dependency-path: package.json
-      - name: Install Persian fonts
+      - name: Install system tools and Persian fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y fonts-noto-core
+          sudo apt-get install -y fonts-noto-core ffmpeg
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Validate Remotion compositions and bundle
@@ -35,7 +35,7 @@ jobs:
         run: npx remotion browser ensure
       - name: Render procedural motion demo
         run: npx remotion render src/index.tsx AttariMotionDemo out/attari-motion-demo.mp4 --codec=h264 --crf=18
-      - name: Add subtle cinematic ambient soundtrack and validate audio
+      - name: Add ambient soundtrack and validate audio
         run: |
           ffmpeg -y \
             -f lavfi -i "sine=frequency=110:sample_rate=48000:duration=12.053" \
