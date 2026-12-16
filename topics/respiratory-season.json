@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "topic_id": "respiratory-season-awareness",
+  "language": "fa-IR",
+  "format": {
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "target_duration_seconds": 30
+  },
+  "editorial": {
+    "title": "سرماخوردگی و آنفلوآنزا؛ از کجا شروع کنیم؟",
+    "angle": "آگاهی‌بخشی درباره کاهش خطر ابتلا و زمان مراجعه برای مراقبت پزشکی؛ بدون ادعای درمان گیاهی",
+    "audience": "عموم مخاطبان",
+    "tone": "آرام، دقیق، قابل اعتماد، غیرترساننده",
+    "medical_review_required": true
+  },
+  "narration": "در فصل بیماری‌های تنفسی، چند عادت ساده اهمیت دارند: شستن دست‌ها، بهتر کردن جریان هوای فضای بسته و به‌روز بودن واکسن‌های توصیه‌شده. اگر بیمار شدید، در خانه بمانید و تماس با دیگران را کمتر کنید. اگر جزو گروه‌های پرخطر هستید یا علائم نگران‌کننده دارید، برای ارزیابی و درمان مناسب زودتر با پزشک مشورت کنید. دمنوش‌ها و گیاهان دارویی جای واکسن، تشخیص یا درمان پزشکی آنفلوآنزا و عفونت‌های تنفسی را نمی‌گیرند.",
+  "scenes": [
+    {
+      "id": "hook",
+      "seconds": 4,
+      "on_screen": "فصل سرما؛ مراقبت را از کجا شروع کنیم؟",
+      "visual_brief": "cinematic macro shot of winter window condensation, warm natural light, elegant premium editorial composition, no text in image"
+    },
+    {
+      "id": "hygiene",
+      "seconds": 5,
+      "on_screen": "۱. بهداشت دست‌ها",
+      "visual_brief": "realistic close-up of hands being washed with soap under running water, clean modern sink, premium commercial cinematography, no logos, no text"
+    },
+    {
+      "id": "air",
+      "seconds": 5,
+      "on_screen": "۲. هوای تازه در فضای بسته",
+      "visual_brief": "sunlit room with window opening and sheer curtain moving gently in fresh air, cinematic natural light, refined editorial style"
+    },
+    {
+      "id": "vaccination",
+      "seconds": 5,
+      "on_screen": "۳. واکسن توصیه‌شده را جدی بگیریم",
+      "visual_brief": "tasteful clinical consultation scene with healthcare professional discussing preventive care with adult patient, no visible needles, no readable text"
+    },
+    {
+      "id": "when_sick",
+      "seconds": 6,
+      "on_screen": "اگر بیمار شدیم، از دیگران فاصله بگیریم",
+      "visual_brief": "adult resting at home with blanket and glass of water, calm daylight, tasteful realistic lifestyle footage, no exaggerated illness"
+    },
+    {
+      "id": "close",
+      "seconds": 5,
+      "on_screen": "گیاهان دارویی جای درمان پزشکی نیستند",
+      "visual_brief": "premium close-up of herbal tea ingredients arranged naturally beside a warm cup, restrained olive and cream palette, no medical symbols"
+    }
+  ],
+  "visual_direction": {
+    "palette": [
+      "deep olive",
+      "warm ivory",
+      "muted gold"
+    ],
+    "typography": "high-legibility Persian type, correct RTL shaping, no stretched glyphs",
+    "motion": "subtle 3D parallax, slow camera movement, animated section markers, clean kinetic Persian typography",
+    "avoid": [
+      "generic stock herb icons",
+      "cartoon graphics",
+      "reusing Ibn Sina footage",
+      "text embedded in source footage",
+      "claims of cure or antiviral effect"
+    ]
+  },
+  "safety": {
+    "do_not_claim": "هیچ گیاه یا دمنوشی درمان قطعی سرماخوردگی، آنفلوآنزا یا عفونت ویروسی معرفی نشود.",
+    "disclaimer": "این محتوا آموزشی است و جایگزین تشخیص یا توصیه پزشک نیست.",
+    "approval": "پیش از انتشار، بازبینی پزشکی و تأیید نهایی صاحب کسب‌وکار لازم است."
+  },
+  "sources": [
+    {
+      "organization": "CDC",
+      "title": "Preventing Respiratory Illnesses",
+      "url": "https://www.cdc.gov/respiratory-viruses/prevention/"
+    },
+    {
+      "organization": "CDC",
+      "title": "Healthy Habits to Prevent Flu",
+      "url": "https://www.cdc.gov/flu/prevention/actions-prevent-flu.html"
+    },
+    {
+      "organization": "CDC",
+      "title": "Taking Steps for Cleaner Air",
+      "url": "https://www.cdc.gov/respiratory-viruses/prevention/air-quality.html"
+    }
+  ],
+  "publishing": {
+    "account": "@attaribehesht.ir",
+    "status": "review_only",
+    "auto_publish": false
+  }
+}
