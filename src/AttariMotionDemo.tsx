@@ -1,67 +1,92 @@
 import React from "react";
 import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 
-const gold = "#D8B66A";
-const cream = "#F5F0E5";
+const gold = "#D9B96E";
+const cream = "#F6F0E3";
+const mint = "#9CB99A";
 const font = '"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif';
+const clamp = {extrapolateLeft:"clamp" as const, extrapolateRight:"clamp" as const};
 
-const Lung: React.FC<{frame:number}> = ({frame}) => {
-  const breath = 1 + Math.sin(frame / 18) * 0.045;
-  const pulse = 0.45 + (Math.sin(frame / 11) + 1) * 0.18;
-  return <svg width="820" height="790" viewBox="0 0 820 790" style={{overflow:"visible"}}>
+const LungHero: React.FC<{frame:number}> = ({frame}) => {
+  const inhale = (Math.sin((frame-35)/23)+1)/2;
+  const scale = 0.965 + inhale*0.075;
+  const flow = (frame*4.4)%560;
+  const particles = Array.from({length:15},(_,i)=>{
+    const p=(frame*3.1+i*47)%590;
+    const branch=i%2===0;
+    const x=branch ? 540 + Math.sin(p/70+i)*105 : 540 - Math.sin(p/70+i)*105;
+    const y=160+p;
+    return <circle key={i} cx={x} cy={y} r={i%3===0?6:4} fill={i%2?gold:"#D9F0D7"} opacity={0.25+0.65*Math.sin((p/590)*Math.PI)}/>;
+  });
+  return <svg width="100%" height="100%" viewBox="0 0 1080 1120" style={{overflow:"visible"}}>
     <defs>
-      <linearGradient id="lungFill" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#D8B66A" stopOpacity=".30"/>
-        <stop offset=".55" stopColor="#78936B" stopOpacity=".28"/>
-        <stop offset="1" stopColor="#1E4B35" stopOpacity=".72"/>
+      <linearGradient id="lungGlass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#D9E6C8" stopOpacity=".42"/>
+        <stop offset=".35" stopColor="#789B75" stopOpacity=".48"/>
+        <stop offset=".72" stopColor="#315E43" stopOpacity=".88"/>
+        <stop offset="1" stopColor="#102C20" stopOpacity=".96"/>
       </linearGradient>
-      <radialGradient id="lungGlow"><stop stopColor="#D8B66A" stopOpacity=".32"/><stop offset="1" stopColor="#D8B66A" stopOpacity="0"/></radialGradient>
-      <filter id="soft"><feGaussianBlur stdDeviation="13"/></filter>
+      <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+        <stop stopColor="#FFF4CF" stopOpacity=".9"/><stop offset="1" stopColor={gold} stopOpacity=".18"/>
+      </linearGradient>
+      <radialGradient id="aura"><stop stopColor="#D6B66A" stopOpacity=".26"/><stop offset="1" stopColor="#D6B66A" stopOpacity="0"/></radialGradient>
+      <filter id="blur"><feGaussianBlur stdDeviation="30"/></filter>
+      <filter id="shadow"><feGaussianBlur stdDeviation="18"/></filter>
     </defs>
-    <ellipse cx="410" cy="420" rx="320" ry="300" fill="url(#lungGlow)" filter="url(#soft)"/>
-    <g transform={`translate(410 380) scale(${breath} 1) translate(-410 -380)`}>
-      <path d="M392 112 C388 185 388 220 390 268" stroke={cream} strokeWidth="29" strokeLinecap="round" fill="none" opacity=".88"/>
-      <path d="M428 112 C432 185 432 220 430 268" stroke={gold} strokeWidth="5" strokeLinecap="round" fill="none" opacity=".85"/>
-      <path d="M400 255 C355 277 326 306 300 352 M420 255 C465 277 494 306 520 352" stroke={cream} strokeWidth="17" strokeLinecap="round" fill="none" opacity=".9"/>
-      <path d="M300 352 C270 390 250 430 226 475 M300 352 C310 405 300 454 284 508 M520 352 C550 390 570 430 594 475 M520 352 C510 405 520 454 536 508" stroke={gold} strokeWidth="9" strokeLinecap="round" fill="none" opacity=".78"/>
-      <path d="M382 270 C328 235 245 244 188 300 C126 361 111 492 153 590 C181 656 254 667 309 625 C358 588 382 507 385 424 Z" fill="url(#lungFill)" stroke={cream} strokeOpacity=".78" strokeWidth="4"/>
-      <path d="M438 270 C492 235 575 244 632 300 C694 361 709 492 667 590 C639 656 566 667 511 625 C462 588 438 507 435 424 Z" fill="url(#lungFill)" stroke={cream} strokeOpacity=".78" strokeWidth="4"/>
-      <path d="M390 300 C350 350 323 411 304 486 M430 300 C470 350 497 411 516 486" stroke={gold} strokeWidth="5" strokeLinecap="round" fill="none" opacity=".7"/>
-      <path d="M304 486 L235 548 M304 486 L340 566 M516 486 L585 548 M516 486 L480 566" stroke={cream} strokeWidth="4" strokeLinecap="round" fill="none" opacity=".58"/>
+    <ellipse cx="540" cy="570" rx="430" ry="420" fill="url(#aura)" filter="url(#blur)"/>
+    <g transform={`translate(540 570) scale(${scale}) translate(-540 -570)`}>
+      <ellipse cx="340" cy="650" rx="205" ry="340" fill="#000" opacity=".35" filter="url(#shadow)"/>
+      <ellipse cx="740" cy="650" rx="205" ry="340" fill="#000" opacity=".35" filter="url(#shadow)"/>
+      <path d="M512 95 L512 350 Q512 390 468 422 L420 465 M568 95 L568 350 Q568 390 612 422 L660 465" stroke="#D7E1CE" strokeWidth="45" strokeLinecap="round" fill="none" opacity=".13"/>
+      <path d="M512 95 L512 350 Q512 390 468 422 L420 465 M568 95 L568 350 Q568 390 612 422 L660 465" stroke={cream} strokeWidth="22" strokeLinecap="round" fill="none" opacity=".94"/>
+      <path d="M540 90 L540 350" stroke={gold} strokeWidth="4" opacity=".8"/>
+      <path d="M468 422 C390 360 290 370 220 450 C135 550 120 760 205 900 C260 990 385 970 440 875 C490 790 485 620 468 422Z" fill="url(#lungGlass)" stroke="url(#edge)" strokeWidth="7"/>
+      <path d="M612 422 C690 360 790 370 860 450 C945 550 960 760 875 900 C820 990 695 970 640 875 C590 790 595 620 612 422Z" fill="url(#lungGlass)" stroke="url(#edge)" strokeWidth="7"/>
+      <path d="M468 422 C390 360 290 370 220 450 C135 550 120 760 205 900 C260 990 385 970 440 875 C490 790 485 620 468 422Z" fill="none" stroke="#E8E4C9" strokeWidth="2" opacity=".3" transform="translate(-10 -12)"/>
+      <path d="M612 422 C690 360 790 370 860 450 C945 550 960 760 875 900 C820 990 695 970 640 875 C590 790 595 620 612 422Z" fill="none" stroke="#E8E4C9" strokeWidth="2" opacity=".3" transform="translate(10 -12)"/>
+      <g fill="none" strokeLinecap="round">
+        <path d="M540 350 C470 410 390 470 350 570 S290 720 260 820 M540 350 C610 410 690 470 730 570 S790 720 820 820" stroke={cream} strokeWidth="19" opacity=".9"/>
+        <path d="M350 570 L245 650 M350 570 L390 700 M730 570 L835 650 M730 570 L690 700" stroke={gold} strokeWidth="12" opacity=".9"/>
+        <path d="M260 820 L215 875 M260 820 L315 900 M390 700 L360 820 M820 820 L865 875 M820 820 L765 900 M690 700 L720 820" stroke={mint} strokeWidth="8" opacity=".9"/>
+        <path d="M540 350 C470 410 390 470 350 570 S290 720 260 820 M540 350 C610 410 690 470 730 570 S790 720 820 820" stroke="#FFF7DF" strokeWidth="3" opacity=".8"/>
+      </g>
+      {particles}
     </g>
-    {[0,1,2,3,4,5,6,7].map(i=>{
-      const angle=i*Math.PI/4+frame*.012;
-      const x=410+Math.cos(angle)*(285+Math.sin(frame/13+i)*16);
-      const y=400+Math.sin(angle)*(265+Math.cos(frame/17+i)*14);
-      return <circle key={i} cx={x} cy={y} r={4+(i%3)} fill={gold} opacity={pulse}/>
-    })}
+    <path d={`M540 ${130+flow*.45} L540 ${Math.min(390,130+flow*.45)}`} stroke={gold} strokeWidth="4" opacity=".65" strokeDasharray="12 18"/>
   </svg>;
 };
 
 export const AttariMotionDemo: React.FC = () => {
-  const frame=useCurrentFrame();
-  const titleOpacity=interpolate(frame,[0,18,205,239],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
-  const subtitleY=interpolate(frame,[12,42],[35,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
-  const ring=1+Math.sin(frame/19)*.035;
-  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 42%,#23432F 0%,#10271B 42%,#07140E 100%)",color:cream,fontFamily:font}}>
-    <AbsoluteFill style={{opacity:.24,backgroundImage:"radial-gradient(rgba(216,182,106,.55) 1px,transparent 1px)",backgroundSize:"54px 54px"}}/>
-    <div style={{position:"absolute",top:94,left:90,right:90,display:"flex",justifyContent:"space-between",alignItems:"center",color:gold,fontSize:22,letterSpacing:2}}>
+  const f=useCurrentFrame();
+  const intro=interpolate(f,[0,28],[0,1],clamp);
+  const hero=interpolate(f,[24,58],[0,1],clamp);
+  const info=interpolate(f,[190,220],[0,1],clamp);
+  const outro=interpolate(f,[300,345],[0,1],clamp);
+  const fade=interpolate(f,[0,12,345,359],[0,1,1,0],clamp);
+  const drift=Math.sin(f/34)*12;
+  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 46%,#294A34 0%,#142D20 46%,#07150E 100%)",color:cream,fontFamily:font,opacity:fade}}>
+    <AbsoluteFill style={{opacity:.18,backgroundImage:"radial-gradient(rgba(220,190,116,.65) 1px,transparent 1px)",backgroundSize:"62px 62px",transform:`translateY(${(f%62)*.35}px)`}}/>
+    <div style={{position:"absolute",top:82,left:76,right:76,display:"flex",justifyContent:"space-between",color:gold,fontSize:21,letterSpacing:2,opacity:fade}}>
       <span>ATTARI BEHESHT</span><span style={{direction:"rtl",letterSpacing:0}}>دانش سلامت · به زبان ساده</span>
     </div>
-    <div style={{position:"absolute",top:215,left:0,right:0,textAlign:"center",opacity:titleOpacity,direction:"rtl"}}>
-      <div style={{fontSize:30,color:gold,fontWeight:700}}>نفس کشیدن؛ سفری شگفت‌انگیز</div>
-      <div style={{fontSize:65,fontWeight:900,lineHeight:1.5,marginTop:12}}>با ریه‌ها آشنا شویم</div>
+    <div style={{position:"absolute",top:235,left:70,right:70,textAlign:"center",direction:"rtl",opacity:intro,transform:`translateY(${(1-intro)*35}px)`}}>
+      <div style={{fontSize:30,color:gold,fontWeight:700}}>سفری شگفت‌انگیز در بدن انسان</div>
+      <div style={{fontSize:68,fontWeight:900,lineHeight:1.45,marginTop:15}}>هر نفس چه مسیری را طی می‌کند؟</div>
+      <div style={{width:180,height:3,background:gold,margin:"26px auto",transform:`scaleX(${intro})`}}/>
     </div>
-    <div style={{position:"absolute",top:510,left:0,right:0,display:"flex",justifyContent:"center",transform:`scale(${ring})`}}>
-      <Lung frame={frame}/>
+    <div style={{position:"absolute",top:510,left:0,right:0,height:1050,opacity:hero,transform:`translateY(${(1-hero)*70+drift}px) scale(${.92+hero*.08})`}}>
+      <LungHero frame={f}/>
     </div>
-    <div style={{position:"absolute",bottom:270,left:100,right:100,textAlign:"center",direction:"rtl",opacity:titleOpacity,transform:`translateY(${subtitleY}px)`}}>
-      <div style={{fontSize:34,fontWeight:800}}>با هر دم، هوا وارد شاخه‌های تنفسی می‌شود</div>
-      <div style={{fontSize:23,color:"rgba(245,240,229,.78)",marginTop:16}}>یک نمای آموزشی ساده‌شده؛ نه تصویر پزشکی تشخیصی</div>
+    <div style={{position:"absolute",left:85,right:85,bottom:245,textAlign:"center",direction:"rtl",opacity:info,transform:`translateY(${(1-info)*25}px)`}}>
+      <div style={{fontSize:38,fontWeight:900}}>هوا از نای به شاخه‌های ظریف‌تر می‌رسد</div>
+      <div style={{fontSize:25,color:"#D8DFD2",marginTop:18,lineHeight:1.8}}>در ریه‌ها، شاخه‌های تنفسی هوا را به میلیون‌ها کیسه هوایی می‌رسانند.</div>
+      <div style={{fontSize:19,color:gold,marginTop:12}}>نمای آموزشی ساده‌شده؛ نه تصویر پزشکی تشخیصی</div>
     </div>
-    <div style={{position:"absolute",bottom:105,left:90,right:90,display:"flex",justifyContent:"space-between",fontSize:19,color:"rgba(245,240,229,.78)"}}>
-      <span>فسا · عطاری بهشت</span><span style={{direction:"ltr"}}>@attaribehesht.ir</span>
+    <div style={{position:"absolute",inset:65,border:"1px solid rgba(217,185,110,.28)",borderRadius:34,pointerEvents:"none"}}/>
+    <div style={{position:"absolute",bottom:100,left:80,right:80,textAlign:"center",direction:"rtl",opacity:outro}}>
+      <div style={{fontSize:36,color:gold,fontWeight:800}}>عطاری بهشت</div>
+      <div style={{fontSize:22,marginTop:12}}>با مراجعه به عطاری بهشت، شروع سبک زندگی سالم</div>
+      <div style={{fontSize:18,marginTop:12,color:"#D8DFD2",direction:"ltr"}}>@attaribehesht.ir</div>
     </div>
-    <div style={{position:"absolute",left:70,right:70,top:70,bottom:70,border:"1px solid rgba(216,182,106,.28)",borderRadius:32,pointerEvents:"none"}}/>
   </AbsoluteFill>;
 };
