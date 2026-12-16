@@ -4,7 +4,7 @@ import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 const C={gold:"#D9B96E",cream:"#F7F1E5",sage:"#B8CBAA",deep:"#07130D",green:"#244B34"};
 const font='"Noto Naskh Arabic","Noto Sans Arabic",sans-serif';
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
-const fade=(f:number,a:number,b:number)=>interpolate(f,[a,a+14,b-14,b],[0,1,1,0],clamp);
+const fade=(f:number,a:number,b:number)=>interpolate(f,[a,a+14,b,b+14],[0,1,1,0],clamp);
 const drift=(f:number,n:number)=>Math.sin(f/31+n*1.7)*16;
 const Particles:React.FC<{f:number}> = ({f})=><svg viewBox="0 0 1080 1920" style={{position:"absolute",inset:0,width:"100%",height:"100%"}}>{Array.from({length:48},(_,i)=>{const x=(i*197+drift(f,i)*3+1080)%1080,y=(i*139-f*(.32+i%4*.11)+2400)%1920;return <circle key={i} cx={x} cy={y} r={i%7===0?3:1.5} fill={i%3===0?C.gold:C.sage} opacity={.15+.24*Math.sin(f/23+i)**2}/>})}</svg>;
 const Glass:React.FC<{children:React.ReactNode;style?:React.CSSProperties}> = ({children,style})=><div style={{background:"linear-gradient(135deg,rgba(244,239,222,.13),rgba(244,239,222,.035))",border:"1px solid rgba(217,185,110,.38)",boxShadow:"0 22px 70px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.12)",backdropFilter:"blur(12px)",borderRadius:28,...style}}>{children}</div>;
@@ -59,7 +59,7 @@ const Copy:React.FC<{f:number}> = ({f})=>{
 };
 export const AttariMotionDemo:React.FC=()=>{
  const f=useCurrentFrame();
- const op=[fade(f,0,60),fade(f,60,170),fade(f,170,290),fade(f,290,390)];
+ const op=[fade(f,0,60),fade(f,60,170),fade(f,170,290),fade(f,290,450)];
  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 40%,#31583D 0%,#173322 45%,#06120B 100%)",color:C.cream,fontFamily:font,overflow:"hidden"}}>
  <div style={{position:"absolute",inset:0,background:"linear-gradient(145deg,rgba(255,255,255,.035),transparent 35%,rgba(0,0,0,.28))"}}/>
  <Particles f={f}/>
