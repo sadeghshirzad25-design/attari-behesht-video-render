@@ -22,13 +22,11 @@ jobs:
         with:
           python-version: "3.11"
       - name: Validate topic brief
-        env:
-          TOPIC_FILE: ${{ github.event.inputs.topic_file || 'topics/respiratory-season.json' }}
-        run: python scripts/validate_topic.py "$TOPIC_FILE"
+        run: python scripts/validate_topic.py "${{ github.event.inputs.topic_file || 'topics/respiratory-season.json' }}"
       - name: Preserve review package
         uses: actions/upload-artifact@v4
         with:
           name: attari-topic-package-review
-          path: ${{ env.TOPIC_FILE }}
+          path: ${{ github.event.inputs.topic_file || 'topics/respiratory-season.json' }}
           if-no-files-found: error
           retention-days: 7
