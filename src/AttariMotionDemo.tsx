@@ -72,7 +72,7 @@ export const AttariMotionDemo:React.FC=()=>{
  </div>
  <Copy f={f}/>
  <div style={{position:"absolute",left:90,right:90,bottom:155,height:1,background:"linear-gradient(90deg,transparent,rgba(217,185,110,.7),transparent)"}}/>
- <div style={{position:"absolute",bottom:78,left:75,right:75,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:17,color:"#D8E1D2"}}><span style={{direction:"ltr"}}>@attaribehesht.ir</span><span style={{direction:"rtl"}}>پیشگیری راحت‌تر از درمان است</span></div>
+ <div style={{position:"absolute",bottom:78,left:75,right:75,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:17,color:"#D8E1D2"}}><span style={{direction:"ltr"}}>@attaribehesht.ir</span><span style={{direction:"rtl"}}>پیشگیری، آگاهی و انتخاب آگاهانه</span></div>
  <div style={{position:"absolute",inset:38,border:"1px solid rgba(217,185,110,.24)",borderRadius:30,pointerEvents:"none"}}/>
  </AbsoluteFill>
 };
