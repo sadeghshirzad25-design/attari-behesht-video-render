@@ -29,7 +29,7 @@ jobs:
       - name: Upload review video
         uses: actions/upload-artifact@v4
         with:
-          name: attari-motion-demo-review
+          name: attari-motion-demo-v13-review
           path: out/attari-motion-demo.mp4
           if-no-files-found: error
           retention-days: 7
