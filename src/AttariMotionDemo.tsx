@@ -1,95 +1,78 @@
 import React from "react";
 import {AbsoluteFill, interpolate, useCurrentFrame} from "remotion";
 
-const gold = "#D9B96E";
-const cream = "#F6F0E3";
-const mint = "#A9C6A0";
-const deep = "#091810";
-const font = '"Noto Naskh Arabic", "Noto Sans Arabic", sans-serif';
-const clamp = {extrapolateLeft:"clamp" as const, extrapolateRight:"clamp" as const};
-const fade = (f:number,a:number,b:number) => interpolate(f,[a,a+12,b-12,b],[0,1,1,0],clamp);
+const C={gold:"#D9B96E",cream:"#F7F1E5",sage:"#B8CBAA",deep:"#07130D",green:"#244B34"};
+const font='"Noto Naskh Arabic","Noto Sans Arabic",sans-serif';
+const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
+const fade=(f:number,a:number,b:number)=>interpolate(f,[a,a+14,b-14,b],[0,1,1,0],clamp);
+const drift=(f:number,n:number)=>Math.sin(f/31+n*1.7)*16;
+const Particles:React.FC<{f:number}> = ({f})=><svg viewBox="0 0 1080 1920" style={{position:"absolute",inset:0,width:"100%",height:"100%"}}>{Array.from({length:48},(_,i)=>{const x=(i*197+drift(f,i)*3+1080)%1080,y=(i*139-f*(.32+i%4*.11)+2400)%1920;return <circle key={i} cx={x} cy={y} r={i%7===0?3:1.5} fill={i%3===0?C.gold:C.sage} opacity={.15+.24*Math.sin(f/23+i)**2}/>})}</svg>;
+const Glass:React.FC<{children:React.ReactNode;style?:React.CSSProperties}> = ({children,style})=><div style={{background:"linear-gradient(135deg,rgba(244,239,222,.13),rgba(244,239,222,.035))",border:"1px solid rgba(217,185,110,.38)",boxShadow:"0 22px 70px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.12)",backdropFilter:"blur(12px)",borderRadius:28,...style}}>{children}</div>;
 
-const Dust:React.FC<{f:number}> = ({f}) => <g>{Array.from({length:34},(_,i)=>{
- const x=(i*173+Math.sin(f/28+i)*28)%1080, y=(i*97-f*(.35+i%3*.12)+1500)%1920;
- return <circle key={i} cx={x} cy={y} r={i%5===0?3:1.7} fill={i%4===0?gold:mint} opacity={.18+.22*Math.sin(f/19+i)**2}/>;
-})}</g>;
-
-const LungScene:React.FC<{f:number}> = ({f}) => {
- const pulse=1+Math.sin(f/11)*.025;
- return <svg viewBox="0 0 1080 900" width="100%" height="100%">
-  <defs>
-   <radialGradient id="organ"><stop stopColor="#C8D8B8" stopOpacity=".85"/><stop offset=".55" stopColor="#648B69"/><stop offset="1" stopColor="#183C2A"/></radialGradient>
-   <linearGradient id="tube" x2="0" y2="1"><stop stopColor="#F4E9C9"/><stop offset="1" stopColor="#B9C9A5"/></linearGradient>
-   <filter id="glow"><feGaussianBlur stdDeviation="22"/></filter>
-  </defs>
-  <ellipse cx="540" cy="470" rx="390" ry="340" fill={gold} opacity=".12" filter="url(#glow)"/>
-  <g transform={`translate(540 460) scale(${pulse}) translate(-540 -460)`}>
-   <path d="M500 90V340L420 430M580 90V340L660 430" fill="none" stroke="url(#tube)" strokeWidth="40" strokeLinecap="round"/>
-   <path d="M500 330L540 380L580 330" fill="none" stroke={gold} strokeWidth="12"/>
-   <path d="M425 390C320 315 190 400 155 565C110 770 280 880 405 780C480 720 475 535 425 390Z" fill="url(#organ)" stroke={gold} strokeWidth="5"/>
-   <path d="M655 390C760 315 890 400 925 565C970 770 800 880 675 780C600 720 605 535 655 390Z" fill="url(#organ)" stroke={gold} strokeWidth="5"/>
-   <g fill="none" strokeLinecap="round">
-    <path d="M540 375L420 490L330 620L265 745M540 375L660 490L750 620L815 745" stroke={cream} strokeWidth="18"/>
-    <path d="M420 490L300 525M420 490L455 625M660 490L780 525M660 490L625 625M330 620L235 660M330 620L375 735M750 620L845 660M750 620L705 735" stroke={mint} strokeWidth="10"/>
-   </g>
-  </g>
-  {Array.from({length:20},(_,i)=>{const t=(f*2.6+i*51)%650;return <circle key={i} cx={540+Math.sin(i*2.4)*160} cy={170+t} r={i%3+3} fill={i%2?gold:"#E4F0D9"} opacity={.3+.6*Math.sin(t/650*Math.PI)}/>;})}
- </svg>;
+const Hero:React.FC<{f:number}> = ({f})=>{
+ const p=1+Math.sin(f/9)*.018, turn=f*1.1;
+ return <div style={{position:"absolute",top:245,left:0,right:0,height:820,display:"flex",alignItems:"center",justifyContent:"center"}}>
+ <div style={{position:"absolute",width:660,height:660,borderRadius:"50%",border:"1px solid rgba(217,185,110,.35)",transform:`rotate(${turn}deg)`,boxShadow:"0 0 100px rgba(217,185,110,.10),inset 0 0 80px rgba(217,185,110,.06)"}}/>
+ <div style={{position:"absolute",width:520,height:520,borderRadius:"50%",border:"1px dashed rgba(184,203,170,.35)",transform:`rotate(${-turn*1.4}deg)`}}/>
+ <svg viewBox="0 0 720 720" width="690" height="690" style={{transform:`scale(${p})`,filter:"drop-shadow(0 30px 40px rgba(0,0,0,.3))"}}>
+ <defs><radialGradient id="lungL"><stop stopColor="#D5E1C5"/><stop offset=".48" stopColor="#7FAD83"/><stop offset="1" stopColor="#214C35"/></radialGradient><linearGradient id="bronch" x2="0" y2="1"><stop stopColor="#F8EACB"/><stop offset="1" stopColor="#B6CBA8"/></linearGradient></defs>
+ <path d="M344 92V315M376 92V315" stroke="url(#bronch)" strokeWidth="31" strokeLinecap="round"/>
+ <path d="M360 282L250 385L180 500M360 282L470 385L540 500" fill="none" stroke="url(#bronch)" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round"/>
+ <path d="M332 322C251 258 123 320 98 463C68 620 187 680 283 620C337 586 342 447 332 322Z" fill="url(#lungL)" stroke="#D9B96E" strokeWidth="4"/>
+ <path d="M388 322C469 258 597 320 622 463C652 620 533 680 437 620C383 586 378 447 388 322Z" fill="url(#lungL)" stroke="#D9B96E" strokeWidth="4"/>
+ <g fill="none" stroke="#EAF0DC" strokeWidth="9" strokeLinecap="round" opacity=".78"><path d="M360 290L275 430L205 535L157 606M360 290L445 430L515 535L563 606"/><path d="M275 430L175 455M275 430L300 548M445 430L545 455M445 430L420 548"/></g>
+ {Array.from({length:12},(_,i)=>{const a=i*Math.PI/6+f/55;return <circle key={i} cx={360+Math.cos(a)*290} cy={360+Math.sin(a)*290} r="5" fill={C.gold} opacity=".9"/>})}
+ </svg>
+ <div style={{position:"absolute",top:85,left:"50%",transform:"translateX(-50%)",fontSize:17,color:C.gold,letterSpacing:5}}>THE SCIENCE OF BREATH</div>
+ </div>
 };
-
-const AlveoliScene:React.FC<{f:number}> = ({f}) => <svg viewBox="0 0 1080 900" width="100%" height="100%">
- <defs><radialGradient id="sac"><stop stopColor="#F4D9B8"/><stop offset=".58" stopColor="#C88E70"/><stop offset="1" stopColor="#70433A"/></radialGradient><filter id="soft"><feGaussianBlur stdDeviation="16"/></filter></defs>
- <path d="M540 80C540 220 540 250 540 360" stroke={cream} strokeWidth="26" fill="none" strokeLinecap="round"/>
- <path d="M540 340C400 400 330 460 250 560M540 340C680 400 750 460 830 560" stroke={gold} strokeWidth="14" fill="none" strokeLinecap="round"/>
- {Array.from({length:18},(_,i)=>{const side=i%2===0?-1:1;const x=540+side*(180+(i%5)*72);const y=430+Math.floor(i/2)*58+(i%3)*23;const r=55+(i%3)*9;return <g key={i}><circle cx={x} cy={y} r={r+14} fill="#D9B96E" opacity=".12" filter="url(#soft)"/><circle cx={x} cy={y} r={r} fill="url(#sac)" stroke="#E8CDAE" strokeWidth="4"/><path d={`M${x-r*.5} ${y-r*.1}Q${x} ${y-r*.65} ${x+r*.48} ${y-r*.12}`} fill="none" stroke="#FFF0D7" strokeWidth="5" opacity=".4"/></g>;})}
- {Array.from({length:14},(_,i)=>{const t=(f*3+i*47)%480;return <circle key={i} cx={270+(i*83)%550} cy={260+t} r="7" fill={i%2?gold:"#DDF4D5"} opacity=".8"/>;})}
+const Alveoli:React.FC<{f:number}> = ({f})=><svg viewBox="0 0 900 850" width="100%" height="100%">
+ <defs><radialGradient id="alveolus"><stop stopColor="#F6D9BD"/><stop offset=".54" stopColor="#D99D7C"/><stop offset="1" stopColor="#75483E"/></radialGradient><filter id="aGlow"><feGaussianBlur stdDeviation="18"/></filter></defs>
+ <path d="M450 35V250M450 245L260 360M450 245L640 360" stroke="#E9E1C9" strokeWidth="23" fill="none" strokeLinecap="round"/>
+ {Array.from({length:26},(_,i)=>{const col=i%6,row=Math.floor(i/6),x=150+col*120+(row%2)*25,y=370+row*116,r=43+(i%3)*7;return <g key={i}><circle cx={x} cy={y} r={r+15} fill="#D9B96E" opacity=".14" filter="url(#aGlow)"/><circle cx={x} cy={y} r={r} fill="url(#alveolus)" stroke="#F0D4B6" strokeWidth="3"/><ellipse cx={x-r*.22} cy={y-r*.35} rx={r*.28} ry={r*.13} fill="#FFF4E2" opacity=".5"/></g>})}
+ <path d="M100 560C260 430 360 700 500 560S760 450 830 600" fill="none" stroke="#B95654" strokeWidth="13" strokeLinecap="round" opacity=".8"/>
+ {Array.from({length:18},(_,i)=>{const t=(f*2.8+i*53)%720;return <circle key={i} cx={120+t%700} cy={270+(i*83)%450+Math.sin(f/17+i)*10} r="5" fill={i%2?C.gold:"#EAF4DF"} opacity=".9"/>})}
+ </svg>;
+const Vessel:React.FC<{f:number}> = ({f})=><svg viewBox="0 0 900 760" width="100%" height="100%">
+ <defs><linearGradient id="blood"><stop stopColor="#6D2E35"/><stop offset=".5" stopColor="#C96F64"/><stop offset="1" stopColor="#682A32"/></linearGradient><filter id="vGlow"><feGaussianBlur stdDeviation="18"/></filter></defs>
+ <path d="M65 380C220 205 660 570 835 355" fill="none" stroke="#E5B5A4" strokeWidth="118" opacity=".12" filter="url(#vGlow)"/>
+ <path d="M65 380C220 205 660 570 835 355" fill="none" stroke="url(#blood)" strokeWidth="92" strokeLinecap="round"/>
+ <path d="M65 380C220 205 660 570 835 355" fill="none" stroke="#F0B8A6" strokeWidth="3" opacity=".65"/>
+ {Array.from({length:19},(_,i)=>{const x=(f*4+i*61)%800+50,y=380+Math.sin((x-65)/770*Math.PI*2)*105;return <g key={i}><circle cx={x} cy={y} r="12" fill="#F2B6A5"/><circle cx={x} cy={y} r="27" fill="#F2B6A5" opacity=".13" filter="url(#vGlow)"/></g>})}
+ {Array.from({length:8},(_,i)=>{const x=190+i*74,y=175+Math.sin(i*1.8)*38;return <g key={i}><path d={`M${x} ${y+65}L${x+Math.sin(f/22+i)*13} ${y+155}`} stroke={C.gold} strokeWidth="3" strokeDasharray="7 10"/><circle cx={x+Math.sin(f/22+i)*13} cy={y+155} r="7" fill="#DDF4D5"/></g>})}
  </svg>;
 
-const ExchangeScene:React.FC<{f:number}> = ({f}) => <svg viewBox="0 0 1080 900" width="100%" height="100%">
- <defs><linearGradient id="vessel"><stop stopColor="#7E3435"/><stop offset=".5" stopColor="#C96D5C"/><stop offset="1" stopColor="#6B3037"/></linearGradient><filter id="shine"><feGaussianBlur stdDeviation="12"/></filter></defs>
- <path d="M80 470C260 290 820 650 1000 430" stroke="url(#vessel)" strokeWidth="82" fill="none" strokeLinecap="round"/>
- <path d="M80 470C260 290 820 650 1000 430" stroke="#F1B1A0" strokeWidth="3" fill="none" opacity=".65"/>
- {Array.from({length:20},(_,i)=>{const t=(f*4+i*53)%900;const x=90+t;const y=470+Math.sin((x-80)/920*Math.PI*2)*115;return <g key={i}><circle cx={x} cy={y} r="13" fill="#F2B0A1" opacity=".8"/><circle cx={x} cy={y} r="23" fill="#F2B0A1" opacity=".13" filter="url(#shine)"/></g>;})}
- {Array.from({length:9},(_,i)=>{const x=250+i*75;const y=270+Math.sin(i*1.8)*65;const t=(f*2+i*67)%170;return <g key={i}><path d={`M${x} ${y+80}L${x+Math.sin(t/170*Math.PI)*22} ${y+170}`} stroke={gold} strokeWidth="3" strokeDasharray="7 12" opacity=".8"/><circle cx={x+Math.sin(t/170*Math.PI)*22} cy={y+170} r="8" fill="#DFF4D5"/></g>;})}
- </svg>;
-
-const SceneText:React.FC<{f:number}> = ({f}) => {
- const scenes=[
-  {a:0,b:86,k:"تنفس، آغاز یک سفر",h:"هر نفس چه مسیری را طی می‌کند؟",p:"از نای تا عمیق‌ترین بخش‌های ریه"},
-  {a:86,b:176,k:"ایستگاه اول",h:"هوا در شاخه‌های تنفسی پخش می‌شود",p:"نای به نایژه‌ها و سپس نایژک‌های باریک‌تر تقسیم می‌شود."},
-  {a:176,b:266,k:"ایستگاه دوم",h:"کیسه‌های هوایی؛ نقطه تبادل",p:"در آلوئول‌ها، اکسیژن و دی‌اکسیدکربن میان هوا و خون جابه‌جا می‌شوند."},
-  {a:266,b:360,k:"دانش سلامت · عطاری بهشت",h:"بدن، با نظمی شگفت‌انگیز",p:"شناخت بدن، نخستین قدم مراقبت آگاهانه از سلامتی است."}
+const Copy:React.FC<{f:number}> = ({f})=>{
+ const data=[
+  {a:0,b:60,tag:"دانش سلامت · به زبان ساده",title:"هر نفس، یک شاهکار",sub:"درون دستگاه تنفس چه می‌گذرد؟"},
+  {a:60,b:170,tag:"۱ · مسیر هوا",title:"از نای تا شاخه‌های ظریف ریه",sub:"هوا در مسیرهای پی‌درپی به بخش‌های عمیق ریه می‌رسد."},
+  {a:170,b:290,tag:"۲ · آلوئول‌ها",title:"جایی برای تبادل گازها",sub:"کیسه‌های هوایی، سطح گسترده‌ای برای تبادل اکسیژن و دی‌اکسیدکربن فراهم می‌کنند."},
+  {a:290,b:390,tag:"۳ · همراهی خون",title:"اکسیژن وارد جریان خون می‌شود",sub:"این تبادل در کنار مویرگ‌های ظریف اطراف آلوئول‌ها انجام می‌شود."},
+  {a:390,b:450,tag:"عطاری بهشت",title:"شناخت بدن؛ آغاز مراقبت",sub:"با مراجعه به عطاری بهشت، شروع سبک زندگی سالم"}
  ];
- const s=scenes.find(x=>f>=x.a&&f<x.b)!; const op=fade(f,s.a,s.b);
- return <div style={{position:"absolute",left:78,right:78,bottom:180,textAlign:"center",direction:"rtl",opacity:op,transform:`translateY(${(1-op)*24}px)`}}>
-  <div style={{fontSize:25,color:gold,fontWeight:700,letterSpacing:1}}>{s.k}</div>
-  <div style={{fontSize:47,fontWeight:900,lineHeight:1.5,marginTop:8,textShadow:"0 3px 20px #000"}}>{s.h}</div>
-  <div style={{fontSize:27,color:"#E1E6D9",lineHeight:1.8,marginTop:10}}>{s.p}</div>
- </div>;
+ const s=data.find(x=>f>=x.a&&f<x.b)!;const op=fade(f,s.a,s.b);
+ return <div style={{position:"absolute",left:78,right:78,bottom:220,textAlign:"center",direction:"rtl",opacity:op,transform:`translateY(${(1-op)*22}px)`,fontFamily:font}}>
+ <div style={{fontSize:24,color:C.gold,fontWeight:800,letterSpacing:1}}>{s.tag}</div>
+ <div style={{fontSize:48,fontWeight:900,lineHeight:1.55,color:C.cream,textShadow:"0 5px 25px rgba(0,0,0,.55)",marginTop:9}}>{s.title}</div>
+ <div style={{fontSize:27,lineHeight:1.85,color:"#E5EBDD",margin:"12px auto 0",maxWidth:900}}>{s.sub}</div>
+ </div>
 };
-
-export const AttariMotionDemo:React.FC = () => {
+export const AttariMotionDemo:React.FC=()=>{
  const f=useCurrentFrame();
- const scene1=fade(f,0,86), scene2=fade(f,86,176), scene3=fade(f,176,266);
- const ending=fade(f,266,360);
- const sceneOpacity=[scene1,scene2,scene3];
- return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 42%,#31533B 0%,#142C20 48%,#06120B 100%)",color:cream,fontFamily:font,overflow:"hidden"}}>
-  <svg style={{position:"absolute",inset:0,width:"100%",height:"100%"}} viewBox="0 0 1080 1920" preserveAspectRatio="none"><Dust f={f}/></svg>
-  <div style={{position:"absolute",top:72,left:72,right:72,display:"flex",justifyContent:"space-between",alignItems:"center",color:gold,fontSize:22,letterSpacing:2}}>
-   <span>ATTARI BEHESHT</span><span style={{direction:"rtl",letterSpacing:0}}>دانش سلامت · به زبان ساده</span>
-  </div>
-  <div style={{position:"absolute",top:180,left:20,right:20,height:930}}>
-   <div style={{position:"absolute",inset:0,opacity:sceneOpacity[0],transform:`scale(${.96+scene1*.04})`}}><LungScene f={f}/></div>
-   <div style={{position:"absolute",inset:0,opacity:sceneOpacity[1],transform:`scale(${.94+scene2*.06}) translateY(${(1-scene2)*30}px)`}}><AlveoliScene f={f}/></div>
-   <div style={{position:"absolute",inset:0,opacity:sceneOpacity[2],transform:`scale(${.95+scene3*.05})`}}><ExchangeScene f={f}/></div>
-  </div>
-  <SceneText f={f}/>
-  <div style={{position:"absolute",top:1200,left:110,right:110,height:2,background:"linear-gradient(90deg,transparent,rgba(217,185,110,.65),transparent)"}}/>
-  <div style={{position:"absolute",bottom:75,left:70,right:70,textAlign:"center",direction:"rtl",opacity:ending}}>
-   <div style={{fontSize:43,color:gold,fontWeight:900}}>عطاری بهشت</div>
-   <div style={{fontSize:23,marginTop:8}}>با مراجعه به عطاری بهشت، شروع سبک زندگی سالم</div>
-   <div style={{fontSize:19,marginTop:10,color:"#D8DFD2",direction:"ltr"}}>@attaribehesht.ir</div>
-  </div>
-  <div style={{position:"absolute",inset:42,border:"1px solid rgba(217,185,110,.25)",borderRadius:32,pointerEvents:"none"}}/>
- </AbsoluteFill>;
+ const op=[fade(f,0,60),fade(f,60,170),fade(f,170,290),fade(f,290,390)];
+ return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 40%,#31583D 0%,#173322 45%,#06120B 100%)",color:C.cream,fontFamily:font,overflow:"hidden"}}>
+ <div style={{position:"absolute",inset:0,background:"linear-gradient(145deg,rgba(255,255,255,.035),transparent 35%,rgba(0,0,0,.28))"}}/>
+ <Particles f={f}/>
+ <div style={{position:"absolute",top:68,left:72,right:72,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:19,color:C.gold,letterSpacing:2}}><span>ATTARI BEHESHT</span><span style={{direction:"rtl",letterSpacing:0}}>روایت تصویری دانش سلامت</span></div>
+ <div style={{position:"absolute",top:185,left:20,right:20,height:930}}>
+ <div style={{position:"absolute",inset:0,opacity:op[0],transform:`scale(${.92+op[0]*.08})`}}><Hero f={f}/></div>
+ <div style={{position:"absolute",inset:0,opacity:op[1],transform:`scale(${.9+op[1]*.1}) translateY(${(1-op[1])*28}px)`}}><Hero f={f+22}/></div>
+ <div style={{position:"absolute",inset:0,opacity:op[2],transform:`scale(${.91+op[2]*.09}) translateY(${(1-op[2])*24}px)`}}><Alveoli f={f}/></div>
+ <div style={{position:"absolute",inset:0,opacity:op[3],transform:`scale(${.93+op[3]*.07})`}}><Vessel f={f}/></div>
+ </div>
+ <Copy f={f}/>
+ <div style={{position:"absolute",left:90,right:90,bottom:155,height:1,background:"linear-gradient(90deg,transparent,rgba(217,185,110,.7),transparent)"}}/>
+ <div style={{position:"absolute",bottom:78,left:75,right:75,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:17,color:"#D8E1D2"}}><span style={{direction:"ltr"}}>@attaribehesht.ir</span><span style={{direction:"rtl"}}>پیشگیری راحت‌تر از درمان است</span></div>
+ <div style={{position:"absolute",inset:38,border:"1px solid rgba(217,185,110,.24)",borderRadius:30,pointerEvents:"none"}}/>
+ </AbsoluteFill>
 };
