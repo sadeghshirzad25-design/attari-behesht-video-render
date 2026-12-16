@@ -2,7 +2,7 @@ name: Build Attari Behesht free-stock reel
 
 on:
   push:
-    branches: [improve-motion-audio]
+    branches: [topic-driven-renderer-v1]
     paths:
       - "create_free_stock_reel.py"
       - "render.py"
@@ -26,6 +26,10 @@ jobs:
     steps:
       - name: Check out experimental renderer
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          ref: topic-driven-renderer-v1
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
