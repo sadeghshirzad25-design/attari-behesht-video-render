@@ -85,7 +85,7 @@ export const AttariMotionDemo:React.FC=()=>{
  <Particles f={f}/>
  <div style={{position:"absolute",top:68,left:72,right:72,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:19,color:C.gold,letterSpacing:2}}><span>ATTARI BEHESHT</span><span style={{direction:"rtl",letterSpacing:0}}>روایت تصویری دانش سلامت</span></div>
  <div style={{position:"absolute",top:185,left:20,right:20,height:930}}>
- <div style={{position:"absolute",inset:0,opacity:op[0],transform:`translate(${Math.sin(f/37)*18}px,${Math.cos(f/43)*12}px) scale(${1.02+op[0]*.13+Math.sin(f/27)*.012})` ,filter:`saturate(${1.08+Math.sin(f/32)*.05})`}><Hero f={f}/></div>
+ <div style={{position:"absolute",inset:0,opacity:op[0],transform:`translate(${Math.sin(f/37)*18}px,${Math.cos(f/43)*12}px) scale(${1.02+op[0]*.13+Math.sin(f/27)*.012})` ,filter:`saturate(${1.08+Math.sin(f/32)*.05})`}}><Hero f={f}/></div>
  <div style={{position:"absolute",inset:0,opacity:op[1],transform:`translate(${interpolate(f,[60,170],[-38,32],clamp)}px,${Math.sin(f/29)*15}px) scale(${1.12+Math.sin(f/34)*.025}) rotate(${Math.sin(f/48)*1.8}deg)`,filter:"contrast(1.08) saturate(1.12)"}}><AirwayDetail f={f}/></div>
  <div style={{position:"absolute",inset:0,opacity:op[2],transform:`translate(${Math.sin(f/24)*22}px,${Math.cos(f/33)*14}px) scale(${1.08+Math.sin(f/19)*.035}) rotate(${Math.sin(f/60)*1.3}deg)`,filter:"contrast(1.12) saturate(1.08)"}}><Alveoli f={f}/></div>
  <div style={{position:"absolute",inset:0,opacity:op[3],transform:`translate(${interpolate(f,[290,450],[30,-34],clamp)+Math.sin(f/22)*12}px,${Math.cos(f/31)*12}px) scale(${1.1+Math.sin(f/26)*.028})`,filter:"contrast(1.1) saturate(1.14)"}}><Vessel f={f}/></div>
