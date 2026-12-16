@@ -26,6 +26,26 @@ const Hero:React.FC<{f:number}> = ({f})=>{
  <div style={{position:"absolute",top:85,left:"50%",transform:"translateX(-50%)",fontSize:17,color:C.gold,letterSpacing:5}}>THE SCIENCE OF BREATH</div>
  </div>
 };
+const AirwayDetail:React.FC<{f:number}> = ({f})=><div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+ <svg viewBox="0 0 900 850" width="100%" height="100%">
+ <defs>
+  <linearGradient id="tube" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#F9E8C8"/><stop offset=".35" stopColor="#B8CDAA"/><stop offset=".72" stopColor="#527D5B"/><stop offset="1" stopColor="#1A3B29"/></linearGradient>
+  <filter id="tubeGlow"><feGaussianBlur stdDeviation="24"/></filter>
+  <radialGradient id="node"><stop stopColor="#F8F0D9"/><stop offset=".55" stopColor="#A9C69C"/><stop offset="1" stopColor="#426D4C"/></radialGradient>
+ </defs>
+ <ellipse cx="450" cy="420" rx="330" ry="300" fill="#9FC59B" opacity=".07" filter="url(#tubeGlow)"/>
+ <g fill="none" stroke="#D9B96E" strokeWidth="38" opacity=".12" strokeLinecap="round"><path d="M450 70V340L300 490L205 690M450 340L600 490L695 690"/></g>
+ <g fill="none" stroke="url(#tube)" strokeLinecap="round" strokeLinejoin="round">
+  <path d="M450 75V350" strokeWidth="68"/><path d="M450 335L300 485L205 690M450 335L600 485L695 690" strokeWidth="48"/>
+  <path d="M300 485L145 500L95 620M300 485L330 640L290 760M600 485L755 500L805 620M600 485L570 640L610 760" strokeWidth="27"/>
+  <path d="M205 690L125 755M695 690L775 755" strokeWidth="18"/>
+ </g>
+ <g fill="none" stroke="#FFF5DC" strokeWidth="5" opacity=".55" strokeLinecap="round"><path d="M430 100V325M430 355L292 485L200 670M470 355L608 485L700 670"/></g>
+ {Array.from({length:42},(_,i)=>{const x=115+(i*137)%670,y=130+(i*191)%610,r=3+(i%4);return <circle key={i} cx={x+Math.sin(f/18+i)*8} cy={y} r={r} fill={i%3?C.cream:C.gold} opacity={.25+.45*Math.abs(Math.sin(f/20+i))}/>})}
+ {[[450,350],[300,485],[600,485],[205,690],[695,690],[145,500],[755,500]].map(([x,y],i)=><g key={i}><circle cx={x} cy={y} r="45" fill="url(#node)" opacity=".25"/><circle cx={x} cy={y} r="12" fill="#F5E8C8"/></g>)}
+ </svg>
+ <div style={{position:"absolute",top:90,left:95,fontSize:16,color:C.gold,letterSpacing:3}}>AIRWAY / BRONCHIAL TREE</div>
+ </div>;
 const Alveoli:React.FC<{f:number}> = ({f})=><svg viewBox="0 0 900 850" width="100%" height="100%">
  <defs><radialGradient id="alveolus"><stop stopColor="#F6D9BD"/><stop offset=".54" stopColor="#D99D7C"/><stop offset="1" stopColor="#75483E"/></radialGradient><filter id="aGlow"><feGaussianBlur stdDeviation="18"/></filter></defs>
  <path d="M450 35V250M450 245L260 360M450 245L640 360" stroke="#E9E1C9" strokeWidth="23" fill="none" strokeLinecap="round"/>
@@ -61,14 +81,14 @@ export const AttariMotionDemo:React.FC=()=>{
  const f=useCurrentFrame();
  const op=[fade(f,0,60),fade(f,60,170),fade(f,170,290),fade(f,290,450)];
  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 40%,#31583D 0%,#173322 45%,#06120B 100%)",color:C.cream,fontFamily:font,overflow:"hidden"}}>
- <div style={{position:"absolute",inset:0,background:"linear-gradient(145deg,rgba(255,255,255,.035),transparent 35%,rgba(0,0,0,.28))"}}/>
+ <div style={{position:"absolute",inset:0,background:"radial-gradient(ellipse at 50% 28%,rgba(213,231,194,.13),transparent 38%),radial-gradient(ellipse at 12% 78%,rgba(217,185,110,.08),transparent 32%),linear-gradient(145deg,rgba(255,255,255,.045),transparent 35%,rgba(0,0,0,.38))"}}/>\n <div style={{position:"absolute",inset:0,background:"repeating-linear-gradient(118deg,transparent 0px,transparent 86px,rgba(255,255,255,.012) 87px,transparent 89px)",opacity:.7}}/>
  <Particles f={f}/>
  <div style={{position:"absolute",top:68,left:72,right:72,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:19,color:C.gold,letterSpacing:2}}><span>ATTARI BEHESHT</span><span style={{direction:"rtl",letterSpacing:0}}>روایت تصویری دانش سلامت</span></div>
  <div style={{position:"absolute",top:185,left:20,right:20,height:930}}>
  <div style={{position:"absolute",inset:0,opacity:op[0],transform:`scale(${.92+op[0]*.08})`}}><Hero f={f}/></div>
- <div style={{position:"absolute",inset:0,opacity:op[1],transform:`scale(${.9+op[1]*.1}) translateY(${(1-op[1])*28}px)`}}><Hero f={f+22}/></div>
- <div style={{position:"absolute",inset:0,opacity:op[2],transform:`scale(${.91+op[2]*.09}) translateY(${(1-op[2])*24}px)`}}><Alveoli f={f}/></div>
- <div style={{position:"absolute",inset:0,opacity:op[3],transform:`scale(${.93+op[3]*.07})`}}><Vessel f={f}/></div>
+ <div style={{position:"absolute",inset:0,opacity:op[1],transform:`scale(${.86+op[1]*.14}) translateY(${(1-op[1])*34}px) rotate(${Math.sin(f/48)*1.2}deg)`}}><AirwayDetail f={f}/></div>
+ <div style={{position:"absolute",inset:0,opacity:op[2],transform:`scale(${.88+op[2]*.12}) translateY(${(1-op[2])*24}px) rotate(${Math.sin(f/60)*.8}deg)`}}><Alveoli f={f}/></div>
+ <div style={{position:"absolute",inset:0,opacity:op[3],transform:`scale(${.88+op[3]*.12}) translateX(${Math.sin(f/35)*12}px)`}}><Vessel f={f}/></div>
  </div>
  <Copy f={f}/>
  <div style={{position:"absolute",left:90,right:90,bottom:155,height:1,background:"linear-gradient(90deg,transparent,rgba(217,185,110,.7),transparent)"}}/>
