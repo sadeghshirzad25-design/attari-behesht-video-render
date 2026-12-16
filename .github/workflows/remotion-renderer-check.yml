@@ -38,11 +38,11 @@ jobs:
       - name: Add audible ambient bed and validate audio
         run: |
           ffmpeg -y \
-            -f lavfi -i "sine=frequency=110:sample_rate=48000:duration=12" \
-            -f lavfi -i "sine=frequency=164.81:sample_rate=48000:duration=12" \
-            -f lavfi -i "sine=frequency=220:sample_rate=48000:duration=12" \
-            -f lavfi -i "anoisesrc=color=brown:sample_rate=48000:duration=12" \
-            -filter_complex "[0:a]volume=0.50,afade=t=in:st=0:d=1,afade=t=out:st=10.8:d=1.2[a0];[1:a]volume=0.25,afade=t=in:st=0:d=1,afade=t=out:st=10.8:d=1.2[a1];[2:a]volume=0.12,afade=t=in:st=0:d=1,afade=t=out:st=10.8:d=1.2[a2];[3:a]lowpass=f=420,highpass=f=65,volume=0.035,afade=t=in:st=0:d=1.5,afade=t=out:st=10.5:d=1.5[a3];[a0][a1][a2][a3]amix=inputs=4:normalize=0,alimiter=limit=0.85[a]" \
+            -f lavfi -i "sine=frequency=110:sample_rate=48000:duration=15" \
+            -f lavfi -i "sine=frequency=164.81:sample_rate=48000:duration=15" \
+            -f lavfi -i "sine=frequency=220:sample_rate=48000:duration=15" \
+            -f lavfi -i "anoisesrc=color=brown:sample_rate=48000:duration=15" \
+            -filter_complex "[0:a]volume=0.50,afade=t=in:st=0:d=1,afade=t=out:st=13.8:d=1.2[a0];[1:a]volume=0.25,afade=t=in:st=0:d=1,afade=t=out:st=13.8:d=1.2[a1];[2:a]volume=0.12,afade=t=in:st=0:d=1,afade=t=out:st=13.8:d=1.2[a2];[3:a]lowpass=f=420,highpass=f=65,volume=0.035,afade=t=in:st=0:d=1.5,afade=t=out:st=13.5:d=1.5[a3];[a0][a1][a2][a3]amix=inputs=4:normalize=0,alimiter=limit=0.85[a]" \
             -map "[a]" -c:a aac -b:a 192k /tmp/attari-ambient.m4a
           ffmpeg -y -i out/attari-motion-demo.mp4 -i /tmp/attari-ambient.m4a -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest out/attari-motion-demo-final.mp4
           mv out/attari-motion-demo-final.mp4 out/attari-motion-demo.mp4
