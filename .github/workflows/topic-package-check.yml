@@ -1,0 +1,34 @@
+name: Validate Attari Behesht Topic Package
+on:
+  workflow_dispatch:
+    inputs:
+      topic_file:
+        description: Topic JSON path inside topics/
+        required: true
+        default: topics/respiratory-season.json
+  push:
+    branches: [topic-driven-renderer-v1]
+    paths: ["topics/**", "scripts/validate_topic.py", ".github/workflows/topic-package-check.yml"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: topic-driven-renderer-v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate topic brief
+        env:
+          TOPIC_FILE: ${{ github.event.inputs.topic_file || 'topics/respiratory-season.json' }}
+        run: python scripts/validate_topic.py "$TOPIC_FILE"
+      - name: Preserve review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-topic-package-review
+          path: ${{ env.TOPIC_FILE }}
+          if-no-files-found: error
+          retention-days: 7
