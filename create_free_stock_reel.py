@@ -54,7 +54,7 @@ CAPTIONS = [
     {"text": "استراحت، مایعات و رعایت بهداشت", "start": 4.7, "duration": 3.4},
     {"text": "دمنوش‌ها درمان آنفولانزا نیستند", "start": 9.0, "duration": 3.2},
     {"text": "تنگی نفس یا درد قفسه سینه؟ ارزیابی پزشکی", "start": 13.2, "duration": 4.0},
-    {"text": "عطاری بهشت | انتخاب آگاهانه، مراقبت مسئولانه", "start": 17.3, "duration": 3.0},
+    {"text": "عطاری بهشت | انتخاب آگاهانه، مراقبت مسئولانه", "start": 18.0, "duration": 3.4},
 ]
 
 def download_clip(item: dict, target: Path) -> None:
@@ -92,7 +92,7 @@ def main() -> int:
     for item in CLIPS:
         target = assets / f"pexels-{item['id']}.mp4"
         download_clip(item, target)
-        scenes.append({"type": "video", "path": f"assets/{target.name}", "duration": 5.0, "motion": item["motion"]})
+        scenes.append({"type": "video", "path": f"assets/{target.name}", "duration": 5.5, "motion": item["motion"]})
         attribution.append({
             "source": "Pexels", "creator": item["creator"], "description": item["description"],
             "source_page": item["page"], "download_url": item["download"],
