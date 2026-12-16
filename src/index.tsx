@@ -4,6 +4,7 @@ import {registerRoot} from "remotion";
 import {AttariReel} from "./Root";
 import {IbnSinaReel} from "./IbnSinaReel";
 import {TopicReel, topicReelMetadata, type TopicReelProps} from "./TopicReel";
+import {AttariMotionDemo} from "./AttariMotionDemo";
 
 const emptyTopicProps: TopicReelProps = {
   topic_title: "موضوع جدید",
@@ -25,6 +26,7 @@ const RemotionRoot: React.FC = () => (
       defaultProps={emptyTopicProps}
       calculateMetadata={topicReelMetadata}
     />
+    <Composition id="AttariMotionDemo" component={AttariMotionDemo} durationInFrames={240} fps={30} width={1080} height={1920}/>
   </>
 );
 registerRoot(RemotionRoot);
