@@ -1,7 +1,7 @@
-name: Validate and preview Mixkit reel
+name: Validate and preview topic-driven reel
 on:
   push:
-    branches: [remotion-editorial-v1]
+    branches: [topic-driven-renderer-v1]
     paths:
       - ".github/workflows/mixkit-validation.yml"
       - "scripts/validate_mixkit_assets.py"
@@ -16,6 +16,7 @@ on:
       - "src/EditorialMotion.tsx"
       - "src/index.tsx"
       - "content/influenza-cold-series-fa.json"
+      - "topics/respiratory-season.json"
   workflow_dispatch:
     inputs:
       create_zernio_draft:
@@ -24,9 +25,9 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: attari-mixkit-preview
+  group: attari-topic-preview
   cancel-in-progress: false
 jobs:
   validate-and-render:
@@ -35,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: remotion-editorial-v1
+          ref: topic-driven-renderer-v1
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -49,9 +50,9 @@ jobs:
           python -m pip install -r requirements-voice.txt
       - name: Select unused scene-role footage, verify individual licenses, and download
         env:
-          ATTARI_REEL_ID: influenza-cold-2026-12-15
+          ATTARI_REEL_ID: influenza-cold-awareness-2026-12-16
         run: python scripts/validate_mixkit_assets.py
-      - name: Build Persian influenza awareness scene manifest and narration
+      - name: Build Persian narration and six-scene manifest
         run: python scripts/build_mixkit_reel.py
       - name: Stage verified footage, narration, and official logo
         run: |
@@ -61,11 +62,11 @@ jobs:
           base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
       - name: Install Remotion
         run: npm install
-      - name: Render six-scene influenza awareness preview
-        run: npx remotion render src/index.tsx AttariReel work/mixkit-validation/attari-behesht-mixkit-preview.mp4 --props=work/mixkit-validation/reel-props.json --codec=h264 --crf=18
+      - name: Render six-scene awareness preview
+        run: npx remotion render src/index.tsx AttariReel work/mixkit-validation/attari-behesht-topic-preview.mp4 --props=work/mixkit-validation/reel-props.json --codec=h264 --crf=18
       - name: Validate preview MP4
         run: |
-          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/mixkit-validation/attari-behesht-mixkit-preview.mp4 > work/mixkit-validation/remotion-probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/mixkit-validation/attari-behesht-topic-preview.mp4 > work/mixkit-validation/remotion-probe.json
           python - <<'PY'
           import json
           from pathlib import Path
@@ -75,32 +76,18 @@ jobs:
           assert (v["width"],v["height"])==(1080,1920),v
           assert a["codec_name"]=="aac",a
           assert 18 <= float(d["format"]["duration"]) <= 25
-          print("Mixkit preview validated:",d["format"]["duration"],"seconds")
+          print("Topic preview validated:",d["format"]["duration"],"seconds")
           PY
       - name: Run audio, black-frame, and visual-review quality gate
-        run: python scripts/quality_gate.py
-      - name: Record footage usage only after QC passes
-        env:
-          ATTARI_REEL_ID: influenza-cold-2026-12-15
         run: |
-          python scripts/record_used_assets.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/used_assets.json
-          git diff --cached --quiet || (git commit -m "chore: record QC-passed reel footage usage" && git push origin HEAD:remotion-editorial-v1)
-      - name: Save QC-passed reel as Zernio Instagram draft (never publish)
-        if: github.event_name == 'workflow_dispatch' && inputs.create_zernio_draft == true
-        env:
-          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
-          ENABLE_ZERNIO_DRAFTS: "true"
-          ATTARI_REEL_ID: influenza-cold-2026-12-15
-          ATTARI_REEL_REVISION: "2"
-        run: python scripts/create_zernio_draft.py
-      - uses: actions/upload-artifact@v4
+          cp work/mixkit-validation/attari-behesht-topic-preview.mp4 work/mixkit-validation/attari-behesht-mixkit-preview.mp4
+          python scripts/quality_gate.py
+      - name: Upload reel, attribution, and review report
+        uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-mixkit-preview
+          name: attari-behesht-topic-reel-review
           path: |
-            work/mixkit-validation/attari-behesht-mixkit-preview.mp4
+            work/mixkit-validation/attari-behesht-topic-preview.mp4
             work/mixkit-validation/ATTRIBUTION.json
             work/mixkit-validation/validation_report.json
             work/mixkit-validation/reel-props.json
