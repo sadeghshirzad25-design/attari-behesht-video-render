@@ -1,6 +1,14 @@
 name: Render Sleep and Wake Reel
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sleep-wake-render.yml"
+      - "scripts/create_sleep_wake_assets.py"
+      - "render.py"
+      - "persian_subtitles.py"
+      - "projects/sleep-wake/**"
 permissions:
   contents: read
 concurrency:
@@ -9,7 +17,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,19 +28,23 @@ jobs:
       - name: Install FFmpeg and Persian fonts
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra\n          python -m pip install edge-tts
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install --upgrade pip edge-tts
+      - name: Build production assets
+        run: |
+          python scripts/create_sleep_wake_assets.py
       - name: Verify production assets
         run: |
-          test -f projects/sleep-wake/assets/01-dawn.jpg
-          test -f projects/sleep-wake/assets/02-day-night.jpg
-          test -f projects/sleep-wake/assets/03a-clock.jpg
-          test -f projects/sleep-wake/assets/03b-curtain.jpg
-          test -f projects/sleep-wake/assets/03c-phone.jpg
-          test -f projects/sleep-wake/assets/04-morning-leaf.jpg
-          test -f projects/sleep-wake/assets/narration.m4a
-          test -f projects/sleep-wake/assets/captions.ass
-          test -f projects/sleep-wake/assets/fonts
-          test -f projects/sleep-wake/assets/manifest.json
+          test -s projects/sleep-wake/assets/01-dawn.jpg
+          test -s projects/sleep-wake/assets/02-day-night.jpg
+          test -s projects/sleep-wake/assets/03a-clock.jpg
+          test -s projects/sleep-wake/assets/03b-curtain.jpg
+          test -s projects/sleep-wake/assets/03c-phone.jpg
+          test -s projects/sleep-wake/assets/04-morning-leaf.jpg
+          test -s projects/sleep-wake/assets/narration.m4a
+          test -s projects/sleep-wake/assets/captions.ass
+          test -d projects/sleep-wake/assets/fonts
+          test -s projects/sleep-wake/assets/manifest.json
       - name: Render review MP4
         run: |
           python render.py --manifest projects/sleep-wake/assets/manifest.json --output work/sleep-wake/attari-behesht-sleep-wake-review.mp4
@@ -58,5 +70,6 @@ jobs:
           path: |
             work/sleep-wake/attari-behesht-sleep-wake-review.mp4
             work/sleep-wake/probe.json
+            projects/sleep-wake/assets/ATTRIBUTION.json
           if-no-files-found: error
           retention-days: 7
