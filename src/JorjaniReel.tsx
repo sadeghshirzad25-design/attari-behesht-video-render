@@ -27,7 +27,7 @@ const Scene=({item,index,duration})=>{
    <div style={{height:4,background:gold,width:interpolate(frame,[0,end],[12,330]),marginTop:28,marginLeft:"auto"}}/>
   </div>
   <div style={{position:"absolute",bottom:105,left:72,right:72,display:"flex",justifyContent:"space-between",color:ivory,fontSize:19,direction:"rtl"}}>
-   <span>عطاری بهشت</span><span style={{fontFamily:"Arial"}}>@attaribehesht.ir</span>
+   <span>عطاری بهشت</span><span style={{fontFamily:"Arial",direction:"ltr",unicodeBidi:"isolate",whiteSpace:"nowrap"}}>@attaribehesht.ir</span>
   </div>
   <Audio src={staticFile("assets/"+item.voice)} volume={1}/>
  </AbsoluteFill>
