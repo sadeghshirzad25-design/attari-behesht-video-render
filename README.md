@@ -32,3 +32,28 @@ The workflow runs tests on pushes and pull requests to main, and manual dispatch
 
 ## Safety
 Rendering is separate from publishing. No social account is connected. Every final video must be reviewed and explicitly approved before publication.
+
+
+## Persian subtitle preparation (new)
+Create a manifest containing the full reel duration and ordered subtitle cues:
+
+```json
+{
+  "duration": 58,
+  "subtitles": [
+    {"start": 0.4, "end": 3.8, "text": "هزار سال پیش، پزشکی بود..."},
+    {"start": 4.0, "end": 8.5, "text": "او محمد زکریای رازی بود."}
+  ]
+}
+```
+
+Generate an ASS subtitle track:
+
+```bash
+python persian_subtitles.py --manifest job.json --output output/captions.ass --font Vazirmatn --font-size 58
+```
+
+Burn it into an FFmpeg render with the subtitles filter, for example:
+`-vf "subtitles=output/captions.ass:fontsdir=assets/fonts"`.
+Install a Persian-capable font (Vazirmatn or Estedad) in `assets/fonts`.
+The subtitle builder validates timing, ordering, empty captions, and excessive line length. It does not claim to verify visual line wrapping; inspect the rendered frames before approval.
