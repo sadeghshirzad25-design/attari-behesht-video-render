@@ -10,9 +10,9 @@ ASSETS.mkdir(parents=True,exist_ok=True)
 OUT.mkdir(parents=True,exist_ok=True)
 CLIPS=[
  {"id":13721415,"file":"razi-manuscript.mp4","creator":"Lina Kanaan","page":"https://www.pexels.com/video/turning-pages-in-book-13721415/","description":"Turning manuscript pages; historical opening"},
- {"id":28452229,"file":"razi-writing-desk.mp4","creator":"Muhtelifane","page":"https://www.pexels.com/video/a-person-holding-a-book-with-arabic-writing-28452229/","description":"Handwritten Arabic book and hand with pen"},
+ {"id":37340388,"file":"razi-historical-corridor.mp4","creator":"HÜSEYİN AVCI","page":"https://www.pexels.com/video/historic-stone-corridor-with-arches-37340388/","description":"Vertical historical stone corridor with arches"},
+ {"id":5762321,"file":"razi-apothecary.mp4","creator":"Miguel Á. Padriñán","page":"https://www.pexels.com/video/vintage-apothecary-items-5762321/","description":"Antique apothecary tools and glass jars"},
  {"id":36114346,"file":"razi-pen-writing.mp4","creator":"Asiye Betül Dokuyucu","page":"https://www.pexels.com/video/close-up-of-pen-writing-arabic-text-on-paper-36114346/","description":"Close-up of pen writing Arabic script"},
- {"id":36314084,"file":"razi-script-detail.mp4","creator":"Asiye Betül Dokuyucu","page":"https://www.pexels.com/video/close-up-of-arabic-script-on-paper-36314084/","description":"Close-up detail of handwritten Arabic script"},
 ]
 LINES=[
  ("farid","هزار سال پیش، پزشکی بود که برای شناخت بیماری، فقط به نوشته‌های گذشتگان بسنده نمی‌کرد."),
@@ -42,9 +42,15 @@ async def main():
   await edge_tts.Communicate(line,voice=voice,rate="-4%",volume="+0%").save(str(target))
   if target.stat().st_size<1024: raise RuntimeError(f"Empty narration segment {i}")
   asset=ASSETS/f"razi-voice-{i:02d}.mp3"
-  shutil.copyfile(target,asset)
-  result=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(target)],capture_output=True,text=True,check=True)
-  seconds=float(result.stdout.strip())+0.65
+  # Remove only long edge silence; retain a natural 0.12s lead-in and 0.28s tail.
+  subprocess.run([
+   "ffmpeg","-y","-i",str(target),"-af",
+   "silenceremove=start_periods=1:start_duration=0.08:start_threshold=-48dB:start_silence=0.12:"
+   "stop_periods=1:stop_duration=0.08:stop_threshold=-48dB:stop_silence=0.28",
+   "-c:a","libmp3lame","-q:a","2",str(asset)
+  ],check=True,capture_output=True)
+  result=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(asset)],capture_output=True,text=True,check=True)
+  seconds=float(result.stdout.strip())+0.12
   frames.append(round(seconds*30))
  timing="export const RAZI_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n"
  (ROOT/"src"/"razi-timing.ts").write_text(timing,encoding="utf-8")
@@ -52,5 +58,5 @@ async def main():
  (OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":total,"duration_seconds":total/30},indent=2),encoding="utf-8")
  attribution=[{"source":"Pexels","creator":c["creator"],"description":c["description"],"source_page":c["page"],"license":"Pexels License"} for c in CLIPS]
  (OUT/"ATTRIBUTION.json").write_text(json.dumps(attribution,ensure_ascii=False,indent=2),encoding="utf-8")
- print("Voice clips aligned to individual scenes:",frames,"total seconds",total/30,flush=True)
+ print("Trimmed voice clips aligned to individual scenes:",frames,"total seconds",total/30,flush=True)
 if __name__=="__main__": asyncio.run(main())
