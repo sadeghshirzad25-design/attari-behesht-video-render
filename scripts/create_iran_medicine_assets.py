@@ -51,7 +51,7 @@ async def main():
   subprocess.run(["ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(raw),"-t",f"{trim:.3f}","-af","volume=1.5","-codec:a","libmp3lame","-q:a","2",str(asset)],check=True)
   d2=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(asset)],capture_output=True,text=True,check=True)
   frames.append(round((float(d2.stdout.strip())+0.22)*30))
- (ROOT/"src"/"iran-medicine-timing.ts").write_text("export const IRAN_MEDICINE_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\\n",encoding="utf-8")
+ (ROOT/"src"/"iran-medicine-timing.ts").write_text("export const IRAN_MEDICINE_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n",encoding="utf-8")
  total=sum(frames)
  (OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":total,"duration_seconds":total/30},indent=2),encoding="utf-8")
  (OUT/"ATTRIBUTION.json").write_text(json.dumps([{"source":"Pexels","creator":c["creator"],"description":c["description"],"source_page":c["page"],"license":"Pexels License"} for c in CLIPS],ensure_ascii=False,indent=2),encoding="utf-8")
