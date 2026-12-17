@@ -29,7 +29,7 @@ const Scene=({item,index,duration})=>{
   <div style={{position:"absolute",bottom:105,left:72,right:72,display:"flex",justifyContent:"space-between",color:ivory,fontSize:19,direction:"rtl"}}>
    <span>عطاری بهشت</span><span style={{fontFamily:"Arial",direction:"ltr",unicodeBidi:"isolate",whiteSpace:"nowrap"}}>@attaribehesht.ir</span>
   </div>
-  <Audio src={staticFile("assets/"+item.voice)} volume={1}/>
+  <Audio src={staticFile("assets/"+item.voice)} volume={2}/>
  </AbsoluteFill>
 };
 export const JorjaniReel=()=> <AbsoluteFill style={{background:deep}}>
