@@ -5,6 +5,7 @@ on:
     branches: [remotion-editorial-v1]
     paths:
       - "src/RaziReel.tsx"
+      - "src/razi-timing.ts"
       - "src/index.tsx"
       - "scripts/create_razi_assets.py"
       - ".github/workflows/razi-render.yml"
@@ -32,7 +33,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
           python -m pip install edge-tts
-      - name: Download five topic-specific scenes and create two-voice narration
+      - name: Download scene footage and generate synchronized two-voice narration
         run: python scripts/create_razi_assets.py
       - name: Stage official brand logo
         run: |
@@ -40,9 +41,9 @@ jobs:
           base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
       - name: Install Remotion dependencies
         run: npm install
-      - name: Render Razi vertical reel for review
+      - name: Render synchronized Razi vertical reel
         run: npx remotion render src/index.tsx RaziReel work/razi/attari-behesht-razi.mp4 --codec=h264 --crf=18
-      - name: Validate video and audio
+      - name: Validate video, audio and duration
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/razi/attari-behesht-razi.mp4 > work/razi/probe.json
           python - <<'PY'
@@ -51,11 +52,12 @@ jobs:
           d=json.loads(Path("work/razi/probe.json").read_text())
           v=next(s for s in d["streams"] if s["codec_type"]=="video")
           a=next(s for s in d["streams"] if s["codec_type"]=="audio")
+          t=json.loads(Path("work/razi/timing.json").read_text())
           assert (v["width"],v["height"])==(1080,1920),v
           assert v["codec_name"]=="h264",v
           assert a["codec_name"]=="aac",a
-          assert 55 <= float(d["format"]["duration"]) <= 65,d
-          print("Validated Razi reel:",d["format"]["duration"],"seconds")
+          assert abs(float(d["format"]["duration"])-t["duration_seconds"])<0.2,(d,t)
+          print("Validated synchronized Razi reel:",d["format"]["duration"],"seconds")
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -64,5 +66,6 @@ jobs:
             work/razi/attari-behesht-razi.mp4
             work/razi/ATTRIBUTION.json
             work/razi/probe.json
+            work/razi/timing.json
           if-no-files-found: error
           retention-days: 7
