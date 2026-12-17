@@ -18,6 +18,8 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  <OffthreadVideo src={staticFile("assets/"+item.file)} muted style={{width:"100%",height:"100%",objectFit:"cover",transform:"scale("+zoom+")"}}/>
  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(3,12,8,.28),rgba(3,12,8,.12) 34%,rgba(3,12,8,.95) 100%)"}}/>
  <div style={{position:"absolute",top:52,right:56,width:132,height:132,opacity:fade}}><Img src={staticFile("assets/logo.webp")} style={{width:"100%",height:"100%",objectFit:"contain"}}/></div>
+
+ {index===2 && <div style={{position:"absolute",top:230,left:0,right:0,display:"flex",justifyContent:"center",opacity:fade,transform:"translateY("+interpolate(frame,[0,24],[28,0],{extrapolateRight:"clamp"})+"px)"}}><div style={{width:430,height:625,padding:13,background:"rgba(246,239,218,.96)",border:"1px solid "+gold,borderRadius:8,boxShadow:"0 24px 70px rgba(0,0,0,.62)",transform:"rotate(-2deg)"}}><Img src={staticFile("assets/biruni-saydana-cover.jpg")} style={{width:"100%",height:"100%",objectFit:"contain"}}/></div></div>}
  <div style={{position:"absolute",left:72,right:72,bottom:350,textAlign:"right",direction:"rtl",opacity:fade,transform:"translateY("+rise+"px)",fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
  <div style={{fontSize:27,color:gold,fontWeight:800,marginBottom:18}}>{item.tag}</div>
  <div style={{fontSize:index===4?61:70,lineHeight:1.5,color:ivory,fontWeight:900,textShadow:"0 5px 26px rgba(0,0,0,.8)"}}>{item.title}</div>
