@@ -20,7 +20,7 @@ jobs:
       - name: Install FFmpeg and Persian fonts
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra\n          python -m pip install edge-tts
       - name: Verify production assets
         run: |
           test -f projects/sleep-wake/assets/01-dawn.jpg
@@ -29,7 +29,7 @@ jobs:
           test -f projects/sleep-wake/assets/03b-curtain.jpg
           test -f projects/sleep-wake/assets/03c-phone.jpg
           test -f projects/sleep-wake/assets/04-morning-leaf.jpg
-          test -f projects/sleep-wake/assets/narration.wav
+          test -f projects/sleep-wake/assets/narration.m4a
           test -f projects/sleep-wake/assets/captions.ass
           test -f projects/sleep-wake/assets/fonts
           test -f projects/sleep-wake/assets/manifest.json
