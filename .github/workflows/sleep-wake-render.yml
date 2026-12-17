@@ -1,0 +1,62 @@
+name: Render Sleep and Wake Reel
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: attari-sleep-wake-reel
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+      - name: Verify production assets
+        run: |
+          test -f projects/sleep-wake/assets/01-dawn.jpg
+          test -f projects/sleep-wake/assets/02-day-night.jpg
+          test -f projects/sleep-wake/assets/03a-clock.jpg
+          test -f projects/sleep-wake/assets/03b-curtain.jpg
+          test -f projects/sleep-wake/assets/03c-phone.jpg
+          test -f projects/sleep-wake/assets/04-morning-leaf.jpg
+          test -f projects/sleep-wake/assets/narration.wav
+          test -f projects/sleep-wake/assets/captions.ass
+          test -f projects/sleep-wake/assets/fonts
+          test -f projects/sleep-wake/assets/manifest.json
+      - name: Render review MP4
+        run: |
+          python render.py --manifest projects/sleep-wake/assets/manifest.json --output work/sleep-wake/attari-behesht-sleep-wake-review.mp4
+      - name: Validate video
+        run: |
+          mkdir -p work/sleep-wake
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate -of json work/sleep-wake/attari-behesht-sleep-wake-review.mp4 > work/sleep-wake/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("work/sleep-wake/probe.json").read_text())
+          v=next(s for s in d["streams"] if s["codec_type"]=="video")
+          a=next(s for s in d["streams"] if s["codec_type"]=="audio")
+          assert (v["width"],v["height"])==(1080,1920),v
+          assert v["codec_name"]=="h264",v
+          assert a["codec_name"]=="aac",a
+          assert float(d["format"]["duration"]) >= 45
+          print("Validated sleep-wake review:",d["format"]["duration"],"seconds")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-sleep-wake-review
+          path: |
+            work/sleep-wake/attari-behesht-sleep-wake-review.mp4
+            work/sleep-wake/probe.json
+          if-no-files-found: error
+          retention-days: 7
