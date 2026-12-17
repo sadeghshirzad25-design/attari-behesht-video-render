@@ -4,6 +4,7 @@ on:
     branches: [remotion-editorial-v1]
     paths:
       - "scripts/create_biruni_assets.py"
+      - "scripts/download_biruni_manuscript.py"
       - "src/BiruniReel.tsx"
       - "src/biruni-timing.ts"
       - "src/iran-medicine-timing.ts"
@@ -35,6 +36,8 @@ jobs:
           python -m pip install edge-tts
       - name: Download Biruni-specific footage and create Persian narration
         run: python scripts/create_biruni_assets.py
+      - name: Download verified al-Saydana cover and license attribution
+        run: python scripts/download_biruni_manuscript.py
       - name: Stage official logo
         run: |
           test -f public/assets/logo.webp.b64
@@ -64,6 +67,7 @@ jobs:
           path: |
             work/biruni/attari-behesht-biruni.mp4
             work/biruni/ATTRIBUTION.json
+            work/biruni/SAYDANA-COVER-CREDIT.json
             work/biruni/probe.json
             work/biruni/timing.json
           if-no-files-found: error
