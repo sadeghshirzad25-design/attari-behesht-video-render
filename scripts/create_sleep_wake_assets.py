@@ -80,7 +80,7 @@ async def make_voice():
     listing.unlink(missing_ok=True)
 
 def main():
-    ASSETS.mkdir(parents=True,exist_ok=True)
+    ASSETS.mkdir(parents=True,exist_ok=True)\n    (ASSETS/"fonts").mkdir(exist_ok=True)
     attribution=[]
     used=set()
     for filename,query in QUERIES:
