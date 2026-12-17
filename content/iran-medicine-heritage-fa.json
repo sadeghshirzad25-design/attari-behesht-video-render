@@ -1,0 +1,27 @@
+{
+  "project": "Attari Behesht",
+  "asset_id": "S-ATTARI-IRAN-MEDICINE-171226-01",
+  "title": "از رازی تا جرجانی؛ میراث پزشکی ایران",
+  "format": "Instagram Reel",
+  "target_publish_local": "2026-12-21T18:30:00+03:30",
+  "duration_target_seconds": 42,
+  "canvas": "1080x1920",
+  "fps": 30,
+  "visual_direction": {
+    "style": "premium editorial documentary",
+    "palette": ["olive green", "warm ivory", "muted antique gold"],
+    "avoid": ["cartoon herb icons", "generic AI-looking portraits", "crowded layouts", "text at top edge"],
+    "visuals": [
+      "macro cinematic close-up of Persian manuscript paper and calligraphy",
+      "historically inspired study desk with manuscripts and ink",
+      "respectful archival-style portraits or symbolic silhouettes of Razi, Avicenna and Jorjani",
+      "animated manuscript pages, ink strokes, subtle parallax and elegant transitions"
+    ],
+    "brand": "official Attari Behesht logo visible in opening/closing and discreetly in scenes",
+    "handle": "@attaribehesht.ir"
+  },
+  "voice": ["fa-IR-FaridNeural", "fa-IR-DilaraNeural"],
+  "music": "subtle licensed or original instrumental bed, voice clearly dominant",
+  "medical_safety": "historical and educational only; no treatment claims or self-medication advice",
+  "approval": "render and review only; do not publish without explicit user approval"
+}
