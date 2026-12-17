@@ -4,7 +4,7 @@ import {JORJANI_DURATIONS} from "./jorjani-timing";
 const scenes=[
  {file:"jorjani-scene-01.mp4",voice:"jorjani-voice-01.mp3",tag:"پزشکی و زبان فارسی",title:"دانش پزشکی به زبان مردم",sub:"جرجانی؛ فراتر از یک پزشک نامدار"},
  {file:"jorjani-scene-02.mp4",voice:"jorjani-voice-02.mp3",tag:"سید اسماعیل جرجانی",title:"ذخیرهٔ خوارزمشاهی",sub:"یکی از آثار بنیادین پزشکی به زبان فارسی"},
- {file:"jorjani-scene-03.mp4",voice:"jorjani-voice-03.mp3",tag:"ساختار اثر",title:"ده بخش؛ از تندرستی تا درمان",sub:"بدن، بیماری‌ها، داروها و شیوه‌های درمان"},
+ {file:"jorjani-scene-03.mp4",voice:"jorjani-voice-03.mp3",tag:"ساختار اثر",title:"ده کتاب؛ از تندرستی تا درمان",sub:"بدن، بیماری‌ها، داروها و شیوه‌های درمان"},
  {file:"jorjani-scene-04.mp4",voice:"jorjani-voice-04.mp3",tag:"میراث علمی",title:"فارسی؛ زبان انتقال دانش",sub:"پزشکی برای فهمیدن، آموختن و به‌کاربستن"},
  {file:"jorjani-scene-05.mp4",voice:"jorjani-voice-05.mp3",tag:"عطاری بهشت",title:"میراث دانایی، چراغ راه آگاهی است",sub:"عطاری بهشت"}
 ];
