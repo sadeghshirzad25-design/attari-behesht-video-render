@@ -138,5 +138,5 @@ asyncio.run(make_voice())
 (OUT/"ATTRIBUTION.json").write_text(json.dumps({
  "image_sources":SOURCES,
  "important_note":"These are contextual historical manuscript images returned by public catalogue searches. Do not describe any image as an original page of Zakhireh-ye Khwarazmshahi unless its item-level catalogue record explicitly confirms that attribution.",
- "narration_voices":{"provider":"Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],"approval_status":"Not yet verified as the two voices previously approved by the user."}
+ "narration_voices":{"provider":"Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],"approval_status":"Voice IDs are configured from the user\u0027s previously approved cast; generated audio still requires listening and quality control."}
 },ensure_ascii=False,indent=2))
