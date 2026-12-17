@@ -74,7 +74,7 @@ async def make_voice():
         parts.append(part)
     listing=ASSETS/"voice-list.txt"
     listing.write_text("".join("file '"+p.name+"'\n" for p in parts),encoding="utf-8")
-    subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(listing),"-c:a","aac","-b:a","192k","-ar","48000",str(ASSETS/"narration.wav")],check=True,capture_output=True)
+    subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(listing),"-c:a","aac","-b:a","192k","-ar","48000",str(ASSETS/"narration.m4a")],check=True,capture_output=True)
     for p in parts:
         if p.name.startswith("gap-"): p.unlink(missing_ok=True)
     listing.unlink(missing_ok=True)
@@ -104,10 +104,21 @@ def main():
         {"path":"03c-phone.jpg","duration":7},
         {"path":"04-morning-leaf.jpg","duration":19}
       ],
-      "audio":"narration.wav",
+      "audio":"narration.m4a",
       "subtitles":"captions.ass",
       "fonts_dir":"fonts"
     }
+    cues=[
+      {"start":0,"end":9,"text":"خواب خوب، شروع یک روز بهتر"},
+      {"start":9,"end":21,"text":"تعادل خواب و بیداری"},
+      {"start":21,"end":26,"text":"زمان منظم"},
+      {"start":26,"end":32,"text":"نور کمتر"},
+      {"start":32,"end":39,"text":"فاصله از گوشی"},
+      {"start":39,"end":58,"text":"عطاری بهشت؛ پیشگیری راحت‌تر از درمان است"}
+    ]
+    capdata={"duration":58,"subtitles":cues}
+    (ASSETS/"captions.json").write_text(json.dumps(capdata,ensure_ascii=False,indent=2),encoding="utf-8")
+    subprocess.run(["python","persian_subtitles.py","--manifest",str(ASSETS/"captions.json"),"--output",str(ASSETS/"captions.ass"),"--font","Noto Naskh Arabic"],check=True)
     (ASSETS/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
     print("Created image plates, narration and manifest.")
 if __name__=="__main__": main()
