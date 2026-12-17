@@ -29,26 +29,28 @@ IMAGE_SOURCES=[
 ]
 SOURCES=[]
 
-def request_bytes(url, timeout=50, attempts=3):
+def request_bytes(url, timeout=60, attempts=5):
     last=None
     for attempt in range(attempts):
         try:
             req=urllib.request.Request(url,headers={
-                "User-Agent":"AttariBeheshtEducationalReel/1.2 (public-domain educational project)",
-                "Accept":"image/jpeg,image/png,*/*"
+                "User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+                "Referer":"https://commons.wikimedia.org/",
+                "Accept":"image/avif,image/webp,image/apng,image/jpeg,image/png,*/*"
             })
             with urllib.request.urlopen(req,timeout=timeout) as response:
                 return response.read()
         except (TimeoutError, socket.timeout, urllib.error.URLError, ConnectionError) as exc:
             last=exc
             if attempt+1 < attempts:
-                time.sleep(2*(attempt+1))
+                time.sleep(4*(attempt+1))
     raise RuntimeError(f"Image download failed after {attempts} attempts: {url}") from last
 
 for i,source in enumerate(IMAGE_SOURCES,1):
     target=ASSETS/f"jorjani-scene-{i:02d}.jpg"
     if not target.exists() or target.stat().st_size < 10000:
-        raw=request_bytes(source["url"],timeout=50,attempts=3)
+        raw=request_bytes(source["url"],timeout=60,attempts=5)
+        time.sleep(3)
         if not raw.startswith((b"\\xff\\xd8\\xff",b"\\x89PNG",b"RIFF")):
             raise RuntimeError(f"Downloaded asset is not a recognized image: {source['url']}")
         target.write_bytes(raw)
