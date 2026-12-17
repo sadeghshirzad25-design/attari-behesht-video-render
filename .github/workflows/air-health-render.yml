@@ -1,0 +1,69 @@
+name: Render Attari Behesht Air Quality Reel
+on:
+  push:
+    branches: [remotion-editorial-v1]
+    paths:
+      - "src/AirHealthReel.tsx"
+      - "src/index.tsx"
+      - "scripts/create_air_health_assets.py"
+      - ".github/workflows/air-health-render.yml"
+permissions:
+  contents: read
+concurrency:
+  group: attari-air-health-reel
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: remotion-editorial-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install edge-tts
+      - name: Generate synchronized Persian narration and scene timing
+        run: python scripts/create_air_health_assets.py
+      - name: Stage exact official brand logo
+        run: |
+          test -f public/assets/logo.webp.b64
+          base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
+      - name: Install Remotion dependencies
+        run: npm install
+      - name: Render vertical air quality reel
+        run: npx remotion render src/index.tsx AirHealthReel work/air-health/attari-behesht-air-health.mp4 --codec=h264 --crf=18
+      - name: Validate MP4, video, audio and duration
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/air-health/attari-behesht-air-health.mp4 > work/air-health/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("work/air-health/probe.json").read_text())
+          video=next(s for s in data["streams"] if s["codec_type"]=="video")
+          audio=next(s for s in data["streams"] if s["codec_type"]=="audio")
+          timing=json.loads(Path("work/air-health/timing.json").read_text())
+          assert (video["width"],video["height"])==(1080,1920),video
+          assert video["codec_name"]=="h264" and audio["codec_name"]=="aac"
+          assert abs(float(data["format"]["duration"])-timing["duration_seconds"])<0.25,(data,timing)
+          assert float(data["format"]["duration"])>=35
+          print("Validated air-health reel:",data["format"]["duration"],"seconds")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-air-health-review
+          path: |
+            work/air-health/attari-behesht-air-health.mp4
+            work/air-health/SCRIPT-fa.json
+            work/air-health/probe.json
+            work/air-health/timing.json
+          if-no-files-found: error
+          retention-days: 7
