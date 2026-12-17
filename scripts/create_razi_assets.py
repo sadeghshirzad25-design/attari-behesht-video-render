@@ -42,15 +42,12 @@ async def main():
   await edge_tts.Communicate(line,voice=voice,rate="-4%",volume="+0%").save(str(target))
   if target.stat().st_size<1024: raise RuntimeError(f"Empty narration segment {i}")
   asset=ASSETS/f"razi-voice-{i:02d}.mp3"
-  # Remove only long edge silence; retain a natural 0.12s lead-in and 0.28s tail.
-  subprocess.run([
-   "ffmpeg","-y","-i",str(target),"-af",
-   "silenceremove=start_periods=1:start_duration=0.08:start_threshold=-48dB:start_silence=0.12:"
-   "stop_periods=1:stop_duration=0.08:stop_threshold=-48dB:stop_silence=0.28",
-   "-c:a","libmp3lame","-q:a","2",str(asset)
-  ],check=True,capture_output=True)
+  # Preserve the complete synthesized sentence. Aggressive silence removal
+  # clipped quiet Persian syllables, so retain the original audio and use a
+  # short 0.30s breathing allowance for scene transitions.
+  shutil.copyfile(target,asset)
   result=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(asset)],capture_output=True,text=True,check=True)
-  seconds=float(result.stdout.strip())+0.12
+  seconds=float(result.stdout.strip())+0.30
   frames.append(round(seconds*30))
  timing="export const RAZI_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n"
  (ROOT/"src"/"razi-timing.ts").write_text(timing,encoding="utf-8")
