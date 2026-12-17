@@ -50,17 +50,30 @@ def loc_image(q):
     raise RuntimeError("No suitable image in LOC results")
 
 def commons_image(q):
-    params={
-      "action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+q,
-      "gsrnamespace":6,"gsrlimit":12,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800
-    }
-    url="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
-    data=get_json(url)
-    pages=(data.get("query") or {}).get("pages") or {}
-    for page in pages.values():
-        info=(page.get("imageinfo") or [{}])[0]
-        candidate=info.get("thumburl") or info.get("url")
-        if candidate and any(x in candidate.lower() for x in (".jpg",".jpeg",".png",".webp")):
+    # Commons search is less strict than the old filetype:bitmap query. Try
+    # several related catalogue terms and accept raster thumbnails by MIME.
+    searches=[q, "Persian manuscript", "Islamic medical manuscript", "Persian miniature manuscript"]
+    last_count=0
+    for term in searches:
+        params={
+          "action":"query","format":"json","generator":"search","gsrsearch":term,
+          "gsrnamespace":6,"gsrlimit":30,"prop":"imageinfo",
+          "iiprop":"url|mime|extmetadata","iiurlwidth":1800
+        }
+        url="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
+        data=get_json(url)
+        pages=(data.get("query") or {}).get("pages") or {}
+        last_count=max(last_count,len(pages))
+        for page in pages.values():
+            infos=page.get("imageinfo") or []
+            if not infos:
+                continue
+            info=infos[0]
+            mime=(info.get("mime") or "").lower()
+            # Wikimedia supplies JPEG/PNG/WebP thumbnails even for TIFF originals.
+            candidate=info.get("thumburl") or info.get("url")
+            if not candidate or not mime.startswith("image/") or mime in ("image/svg+xml","image/gif"):
+                continue
             meta=info.get("extmetadata") or {}
             def val(k):
                 v=meta.get(k) or {}
@@ -70,9 +83,9 @@ def commons_image(q):
               "description":val("ImageDescription"),"artist":val("Artist"),
               "license":val("LicenseShortName"),"license_url":val("LicenseUrl"),
               "file_page":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(page.get("title","").replace(" ","_")),
-              "query":q
+              "mime":mime,"query":term
             }
-    raise RuntimeError("No raster image found in Wikimedia Commons results")
+    raise RuntimeError(f"No raster image found in Wikimedia Commons results ({last_count} file pages checked)")
 
 def find_image(q):
     try:
