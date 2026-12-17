@@ -1,0 +1,69 @@
+name: Render Attari Behesht Biruni Reel
+on:
+  push:
+    branches: [remotion-editorial-v1]
+    paths:
+      - "scripts/create_biruni_assets.py"
+      - "src/BiruniReel.tsx"
+      - "src/biruni-timing.ts"
+      - "src/index.tsx"
+      - ".github/workflows/biruni-render.yml"
+permissions:
+  contents: read
+concurrency:
+  group: attari-biruni-reel
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: remotion-editorial-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install edge-tts
+      - name: Download Biruni-specific footage and create Persian narration
+        run: python scripts/create_biruni_assets.py
+      - name: Stage official logo
+        run: |
+          test -f public/assets/logo.webp.b64
+          base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
+      - name: Install Remotion dependencies
+        run: npm install
+      - name: Render dedicated Biruni reel
+        run: npx remotion render src/index.tsx BiruniReel work/biruni/attari-behesht-biruni.mp4 --codec=h264 --crf=18
+      - name: Validate MP4
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/biruni/attari-behesht-biruni.mp4 > work/biruni/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("work/biruni/probe.json").read_text())
+          v=next(s for s in d["streams"] if s["codec_type"]=="video")
+          a=next(s for s in d["streams"] if s["codec_type"]=="audio")
+          t=json.loads(Path("work/biruni/timing.json").read_text())
+          assert (v["width"],v["height"])==(1080,1920),v
+          assert v["codec_name"]=="h264" and a["codec_name"]=="aac"
+          assert abs(float(d["format"]["duration"])-t["duration_seconds"])<0.2
+          print("Validated Biruni reel:",d["format"]["duration"],"seconds")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-biruni-review
+          path: |
+            work/biruni/attari-behesht-biruni.mp4
+            work/biruni/ATTRIBUTION.json
+            work/biruni/probe.json
+            work/biruni/timing.json
+          if-no-files-found: error
+          retention-days: 7
