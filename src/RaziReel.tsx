@@ -25,10 +25,10 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
   </>}
   <AbsoluteFill style={{background:item.file?"linear-gradient(180deg,rgba(5,14,9,.10) 0%,rgba(5,14,9,.06) 34%,rgba(5,14,9,.30) 54%,rgba(4,12,8,.94) 100%)":"linear-gradient(180deg,rgba(5,14,9,.02),rgba(4,12,8,.65))"}}/>
   <div style={{position:"absolute",top:0,left:0,right:0,height:7,background:"linear-gradient(90deg,transparent,"+gold+",transparent)"}}/>
-  {/* Persistent brand mark: visible on every scene without competing with the story title. */}
-  <div style={{position:"absolute",top:42,right:54,width:116,height:116,display:"flex",alignItems:"center",justifyContent:"center",opacity:fade,zIndex:10}}>
+  {/* Keep the small watermark on story scenes; the end card has its own large centered logo. */}
+  {index!==4&&<div style={{position:"absolute",top:42,right:54,width:116,height:116,display:"flex",alignItems:"center",justifyContent:"center",opacity:fade,zIndex:10}}>
    <Img src={staticFile("assets/logo.webp")} style={{width:"100%",height:"100%",objectFit:"contain",filter:"drop-shadow(0 3px 14px rgba(0,0,0,.78))"}}/>
-  </div>
+  </div>}
   <div style={{position:"absolute",left:82,right:82,bottom:index===4?390:330,opacity:fade,transform:"translateY("+rise+"px)",direction:"rtl",textAlign:"right",fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
    <div style={{fontSize:25,color:gold,fontWeight:800,letterSpacing:.2,marginBottom:18}}>{item.tag}</div>
    <div style={{fontSize:index===0?78:84,lineHeight:1.55,fontWeight:900,color:ivory,textShadow:"0 6px 30px rgba(0,0,0,.72)"}}>{item.title}</div>
