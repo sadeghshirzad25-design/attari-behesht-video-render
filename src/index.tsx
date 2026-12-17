@@ -6,6 +6,8 @@ import {IbnSinaReel} from "./IbnSinaReel";
 import {RaziReel} from "./RaziReel";
 import {IranMedicineReel} from "./IranMedicineReel";
 import {IRAN_MEDICINE_DURATIONS} from "./iran-medicine-timing";
+import {BiruniReel} from "./BiruniReel";
+import {BIRUNI_DURATIONS} from "./biruni-timing";
 import {JORJANI_DURATIONS} from "./jorjani-timing";
 import {JorjaniReel} from "./JorjaniReel";
 import {RAZI_DURATIONS} from "./razi-timing";
@@ -15,5 +17,6 @@ const RemotionRoot:React.FC=()=> <>
   <Composition id="RaziReel" component={RaziReel} durationInFrames={RAZI_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
   <Composition id="JorjaniReel" component={JorjaniReel} durationInFrames={JORJANI_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
   <Composition id="IranMedicineReel" component={IranMedicineReel} durationInFrames={IRAN_MEDICINE_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
+  <Composition id="BiruniReel" component={BiruniReel} durationInFrames={BIRUNI_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
 </>;
 registerRoot(RemotionRoot);
