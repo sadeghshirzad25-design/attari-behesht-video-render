@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
-"""Build original, topic-matched Razi reel footage and two-voice Persian narration."""
+"""Build original, topic-matched Razi reel footage and synchronized two-voice narration."""
 from pathlib import Path
-import asyncio, json, subprocess, urllib.request
+import asyncio, json, shutil, subprocess, urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/"public"/"assets"
 OUT=ROOT/"work"/"razi"
 ASSETS.mkdir(parents=True,exist_ok=True)
 OUT.mkdir(parents=True,exist_ok=True)
-
 CLIPS=[
- {"id":13721415,"file":"razi-manuscript.mp4","creator":"Lina Kanaan","page":"https://www.pexels.com/video/turning-pages-in-book-13721415/","description":"Arabic-script manuscript pages turning; opening historical hook"},
- {"id":28452229,"file":"razi-writing-desk.mp4","creator":"Muhtelifane","page":"https://www.pexels.com/video/a-person-holding-a-book-with-arabic-writing-28452229/","description":"Open handwritten Arabic book and hand with pen"},
- {"id":36114346,"file":"razi-pen-writing.mp4","creator":"Asiye Betül Dokuyucu","page":"https://www.pexels.com/video/close-up-of-pen-writing-arabic-text-on-paper-36114346/","description":"Close-up of pen writing Arabic script; historical notes"},
- {"id":36314084,"file":"razi-script-detail.mp4","creator":"Asiye Betül Dokuyucu","page":"https://www.pexels.com/video/close-up-of-arabic-script-on-paper-36314084/","description":"Detailed close-up of handwritten Arabic script"},
- {"id":32903391,"file":"razi-library.mp4","creator":"Halid Elosman","page":"https://www.pexels.com/video/man-reading-in-a-classic-home-library-with-arabic-decor-32903391/","description":"Reader in traditional library; symbolic setting, not a portrait of al-Razi"},
+ {"id":13721415,"file":"razi-manuscript.mp4","creator":"Lina Kanaan","page":"https://www.pexels.com/video/turning-pages-in-book-13721415/","description":"Turning manuscript pages; historical opening"},
+ {"id":28452229,"file":"razi-writing-desk.mp4","creator":"Muhtelifane","page":"https://www.pexels.com/video/a-person-holding-a-book-with-arabic-writing-28452229/","description":"Handwritten Arabic book and hand with pen"},
+ {"id":36114346,"file":"razi-pen-writing.mp4","creator":"Asiye Betül Dokuyucu","page":"https://www.pexels.com/video/close-up-of-pen-writing-arabic-text-on-paper-36114346/","description":"Close-up of pen writing Arabic script"},
+ {"id":36314084,"file":"razi-script-detail.mp4","creator":"Asiye Betül Dokuyucu","page":"https://www.pexels.com/video/close-up-of-arabic-script-on-paper-36314084/","description":"Close-up detail of handwritten Arabic script"},
 ]
 LINES=[
  ("farid","هزار سال پیش، پزشکی بود که برای شناخت بیماری، فقط به نوشته‌های گذشتگان بسنده نمی‌کرد."),
@@ -32,23 +30,27 @@ def download(item):
    chunk=response.read(1024*1024)
    if not chunk: break
    f.write(chunk)
- if not target.exists() or target.stat().st_size<100_000:
-  raise RuntimeError(f"Invalid Pexels download {item['id']}")
+ if not target.exists() or target.stat().st_size<100_000: raise RuntimeError(f"Invalid Pexels download {item['id']}")
 async def main():
  for clip in CLIPS:
   print("Downloading scene footage:",clip["id"],flush=True); download(clip)
  import edge_tts
- parts=[]
+ frames=[]
  for i,(speaker,line) in enumerate(LINES,1):
   voice="fa-IR-FaridNeural" if speaker=="farid" else "fa-IR-DilaraNeural"
   target=OUT/f"voice-{i:02d}.mp3"
   await edge_tts.Communicate(line,voice=voice,rate="-4%",volume="+0%").save(str(target))
   if target.stat().st_size<1024: raise RuntimeError(f"Empty narration segment {i}")
-  parts.append(target)
- concat=OUT/"concat.txt"
- concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in parts),encoding="utf-8")
- subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-c:a","libmp3lame","-q:a","2",str(ASSETS/"razi-voice.mp3")],check=True)
- attribution=[{"source":"Pexels","creator":c["creator"],"description":c["description"],"source_page":c["page"],"license":"Pexels License; retain attribution record and verify current terms before commercial use"} for c in CLIPS]
+  asset=ASSETS/f"razi-voice-{i:02d}.mp3"
+  shutil.copyfile(target,asset)
+  result=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(target)],capture_output=True,text=True,check=True)
+  seconds=float(result.stdout.strip())+0.65
+  frames.append(round(seconds*30))
+ timing="export const RAZI_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n"
+ (ROOT/"src"/"razi-timing.ts").write_text(timing,encoding="utf-8")
+ total=sum(frames)
+ (OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":total,"duration_seconds":total/30},indent=2),encoding="utf-8")
+ attribution=[{"source":"Pexels","creator":c["creator"],"description":c["description"],"source_page":c["page"],"license":"Pexels License"} for c in CLIPS]
  (OUT/"ATTRIBUTION.json").write_text(json.dumps(attribution,ensure_ascii=False,indent=2),encoding="utf-8")
- print("Prepared five distinct scene clips and alternating Farid/Dilara narration.",flush=True)
+ print("Voice clips aligned to individual scenes:",frames,"total seconds",total/30,flush=True)
 if __name__=="__main__": asyncio.run(main())
