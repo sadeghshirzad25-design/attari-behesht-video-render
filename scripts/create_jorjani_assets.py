@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Jorjani reel assets from public Library of Congress manuscript imagery and two Persian voices."""
+"""Build Jorjani reel assets from public manuscript catalogues and Persian narration."""
 from pathlib import Path
 import asyncio, json, subprocess, urllib.request, urllib.parse, time, socket
 
@@ -15,43 +15,86 @@ QUERIES=[
  "Islamic manuscript medicine miniature",
  "Persian manuscript gold illumination"
 ]
+SOURCES=[]
 
-def request_bytes(url, timeout=120, attempts=5):
+def request_bytes(url, timeout=35, attempts=2):
     last=None
     for attempt in range(attempts):
         try:
-            req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; AttariBeheshtEducationalReel/1.0)","Accept":"application/json,image/*,*/*"})
+            req=urllib.request.Request(url,headers={
+                "User-Agent":"AttariBeheshtEducationalReel/1.1 (public-domain educational project)",
+                "Accept":"application/json,image/*,*/*"
+            })
             with urllib.request.urlopen(req,timeout=timeout) as r:
                 return r.read()
         except (TimeoutError, socket.timeout, urllib.error.URLError, ConnectionError) as exc:
             last=exc
             if attempt+1 < attempts:
-                wait=min(8*(2**attempt),45)
-                print(f"Temporary source error (attempt {attempt+1}/{attempts}); retrying in {wait}s: {exc}",flush=True)
-                time.sleep(wait)
-    raise RuntimeError(f"Could not retrieve public source after {attempts} attempts: {url}") from last
+                time.sleep(3*(attempt+1))
+    raise RuntimeError(f"Source request failed after {attempts} attempts: {url}") from last
 
 def get_json(url):
-    return json.loads(request_bytes(url,timeout=120,attempts=5))
+    return json.loads(request_bytes(url,timeout=35,attempts=2))
 
-def find_image(q):
+def loc_image(q):
     url="https://www.loc.gov/search/?"+urllib.parse.urlencode({"q":q,"fo":"json","c":10})
     data=get_json(url)
     for item in data.get("results",[]):
         urls=item.get("image_url")
-        if isinstance(urls,list) and urls: return urls[0]
-        resources=item.get("resources") or []
-        for res in resources:
-            for f in (res.get("files") or []):
-                if isinstance(f,dict) and f.get("url") and any(ext in f["url"].lower() for ext in (".jpg",".jpeg",".png")):
-                    return f["url"]
-    raise RuntimeError("No public manuscript image found for: "+q)
+        if isinstance(urls,list) and urls:
+            return urls[0], {"provider":"Library of Congress","title":item.get("title"),"item_url":item.get("url"),"query":q}
+        for res in item.get("resources") or []:
+            for f in res.get("files") or []:
+                if isinstance(f,dict) and f.get("url") and any(x in f["url"].lower() for x in (".jpg",".jpeg",".png")):
+                    return f["url"], {"provider":"Library of Congress","title":item.get("title"),"item_url":item.get("url"),"query":q}
+    raise RuntimeError("No suitable image in LOC results")
+
+def commons_image(q):
+    params={
+      "action":"query","format":"json","generator":"search","gsrsearch":"filetype:bitmap "+q,
+      "gsrnamespace":6,"gsrlimit":12,"prop":"imageinfo","iiprop":"url|extmetadata","iiurlwidth":1800
+    }
+    url="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
+    data=get_json(url)
+    pages=(data.get("query") or {}).get("pages") or {}
+    for page in pages.values():
+        info=(page.get("imageinfo") or [{}])[0]
+        candidate=info.get("thumburl") or info.get("url")
+        if candidate and any(x in candidate.lower() for x in (".jpg",".jpeg",".png",".webp")):
+            meta=info.get("extmetadata") or {}
+            def val(k):
+                v=meta.get(k) or {}
+                return v.get("value") if isinstance(v,dict) else None
+            return candidate, {
+              "provider":"Wikimedia Commons","title":page.get("title"),
+              "description":val("ImageDescription"),"artist":val("Artist"),
+              "license":val("LicenseShortName"),"license_url":val("LicenseUrl"),
+              "file_page":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(page.get("title","").replace(" ","_")),
+              "query":q
+            }
+    raise RuntimeError("No raster image found in Wikimedia Commons results")
+
+def find_image(q):
+    try:
+        return loc_image(q)
+    except Exception as loc_error:
+        print(f"LOC unavailable for query; using Commons fallback: {loc_error}",flush=True)
+        try:
+            return commons_image(q)
+        except Exception as commons_error:
+            raise RuntimeError(f"No image found for query '{q}'. LOC: {loc_error}; Commons: {commons_error}") from commons_error
 
 for i,q in enumerate(QUERIES,1):
     target=ASSETS/f"jorjani-scene-{i:02d}.jpg"
-    if not target.exists():
-        image_url=find_image(q)
-        target.write_bytes(request_bytes(image_url,timeout=120,attempts=5))
+    if not target.exists() or target.stat().st_size < 10000:
+        image_url, metadata=find_image(q)
+        raw=request_bytes(image_url,timeout=50,attempts=2)
+        if not raw.startswith((b"\xff\xd8\xff",b"\x89PNG",b"RIFF")):
+            raise RuntimeError(f"Downloaded asset is not a recognized image: {image_url}")
+        target.write_bytes(raw)
+    else:
+        metadata={"provider":"cached asset","note":"Existing image retained; source metadata must be confirmed in final QC.","query":q}
+    SOURCES.append({"scene":i,"local_file":target.name,**metadata})
     video=ASSETS/f"jorjani-scene-{i:02d}.mp4"
     subprocess.run(["ffmpeg","-y","-loop","1","-i",str(target),"-t","12","-vf",
       "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.00045,1.10)':d=360:s=1080x1920:fps=30,format=yuv420p",
@@ -72,12 +115,15 @@ async def make_voice():
         target=ASSETS/f"jorjani-voice-{i:02d}.mp3"
         await edge_tts.Communicate(line,voice=voice,rate="-3%",volume="+0%").save(str(target))
         probe=subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(target)],text=True)
-        duration=float(probe.strip())
-        frames.append(round((duration+0.28)*30))
+        frames.append(round((float(probe.strip())+0.28)*30))
     (ROOT/"src/jorjani-timing.ts").write_text("export const JORJANI_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n",encoding="utf-8")
     total=sum(frames)/30
     (OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":sum(frames),"duration_seconds":total},ensure_ascii=False,indent=2))
-    attribution={"source":"Library of Congress","queries":QUERIES,"note":"Public catalog search; verify item-level attribution in final QC."}
-    (OUT/"ATTRIBUTION.json").write_text(json.dumps(attribution,ensure_ascii=False,indent=2))
     print("voice durations",frames,"total",round(total,2),flush=True)
 asyncio.run(make_voice())
+
+(OUT/"ATTRIBUTION.json").write_text(json.dumps({
+ "image_sources":SOURCES,
+ "important_note":"These are contextual historical manuscript images returned by public catalogue searches. Do not describe any image as an original page of Zakhireh-ye Khwarazmshahi unless its item-level catalogue record explicitly confirms that attribution.",
+ "narration_voices":{"provider":"Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],"approval_status":"Not yet verified as the two voices previously approved by the user."}
+},ensure_ascii=False,indent=2))
