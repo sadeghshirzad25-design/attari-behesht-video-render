@@ -45,7 +45,22 @@ def load_manifest(manifest_path: Path) -> dict[str, Any]:
         audio = (root / audio_value).resolve()
         if not audio.is_relative_to(root) or not audio.is_file():
             raise ManifestError("Audio is missing or outside the manifest directory.")
-    return {"images": validated, "audio": audio, "motion": motion}
+    subtitles_value, subtitles = data.get("subtitles"), None
+    if subtitles_value is not None:
+        if not isinstance(subtitles_value, str) or not subtitles_value.lower().endswith(".ass"):
+            raise ManifestError("'subtitles' must be a relative .ass subtitle file.")
+        subtitles = (root / subtitles_value).resolve()
+        if not subtitles.is_relative_to(root) or not subtitles.is_file():
+            raise ManifestError("Subtitle file is missing or outside the manifest directory.")
+    fonts_value, fonts_dir = data.get("fonts_dir"), None
+    if fonts_value is not None:
+        if not isinstance(fonts_value, str):
+            raise ManifestError("'fonts_dir' must be a relative directory path.")
+        fonts_dir = (root / fonts_value).resolve()
+        if not fonts_dir.is_relative_to(root) or not fonts_dir.is_dir():
+            raise ManifestError("Font directory is missing or outside the manifest directory.")
+    return {"images": validated, "audio": audio, "motion": motion,
+            "subtitles": subtitles, "fonts_dir": fonts_dir}
 
 def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") -> None:
     job = load_manifest(manifest_path)
@@ -72,6 +87,14 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
             z = ("min(1+0.08*on/(" + str(FPS) + "*4),1.08)" if job["motion"] == "push_in"
                  else "max(1.08-0.08*on/(" + str(FPS) + "*4),1.0)")
             vf += f",zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={WIDTH}x{HEIGHT}:fps={FPS}"
+        if job["subtitles"] is not None:
+            # FFmpeg subtitles filter uses ':' as an option separator.
+            subtitle_path = str(job["subtitles"]).replace("\\", "/").replace(":", r"\\:")
+            subtitle_filter = f"subtitles=filename='{subtitle_path}'"
+            if job["fonts_dir"] is not None:
+                fonts_path = str(job["fonts_dir"]).replace("\\", "/").replace(":", r"\\:")
+                subtitle_filter += f":fontsdir='{fonts_path}'"
+            vf += "," + subtitle_filter
         vf += ",format=yuv420p"
         command += ["-vf", vf, "-t", f"{total_duration:.3f}",
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
