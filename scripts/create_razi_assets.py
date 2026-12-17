@@ -2,6 +2,7 @@
 """Build original, topic-matched Razi reel footage and synchronized two-voice narration."""
 from pathlib import Path
 import asyncio, json, shutil, subprocess, urllib.request
+import re
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/"public"/"assets"
