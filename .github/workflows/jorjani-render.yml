@@ -6,6 +6,7 @@ on:
     paths:
       - "src/JorjaniReel.tsx"
       - "src/jorjani-timing.ts"
+      - "src/razi-timing.ts"
       - "src/index.tsx"
       - "scripts/create_jorjani_assets.py"
       - ".github/workflows/jorjani-render.yml"
