@@ -1,0 +1,68 @@
+name: Render Attari Behesht Razi Reel
+on:
+  workflow_dispatch:
+  push:
+    branches: [remotion-editorial-v1]
+    paths:
+      - "src/RaziReel.tsx"
+      - "src/index.tsx"
+      - "scripts/create_razi_assets.py"
+      - ".github/workflows/razi-render.yml"
+permissions:
+  contents: read
+concurrency:
+  group: attari-razi-reel
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: remotion-editorial-v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install edge-tts
+      - name: Download five topic-specific scenes and create two-voice narration
+        run: python scripts/create_razi_assets.py
+      - name: Stage official brand logo
+        run: |
+          test -f public/assets/logo.webp.b64
+          base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
+      - name: Install Remotion dependencies
+        run: npm install
+      - name: Render Razi vertical reel for review
+        run: npx remotion render src/index.tsx RaziReel work/razi/attari-behesht-razi.mp4 --codec=h264 --crf=18
+      - name: Validate video and audio
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/razi/attari-behesht-razi.mp4 > work/razi/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("work/razi/probe.json").read_text())
+          v=next(s for s in d["streams"] if s["codec_type"]=="video")
+          a=next(s for s in d["streams"] if s["codec_type"]=="audio")
+          assert (v["width"],v["height"])==(1080,1920),v
+          assert v["codec_name"]=="h264",v
+          assert a["codec_name"]=="aac",a
+          assert 55 <= float(d["format"]["duration"]) <= 65,d
+          print("Validated Razi reel:",d["format"]["duration"],"seconds")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-razi-reel-review
+          path: |
+            work/razi/attari-behesht-razi.mp4
+            work/razi/ATTRIBUTION.json
+            work/razi/probe.json
+          if-no-files-found: error
+          retention-days: 7
