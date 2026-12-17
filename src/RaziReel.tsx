@@ -4,10 +4,10 @@ import {RAZI_DURATIONS} from "./razi-timing";
 
 const scenes=[
  {file:"razi-manuscript.mp4",voice:"razi-voice-01.mp3",tag:"یک دقیقه با حکیم",title:"آیا خواندن کتاب کافی است؟",sub:"پزشکی که فقط به نوشته‌های پیشینیان بسنده نمی‌کرد."},
- {file:"razi-writing-desk.mp4",voice:"razi-voice-02.mp3",tag:"محمد زکریای رازی",title:"مشاهده؛ فراتر از نقل",sub:"آثار گذشتگان را می‌خواند و تجربه‌های خود را نیز ثبت می‌کرد."},
- {file:"razi-pen-writing.mp4",voice:"razi-voice-03.mp3",tag:"الحاوی",title:"یادداشت‌هایی که گردآوری شد",sub:"مجموعه‌ای از نقل‌های پزشکی، تجربه‌های بالینی و گزارش‌های درمانی."},
- {file:"razi-script-detail.mp4",voice:"razi-voice-04.mp3",tag:"روش کار",title:"مشاهده • ثبت • مقایسه",sub:"تجربه بیمار در کنار دیدگاه پزشکان پیشین قرار می‌گرفت."},
- {file:null,voice:"razi-voice-05.mp3",tag:"درس ماندگار رازی",title:"باید دید و سنجید",sub:"دانستن، پایان راه نیست؛ تجربه هم باید آموخته شود."}
+ {file:"razi-historical-corridor.mp4",voice:"razi-voice-02.mp3",tag:"محمد زکریای رازی",title:"مشاهده؛ فراتر از نقل",sub:"آثار گذشتگان را می‌خواند و تجربه‌های خود را نیز ثبت می‌کرد."},
+ {file:"razi-apothecary.mp4",voice:"razi-voice-03.mp3",tag:"الحاوی",title:"یادداشت‌هایی که گردآوری شد",sub:"مجموعه‌ای از نقل‌های پزشکی، تجربه‌های بالینی و گزارش‌های درمانی."},
+ {file:"razi-pen-writing.mp4",voice:"razi-voice-04.mp3",tag:"روش کار",title:"مشاهده • ثبت • مقایسه",sub:"تجربه بیمار در کنار دیدگاه پزشکان پیشین قرار می‌گرفت."},
+ {file:null,voice:"razi-voice-05.mp3",tag:"درس ماندگار رازی",title:"باید دید و سنجید",sub:"دانستن، پایان راه نیست."}
 ];
 const gold="#D8B66A",ivory="#F5F0E5",deep="#08150E";
 const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=({item,index,duration})=>{
