@@ -40,6 +40,31 @@ class ManifestTests(unittest.TestCase):
         with self.assertRaises(ManifestError):
             load_manifest(self.write_manifest({"images": [{"path": "missing.jpg"}]}))
 
+    def test_accepts_local_ass_subtitles_and_fonts_dir(self):
+        (self.root / "captions.ass").write_text("[Script Info]\\n", encoding="utf-8")
+        (self.root / "fonts").mkdir()
+        job = load_manifest(self.write_manifest({
+            "images": [{"path": "scene.jpg", "duration": 3}],
+            "subtitles": "captions.ass",
+            "fonts_dir": "fonts"
+        }))
+        self.assertEqual(job["subtitles"], (self.root / "captions.ass").resolve())
+        self.assertEqual(job["fonts_dir"], (self.root / "fonts").resolve())
+
+    def test_rejects_subtitle_path_traversal(self):
+        with self.assertRaises(ManifestError):
+            load_manifest(self.write_manifest({
+                "images": [{"path": "scene.jpg"}],
+                "subtitles": "../captions.ass"
+            }))
+
+    def test_rejects_missing_subtitle_file(self):
+        with self.assertRaises(ManifestError):
+            load_manifest(self.write_manifest({
+                "images": [{"path": "scene.jpg"}],
+                "subtitles": "missing.ass"
+            }))
+
     def test_rejects_invalid_duration(self):
         with self.assertRaises(ManifestError):
             load_manifest(self.write_manifest({
