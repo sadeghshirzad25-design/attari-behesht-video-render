@@ -8,109 +8,56 @@ ASSETS=ROOT/"public/assets"
 OUT=ROOT/"work/jorjani"
 ASSETS.mkdir(parents=True,exist_ok=True); OUT.mkdir(parents=True,exist_ok=True)
 
-QUERIES=[
- "Persian medical manuscript illuminated manuscript",
- "Zakhireye Khwarazmshahi manuscript",
- "Persian manuscript calligraphy medical",
- "Islamic manuscript medicine miniature",
- "Persian manuscript gold illumination"
+# Curated, item-level verified image sources. The first two are Jorjani works;
+# remaining items are contextual Persian/Islamic medical manuscript material.
+IMAGE_SOURCES=[
+ {"url":"https://upload.wikimedia.org/wikipedia/commons/d/d7/Isma%27il_ibn_al-Husayn_al-Jurjani_%28d._1136%29%3B_Dhakhira-yi_Khwarazmshahi%2C_Ilkhanid_Iran%2C_first_half_14th_century.jpg",
+  "provider":"Wikimedia Commons / Christie's catalogue","title":"Dhakhira-yi Khwarazmshahi, folio; attributed to Isma'il al-Jurjani, early 14th-century copy",
+  "item_url":"https://commons.wikimedia.org/wiki/File:Isma%27il_ibn_al-Husayn_al-Jurjani_(d._1136);_Dhakhira-yi_Khwarazmshahi,_Ilkhanid_Iran,_first_half_14th_century.jpg","license":"Public Domain Mark 1.0"},
+ {"url":"https://upload.wikimedia.org/wikipedia/commons/6/6f/Zayn_al-Din_Jurjani_%28d.1136_AD%29%2C_al-Aghradh_al-tibbiyah_wa%27l-mabahith_al-%E2%80%98ala%E2%80%99iyah%2C_a_comprehensive_medical_work_in_two_main_parts%2C_ascribed_to_Ghiyath_al-Din_Zahir%2C_Persia%2C_Ilkhanid%2C_late_13th_-_early_14th_century.jpg",
+  "provider":"Wikimedia Commons / Sotheby's catalogue","title":"Al-Aghradh al-tibbiyah, manuscript by Zayn al-Din Jurjani",
+  "item_url":"https://commons.wikimedia.org/wiki/File:Zayn_al-Din_Jurjani_(d.1136_AD),_al-Aghradh_al-tibbiyah_wa%27l-mabahith_al-%E2%80%98ala%E2%80%99iyah,_a_comprehensive_medical_work_in_two_main_parts,_ascribed_to_Ghiyath_al-Din_Zahir,_Persia,_Ilkhanid,_late_13th_-_early_14th_century.jpg","license":"Public Domain Mark 1.0"},
+ {"url":"https://upload.wikimedia.org/wikipedia/commons/f/f5/Folio_32_verso%3B_text_from_Al-Mansuri_i_Tashrih_Wellcome_L0011504.jpg",
+  "provider":"Wellcome Collection via Wikimedia Commons","title":"Folio 32 verso, Al-Mansuri i Tashrih; Persian medical manuscript",
+  "item_url":"https://wellcomecollection.org/works/w29kwa8y","license":"CC BY 4.0","credit":"Wellcome Collection"},
+ {"url":"https://upload.wikimedia.org/wikipedia/commons/3/32/The_Canon_of_Medicine.jpg",
+  "provider":"Wikimedia Commons","title":"Persian manuscript copy of The Canon of Medicine, Avicenna Museum, Hamadan (contextual historical reference)",
+  "item_url":"https://commons.wikimedia.org/wiki/File:The_Canon_of_Medicine.jpg","license":"CC BY-SA 3.0","credit":"Coffeetalkh"},
+ {"url":"https://upload.wikimedia.org/wikipedia/commons/d/d7/Isma%27il_ibn_al-Husayn_al-Jurjani_%28d._1136%29%3B_Dhakhira-yi_Khwarazmshahi%2C_Ilkhanid_Iran%2C_first_half_14th_century.jpg",
+  "provider":"Wikimedia Commons / Christie's catalogue","title":"Dhakhira-yi Khwarazmshahi manuscript detail (alternate motion/crop)",
+  "item_url":"https://commons.wikimedia.org/wiki/File:Isma%27il_ibn_al-Husayn_al-Jurjani_(d._1136);_Dhakhira-yi_Khwarazmshahi,_Ilkhanid_Iran,_first_half_14th_century.jpg","license":"Public Domain Mark 1.0"}
 ]
 SOURCES=[]
 
-def request_bytes(url, timeout=35, attempts=2):
+def request_bytes(url, timeout=50, attempts=3):
     last=None
     for attempt in range(attempts):
         try:
             req=urllib.request.Request(url,headers={
-                "User-Agent":"AttariBeheshtEducationalReel/1.1 (public-domain educational project)",
-                "Accept":"application/json,image/*,*/*"
+                "User-Agent":"AttariBeheshtEducationalReel/1.2 (public-domain educational project)",
+                "Accept":"image/jpeg,image/png,*/*"
             })
-            with urllib.request.urlopen(req,timeout=timeout) as r:
-                return r.read()
+            with urllib.request.urlopen(req,timeout=timeout) as response:
+                return response.read()
         except (TimeoutError, socket.timeout, urllib.error.URLError, ConnectionError) as exc:
             last=exc
             if attempt+1 < attempts:
-                time.sleep(3*(attempt+1))
-    raise RuntimeError(f"Source request failed after {attempts} attempts: {url}") from last
+                time.sleep(2*(attempt+1))
+    raise RuntimeError(f"Image download failed after {attempts} attempts: {url}") from last
 
-def get_json(url):
-    return json.loads(request_bytes(url,timeout=35,attempts=2))
-
-def loc_image(q):
-    url="https://www.loc.gov/search/?"+urllib.parse.urlencode({"q":q,"fo":"json","c":10})
-    data=get_json(url)
-    for item in data.get("results",[]):
-        urls=item.get("image_url")
-        if isinstance(urls,list) and urls:
-            return urls[0], {"provider":"Library of Congress","title":item.get("title"),"item_url":item.get("url"),"query":q}
-        for res in item.get("resources") or []:
-            for f in res.get("files") or []:
-                if isinstance(f,dict) and f.get("url") and any(x in f["url"].lower() for x in (".jpg",".jpeg",".png")):
-                    return f["url"], {"provider":"Library of Congress","title":item.get("title"),"item_url":item.get("url"),"query":q}
-    raise RuntimeError("No suitable image in LOC results")
-
-def commons_image(q):
-    # Commons search is less strict than the old filetype:bitmap query. Try
-    # several related catalogue terms and accept raster thumbnails by MIME.
-    searches=[q, "Persian manuscript", "Islamic medical manuscript", "Persian miniature manuscript"]
-    last_count=0
-    for term in searches:
-        params={
-          "action":"query","format":"json","generator":"search","gsrsearch":term,
-          "gsrnamespace":6,"gsrlimit":30,"prop":"imageinfo",
-          "iiprop":"url|mime|extmetadata","iiurlwidth":1800
-        }
-        url="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
-        data=get_json(url)
-        pages=(data.get("query") or {}).get("pages") or {}
-        last_count=max(last_count,len(pages))
-        for page in pages.values():
-            infos=page.get("imageinfo") or []
-            if not infos:
-                continue
-            info=infos[0]
-            mime=(info.get("mime") or "").lower()
-            # Wikimedia supplies JPEG/PNG/WebP thumbnails even for TIFF originals.
-            candidate=info.get("thumburl") or info.get("url")
-            if not candidate or not mime.startswith("image/") or mime in ("image/svg+xml","image/gif"):
-                continue
-            meta=info.get("extmetadata") or {}
-            def val(k):
-                v=meta.get(k) or {}
-                return v.get("value") if isinstance(v,dict) else None
-            return candidate, {
-              "provider":"Wikimedia Commons","title":page.get("title"),
-              "description":val("ImageDescription"),"artist":val("Artist"),
-              "license":val("LicenseShortName"),"license_url":val("LicenseUrl"),
-              "file_page":"https://commons.wikimedia.org/wiki/"+urllib.parse.quote(page.get("title","").replace(" ","_")),
-              "mime":mime,"query":term
-            }
-    raise RuntimeError(f"No raster image found in Wikimedia Commons results ({last_count} file pages checked)")
-
-def find_image(q):
-    try:
-        return loc_image(q)
-    except Exception as loc_error:
-        print(f"LOC unavailable for query; using Commons fallback: {loc_error}",flush=True)
-        try:
-            return commons_image(q)
-        except Exception as commons_error:
-            raise RuntimeError(f"No image found for query '{q}'. LOC: {loc_error}; Commons: {commons_error}") from commons_error
-
-for i,q in enumerate(QUERIES,1):
+for i,source in enumerate(IMAGE_SOURCES,1):
     target=ASSETS/f"jorjani-scene-{i:02d}.jpg"
     if not target.exists() or target.stat().st_size < 10000:
-        image_url, metadata=find_image(q)
-        raw=request_bytes(image_url,timeout=50,attempts=2)
-        if not raw.startswith((b"\xff\xd8\xff",b"\x89PNG",b"RIFF")):
-            raise RuntimeError(f"Downloaded asset is not a recognized image: {image_url}")
+        raw=request_bytes(source["url"],timeout=50,attempts=3)
+        if not raw.startswith((b"\\xff\\xd8\\xff",b"\\x89PNG",b"RIFF")):
+            raise RuntimeError(f"Downloaded asset is not a recognized image: {source['url']}")
         target.write_bytes(raw)
-    else:
-        metadata={"provider":"cached asset","note":"Existing image retained; source metadata must be confirmed in final QC.","query":q}
-    SOURCES.append({"scene":i,"local_file":target.name,**metadata})
+    SOURCES.append({"scene":i,"local_file":target.name,**{k:v for k,v in source.items() if k!="url"}})
     video=ASSETS/f"jorjani-scene-{i:02d}.mp4"
-    subprocess.run(["ffmpeg","-y","-loop","1","-i",str(target),"-t","12","-vf",
-      "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.00045,1.10)':d=360:s=1080x1920:fps=30,format=yuv420p",
+    # Subtle alternating pan direction avoids a static slideshow feel.
+    x="iw/2-(iw/zoom/2)" if i%2 else "iw/2-(iw/zoom/2)+12*sin(on/35)"
+    vf=f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.00045,1.10)':x='{x}':d=360:s=1080x1920:fps=30,format=yuv420p"
+    subprocess.run(["ffmpeg","-y","-loop","1","-i",str(target),"-t","12","-vf",vf,
       "-an","-c:v","libx264","-preset","veryfast","-crf","20",str(video)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 
 LINES=[
