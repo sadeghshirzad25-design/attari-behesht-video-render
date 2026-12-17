@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch distinct Wikimedia Commons photo plates and create Persian narration."""
 from __future__ import annotations
-import asyncio, json, os, re, urllib.parse, urllib.request
+import asyncio, json, re, subprocess, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path("projects/sleep-wake")
@@ -16,38 +16,35 @@ QUERIES = [
     ("04-morning-leaf.jpg", "green leaf morning dew sunlight window")
 ]
 
-def commons_search(query: str) -> dict:
-    params = {
-        "action":"query", "generator":"search", "gsrsearch":"filetype:bitmap " + query,
-        "gsrnamespace":"6", "gsrlimit":"12", "prop":"imageinfo",
-        "iiprop":"url|extmetadata", "iiurlwidth":"1600", "format":"json"
-    }
-    url="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(params)
-    req=urllib.request.Request(url,headers={"User-Agent":UA})
-    with urllib.request.urlopen(req,timeout=35) as res:
-        data=json.load(res)
-    pages=(data.get("query") or {}).get("pages") or {}
-    candidates=[]
+def commons_search(query: str) -> list[dict]:
+    params = {"action":"query", "generator":"search", "gsrsearch":"filetype:bitmap " + query,
+              "gsrnamespace":"6", "gsrlimit":"12", "prop":"imageinfo",
+              "iiprop":"url|extmetadata", "iiurlwidth":"1600", "format":"json"}
+    url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"User-Agent":UA})
+    with urllib.request.urlopen(req, timeout=35) as res:
+        data = json.load(res)
+    pages = (data.get("query") or {}).get("pages") or {}
+    candidates = []
     for page in pages.values():
-        info=(page.get("imageinfo") or [{}])[0]
-        meta=info.get("extmetadata") or {}
-        mime=info.get("mime","")
-        if mime not in ("image/jpeg","image/png","image/webp"): continue
-        url=info.get("thumburl") or info.get("url")
-        if not url: continue
+        info = (page.get("imageinfo") or [{}])[0]
+        meta = info.get("extmetadata") or {}
+        if info.get("mime") not in ("image/jpeg","image/png","image/webp"): continue
+        image_url = info.get("thumburl") or info.get("url")
+        if not image_url: continue
         def plain(key):
-            return re.sub("<[^>]+>","",str((meta.get(key) or {}).get("value",""))).strip()
-        candidates.append({"title":page.get("title",""),"url":url,
+            return re.sub("<[^>]+>", "", str((meta.get(key) or {}).get("value",""))).strip()
+        candidates.append({"title":page.get("title",""),"url":image_url,
             "license":plain("LicenseShortName"),"artist":plain("Artist"),
             "credit":plain("Credit"),"description":plain("ImageDescription"),
             "source":info.get("descriptionurl","")})
     return candidates
 
 def download(url: str, dest: Path):
-    req=urllib.request.Request(url,headers={"User-Agent":UA})
-    with urllib.request.urlopen(req,timeout=60) as res:
-        data=res.read()
-    if len(data)<30000: raise RuntimeError("Image download unexpectedly small")
+    req = urllib.request.Request(url, headers={"User-Agent":UA})
+    with urllib.request.urlopen(req, timeout=60) as res:
+        data = res.read()
+    if len(data) < 30000: raise RuntimeError("Image download unexpectedly small")
     dest.write_bytes(data)
 
 async def make_voice():
@@ -59,56 +56,48 @@ async def make_voice():
       ("fa-IR-DilaraNeural", "04-dilara.mp3", "قرار نیست همه‌چیز یک‌شبه تغییر کنه. از یک عادت کوچک شروع کن و چند شب به خودت فرصت بده."),
       ("fa-IR-FaridNeural", "05-farid.mp3", "عطاری بهشت؛ پیشگیری راحت‌تر از درمان است.")
     ]
-    for voice,name,text in narration:
-        out=ASSETS/name
-        await edge_tts.Communicate(text,voice,rate="-4%",volume="+0%").save(str(out))
-    # Concatenate in order with ffmpeg; silence gaps preserve a calm editorial pace.
-    import subprocess
-    parts=[]
-    for i,name in enumerate([x[1] for x in narration]):
-        part=ASSETS/name
+    for voice, name, text in narration:
+        await edge_tts.Communicate(text, voice, rate="-4%", volume="+0%").save(str(ASSETS/name))
+    parts = []
+    for i, item in enumerate(narration):
+        part = ASSETS/item[1]
         if i:
-            gap=ASSETS/f"gap-{i}.mp3"
-            subprocess.run(["ffmpeg","-y","-f","lavfi","-i","anullsrc=r=48000:cl=stereo","-t","0.28",str(gap)],check=True,capture_output=True)
+            gap = ASSETS/f"gap-{i}.mp3"
+            subprocess.run(["ffmpeg","-y","-f","lavfi","-i","anullsrc=r=48000:cl=stereo",
+                            "-t","0.28",str(gap)], check=True, capture_output=True)
             parts.append(gap)
         parts.append(part)
-    listing=ASSETS/"voice-list.txt"
-    listing.write_text("".join("file '"+p.name+"'\n" for p in parts),encoding="utf-8")
-    subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(listing),"-c:a","aac","-b:a","192k","-ar","48000",str(ASSETS/"narration.m4a")],check=True,capture_output=True)
+    listing = ASSETS/"voice-list.txt"
+    listing.write_text("".join("file '" + p.name + "'\n" for p in parts), encoding="utf-8")
+    subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(listing),
+                    "-c:a","aac","-b:a","192k","-ar","48000",str(ASSETS/"narration.m4a")],
+                   check=True, capture_output=True)
     for p in parts:
         if p.name.startswith("gap-"): p.unlink(missing_ok=True)
     listing.unlink(missing_ok=True)
 
 def main():
-    ASSETS.mkdir(parents=True,exist_ok=True)\n    (ASSETS/"fonts").mkdir(exist_ok=True)
-    attribution=[]
-    used=set()
-    for filename,query in QUERIES:
-        choices=commons_search(query)
-        choice=next((x for x in choices if x["url"] not in used),None)
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    (ASSETS/"fonts").mkdir(exist_ok=True)
+    attribution, used = [], set()
+    for filename, query in QUERIES:
+        choices = commons_search(query)
+        choice = next((x for x in choices if x["url"] not in used), None)
         if not choice: raise RuntimeError(f"No distinct Commons image found for {query}")
         used.add(choice["url"])
-        download(choice["url"],ASSETS/filename)
-        attribution.append({"file":filename,**choice})
-        print("Downloaded",filename,"from",choice["title"])
-    (ASSETS/"ATTRIBUTION.json").write_text(json.dumps(attribution,ensure_ascii=False,indent=2),encoding="utf-8")
+        download(choice["url"], ASSETS/filename)
+        attribution.append({"file":filename, **choice})
+        print("Downloaded", filename, "from", choice["title"])
+    (ASSETS/"ATTRIBUTION.json").write_text(json.dumps(attribution, ensure_ascii=False, indent=2), encoding="utf-8")
     asyncio.run(make_voice())
-    manifest={
-      "duration":58,
-      "motion":"push_in",
-      "images":[
-        {"path":"01-dawn.jpg","duration":9},
-        {"path":"02-day-night.jpg","duration":12},
-        {"path":"03a-clock.jpg","duration":5},
-        {"path":"03b-curtain.jpg","duration":6},
-        {"path":"03c-phone.jpg","duration":7},
-        {"path":"04-morning-leaf.jpg","duration":19}
-      ],
-      "audio":"narration.m4a",
-      "subtitles":"captions.ass",
-      "fonts_dir":"fonts"
+    manifest = {
+      "duration":58, "motion":"push_in",
+      "images":[{"path":"01-dawn.jpg","duration":9},{"path":"02-day-night.jpg","duration":12},
+                {"path":"03a-clock.jpg","duration":5},{"path":"03b-curtain.jpg","duration":6},
+                {"path":"03c-phone.jpg","duration":7},{"path":"04-morning-leaf.jpg","duration":19}],
+      "audio":"narration.m4a", "subtitles":"captions.ass", "fonts_dir":"fonts"
     }
-    cues=[
+    cues = [
       {"start":0,"end":9,"text":"خواب خوب، شروع یک روز بهتر"},
       {"start":9,"end":21,"text":"تعادل خواب و بیداری"},
       {"start":21,"end":26,"text":"زمان منظم"},
@@ -116,9 +105,12 @@ def main():
       {"start":32,"end":39,"text":"فاصله از گوشی"},
       {"start":39,"end":58,"text":"عطاری بهشت؛ پیشگیری راحت‌تر از درمان است"}
     ]
-    capdata={"duration":58,"subtitles":cues}
-    (ASSETS/"captions.json").write_text(json.dumps(capdata,ensure_ascii=False,indent=2),encoding="utf-8")
-    subprocess.run(["python","persian_subtitles.py","--manifest",str(ASSETS/"captions.json"),"--output",str(ASSETS/"captions.ass"),"--font","Noto Naskh Arabic"],check=True)
-    (ASSETS/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+    capdata = {"duration":58,"subtitles":cues}
+    (ASSETS/"captions.json").write_text(json.dumps(capdata, ensure_ascii=False, indent=2), encoding="utf-8")
+    subprocess.run(["python","persian_subtitles.py","--manifest",str(ASSETS/"captions.json"),
+                    "--output",str(ASSETS/"captions.ass"),"--font","Noto Naskh Arabic"], check=True)
+    (ASSETS/"manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print("Created image plates, narration and manifest.")
-if __name__=="__main__": main()
+
+if __name__ == "__main__":
+    main()
