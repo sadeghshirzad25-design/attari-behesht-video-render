@@ -51,7 +51,7 @@ for i,source in enumerate(IMAGE_SOURCES,1):
     if not target.exists() or target.stat().st_size < 10000:
         raw=request_bytes(source["url"],timeout=60,attempts=5)
         time.sleep(3)
-        if not raw.startswith((b"\\xff\\xd8\\xff",b"\\x89PNG",b"RIFF")):
+        if not raw.startswith((b"\xff\xd8\xff",b"\x89PNG",b"RIFF")):
             raise RuntimeError(f"Downloaded asset is not a recognized image: {source['url']}")
         target.write_bytes(raw)
     SOURCES.append({"scene":i,"local_file":target.name,**{k:v for k,v in source.items() if k!="url"}})
@@ -65,7 +65,7 @@ for i,source in enumerate(IMAGE_SOURCES,1):
 LINES=[
  ("farid","جرجانی فقط یک پزشک نامدار نبود؛ او از کسانی بود که دانش پزشکی را به زبان مردم این سرزمین نزدیک کرد."),
  ("dilara","سید اسماعیل جرجانی، پزشک و دانشمند ایرانی سدهٔ پنجم و ششم هجری، اثر بزرگی از خود به یادگار گذاشت: ذخیرهٔ خوارزمشاهی."),
- ("farid","این کتاب در ده بخش سامان یافته؛ از شناخت بدن و تدبیر تندرستی تا بیماری‌ها، داروها و روش‌های درمان."),
+ ("farid","این کتاب در ده کتاب سامان یافته؛ از شناخت بدن و تدبیر تندرستی تا بیماری‌ها، داروها و روش‌های درمان."),
  ("dilara","اهمیت کار او تنها در گردآوری دانش نبود؛ جرجانی پزشکی را به فارسی نوشت و برای زبان علمی فارسی جایگاهی ماندگار ساخت."),
  ("farid","امروز با ورق زدن نسخه‌های خطی، بخشی از میراثی را می‌بینیم که دانش و زبان را کنار هم نشاند. جرجانی؛ نامی در حافظهٔ پزشکی ایران.")
 ]
