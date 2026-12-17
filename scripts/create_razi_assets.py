@@ -42,12 +42,21 @@ async def main():
   await edge_tts.Communicate(line,voice=voice,rate="-4%",volume="+0%").save(str(target))
   if target.stat().st_size<1024: raise RuntimeError(f"Empty narration segment {i}")
   asset=ASSETS/f"razi-voice-{i:02d}.mp3"
-  # Preserve the complete synthesized sentence. Aggressive silence removal
-  # clipped quiet Persian syllables, so retain the original audio and use a
-  # short 0.30s breathing allowance for scene transitions.
-  shutil.copyfile(target,asset)
+  # Trim only a clearly detected trailing pause. Keep 120 ms of room tone;
+  # the conservative -65 dB threshold protects quiet Persian consonants.
+  probe=subprocess.run(["ffmpeg","-hide_banner","-i",str(target),"-af","silencedetect=noise=-65dB:d=0.18","-f","null","-"],capture_output=True,text=True)
+  duration_result=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(target)],capture_output=True,text=True,check=True)
+  source_duration=float(duration_result.stdout.strip())
+  starts=re.findall(r"silence_start: ([0-9.]+)",probe.stderr)
+  trim_duration=source_duration
+  if starts:
+   candidate=float(starts[-1])+0.12
+   if 0.18 < source_duration-candidate < 2.5:
+    trim_duration=candidate
+  # A gentle 1.50x gain adds 3.5 dB; measured source peak leaves safe headroom.
+  subprocess.run(["ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(target),"-t",f"{trim_duration:.3f}","-af","volume=1.50","-codec:a","libmp3lame","-q:a","2",str(asset)],check=True)
   result=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(asset)],capture_output=True,text=True,check=True)
-  seconds=float(result.stdout.strip())+0.30
+  seconds=float(result.stdout.strip())+0.22
   frames.append(round(seconds*30))
  timing="export const RAZI_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n"
  (ROOT/"src"/"razi-timing.ts").write_text(timing,encoding="utf-8")

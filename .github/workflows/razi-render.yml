@@ -8,6 +8,7 @@ on:
       - "src/razi-timing.ts"
       - "src/index.tsx"
       - "scripts/create_razi_assets.py"
+      - "scripts/razi_quality_gate.py"
       - ".github/workflows/razi-render.yml"
 permissions:
   contents: read
@@ -59,13 +60,16 @@ jobs:
           assert abs(float(d["format"]["duration"])-t["duration_seconds"])<0.2,(d,t)
           print("Validated synchronized Razi reel:",d["format"]["duration"],"seconds")
           PY
+      - name: Run Razi production quality gate
+        run: python scripts/razi_quality_gate.py work/razi/attari-behesht-razi.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-razi-reel-review
+          name: attari-behesht-razi-reel-v2-review
           path: |
             work/razi/attari-behesht-razi.mp4
             work/razi/ATTRIBUTION.json
             work/razi/probe.json
             work/razi/timing.json
+            work/razi/quality-report.json
           if-no-files-found: error
           retention-days: 7
