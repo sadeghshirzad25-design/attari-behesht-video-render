@@ -17,7 +17,7 @@ QUERIES = [
 ]
 
 def commons_search(query: str) -> list[dict]:
-    params = {"action":"query", "generator":"search", "gsrsearch":"filetype:bitmap " + query,
+    params = {"action":"query", "generator":"search", "gsrsearch": query,
               "gsrnamespace":"6", "gsrlimit":"12", "prop":"imageinfo",
               "iiprop":"url|extmetadata", "iiurlwidth":"1600", "format":"json"}
     url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
@@ -81,9 +81,23 @@ def main():
     (ASSETS/"fonts").mkdir(exist_ok=True)
     attribution, used = [], set()
     for filename, query in QUERIES:
-        choices = commons_search(query)
-        choice = next((x for x in choices if x["url"] not in used), None)
-        if not choice: raise RuntimeError(f"No distinct Commons image found for {query}")
+        # Retry broad searches when Commons has no match for a detailed phrase.
+        fallback_queries = {
+          "01-dawn.jpg": ["bedroom", "sunrise window interior"],
+          "02-day-night.jpg": ["earth day night", "planet earth space"],
+          "03a-clock.jpg": ["alarm clock", "analog clock"],
+          "03b-curtain.jpg": ["curtain window", "window interior"],
+          "03c-phone.jpg": ["smartphone", "mobile phone"],
+          "04-morning-leaf.jpg": ["green leaf dew", "leaf sunlight"]
+        }
+        choice = None
+        for candidate_query in [query] + fallback_queries.get(filename, []):
+            choices = commons_search(candidate_query)
+            choice = next((x for x in choices if x["url"] not in used), None)
+            if choice:
+                print("Commons search matched", repr(candidate_query))
+                break
+        if not choice: raise RuntimeError(f"No distinct Commons image found after fallback searches for {filename}")
         used.add(choice["url"])
         download(choice["url"], ASSETS/filename)
         attribution.append({"file":filename, **choice})
