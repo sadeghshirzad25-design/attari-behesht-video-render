@@ -8,7 +8,7 @@ export const AirEditorialOverlay:React.FC<Props>=({index,frame,fps})=>{
  const enter=spring({frame:Math.max(0,frame-8),fps,config:{damping:17,stiffness:88,mass:.75}});
  const opacity=interpolate(frame,[0,10],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const rise=(1-enter)*38, pulse=1+Math.sin(frame/10)*.025;
- const common:React.CSSProperties={position:"absolute",left:76,right:76,top:300,zIndex:4,opacity,transform:"translateY("+rise+"px)",pointerEvents:"none"};
+ const common:React.CSSProperties={position:"absolute",left:76,right:76,top:index===5?720:300,zIndex:4,opacity,transform:"translateY("+rise+"px)",pointerEvents:"none"};
  const dots=(count:number)=>Array.from({length:count},(_,i)=><span key={i} style={{width:7+(i%3)*3,height:7+(i%3)*3,borderRadius:99,background:gold,opacity:.22+(i%4)*.16,position:"absolute",left:(i*71+frame*1.6)%820,top:(i*47+Math.sin(frame/12+i)*22)%270,boxShadow:"0 0 18px rgba(216,182,106,.55)"}}/>);
  return <div style={common}>
   {index===0&&<div style={{height:350,position:"relative",overflow:"hidden",borderRadius:28,border:"1px solid rgba(216,182,106,.45)",background:"linear-gradient(110deg,rgba(5,15,10,.88),rgba(7,22,15,.5))",boxShadow:"0 28px 80px rgba(0,0,0,.32)"}}>
@@ -64,10 +64,10 @@ export const AirEditorialOverlay:React.FC<Props>=({index,frame,fps})=>{
    </div>
   </div>}
   {index===5&&<div style={{...panel,padding:"26px 30px",textAlign:"center",background:"linear-gradient(135deg,rgba(7,22,14,.86),rgba(7,22,14,.48))"}}>
-   <div style={{fontSize:19,color:gold,fontWeight:900}}>یک یادآوری روزانه</div>
-   <div style={{fontSize:32,fontWeight:900,marginTop:9}}>هوای بهتر، انتخابی آگاهانه</div>
-   <div style={{width:180,height:2,background:"linear-gradient(90deg,transparent,"+gold+",transparent)",margin:"18px auto"}}/>
-   <div style={{fontSize:20,color:ivory}}>پیشگیری راحت‌تر از درمان است</div>
+   <div style={{fontSize:18,color:gold,fontWeight:900,letterSpacing:1}}>روایت کوتاه از یک اصل مهم تندرستی</div>
+   <div style={{fontSize:29,fontWeight:900,marginTop:10}}>هوای بهتر، انتخابی آگاهانه</div>
+   <div style={{width:220,height:2,background:"linear-gradient(90deg,transparent,"+gold+",transparent)",margin:"16px auto"}}/>
+   <div style={{fontSize:19,color:ivory}}>همراه سبک زندگی سالم</div>
   </div>}
  </div>;
 };
