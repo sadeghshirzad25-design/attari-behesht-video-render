@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch distinct Wikimedia Commons photo plates and create Persian narration."""
 from __future__ import annotations
-import asyncio, json, re, subprocess, urllib.parse, urllib.request
+import asyncio, json, re, subprocess, time, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path("projects/sleep-wake")
@@ -28,10 +28,31 @@ def commons_search(query: str) -> list[dict]:
                   "srlimit":"30", "format":"json", "formatversion":"2", **extra}
         url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
         req = urllib.request.Request(url, headers={"User-Agent":UA, "Accept":"application/json"})
-        with urllib.request.urlopen(req, timeout=35) as res:
-            payload = json.load(res)
-        if payload.get("error"):
-            print("Commons API error:", json.dumps(payload["error"], ensure_ascii=False))
+        payload = None
+        # Commons CirrusSearch can temporarily reject anonymous CI traffic.
+        # Retry transient overload responses with bounded exponential backoff.
+        for retry in range(5):
+            try:
+                with urllib.request.urlopen(req, timeout=35) as res:
+                    payload = json.load(res)
+            except Exception as exc:
+                print("Commons transport error:", str(exc)[:240])
+                if retry == 4:
+                    break
+                time.sleep(min(4 * (2 ** retry), 30))
+                continue
+            error = payload.get("error") or {}
+            if error.get("code") in ("cirrussearch-too-busy-error", "ratelimited", "maxlag"):
+                print("Commons temporary overload; retry", retry + 1, error.get("code"))
+                if retry == 4:
+                    break
+                time.sleep(min(4 * (2 ** retry), 30))
+                continue
+            if error:
+                print("Commons API error:", json.dumps(error, ensure_ascii=False))
+                break
+            break
+        if not payload or payload.get("error"):
             continue
         hits = (payload.get("query") or {}).get("search") or []
         hits = [h for h in hits if h.get("ns") == 6]
