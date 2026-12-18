@@ -17,29 +17,44 @@ QUERIES = [
 ]
 
 def commons_search(query: str) -> list[dict]:
-    # Use the stable list=search API, then fetch imageinfo for the returned page IDs.
-    # This avoids generator=search responses that can silently omit pages on Commons.
-    search_params = {"action":"query", "list":"search", "srnamespace":"6",
-                     "srsearch":query, "srlimit":"20", "format":"json"}
-    search_url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(search_params)
-    req = urllib.request.Request(search_url, headers={"User-Agent":UA})
-    with urllib.request.urlopen(req, timeout=35) as res:
-        search_data = json.load(res)
-    hits = (search_data.get("query") or {}).get("search") or []
+    # Try Commons file namespace first, then an unrestricted search filtered to files.
+    attempts = [
+        {"srnamespace":"6"},
+        {}
+    ]
+    hits = []
+    for extra in attempts:
+        params = {"action":"query", "list":"search", "srsearch":query,
+                  "srlimit":"30", "format":"json", "formatversion":"2", **extra}
+        url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={"User-Agent":UA, "Accept":"application/json"})
+        with urllib.request.urlopen(req, timeout=35) as res:
+            payload = json.load(res)
+        if payload.get("error"):
+            print("Commons API error:", json.dumps(payload["error"], ensure_ascii=False))
+            continue
+        hits = (payload.get("query") or {}).get("search") or []
+        hits = [h for h in hits if h.get("ns") == 6]
+        if hits:
+            break
     pageids = [str(hit.get("pageid")) for hit in hits if hit.get("pageid")]
     if not pageids:
-        print("Commons search returned no pages for:", repr(query))
+        print("Commons search returned no file pages for:", repr(query))
         return []
     info_params = {"action":"query", "pageids":"|".join(pageids),
                    "prop":"imageinfo", "iiprop":"url|extmetadata",
                    "iiurlwidth":"1600", "format":"json"}
     info_url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(info_params)
-    req = urllib.request.Request(info_url, headers={"User-Agent":UA})
+    req = urllib.request.Request(info_url, headers={"User-Agent":UA, "Accept":"application/json"})
     with urllib.request.urlopen(req, timeout=35) as res:
         data = json.load(res)
     pages = (data.get("query") or {}).get("pages") or {}
+    if isinstance(pages, list):
+        page_values = pages
+    else:
+        page_values = list(pages.values())
     candidates = []
-    for page in pages.values():
+    for page in page_values:
         info = (page.get("imageinfo") or [{}])[0]
         meta = info.get("extmetadata") or {}
         if info.get("mime") not in ("image/jpeg","image/png","image/webp"): continue
