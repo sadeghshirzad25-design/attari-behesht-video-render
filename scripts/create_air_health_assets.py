@@ -11,11 +11,11 @@ ASSETS.mkdir(parents=True,exist_ok=True)
 OUT.mkdir(parents=True,exist_ok=True)
 
 CLIPS=[
- {"id":8523773,"file":"air-pollution-city.mp4","creator":"TP Motion","page":"https://www.pexels.com/video/air-pollution-in-the-city-8523773/","description":"Industrial cityscape with visible air pollution and smokestacks"},
+ {"id":29914319,"file":"air-pollution-city.mp4","creator":"Teju","page":"https://www.pexels.com/video/urban-industrial-skyline-with-smokestacks-29914319/","description":"Vertical industrial skyline with visible smoke stacks, 9:16 footage"},
  {"id":8514719,"file":"air-clean-interior-plants.mp4","creator":"Yaroslav Shuraev","page":"https://www.pexels.com/video/indoor-plants-in-the-sunlight-8514719/","description":"Vertical indoor plants in soft sunlight, 9:16 footage"},
  {"id":5823584,"file":"air-fresh-home-plants.mp4","creator":"Charlotte May","page":"https://www.pexels.com/video/video-of-indoor-plants-5823584/","description":"Vertical sunlit room with lush indoor potted plants"},
- {"id":5835695,"file":"air-opening-window.mp4","creator":"Taryn Elliott","page":"https://www.pexels.com/video/a-person-opening-a-window-5835695/","description":"Hand opening a window for fresh morning air and natural light"},
- {"id":5327934,"file":"air-ventilation-fan.mp4","creator":"Eduardo Cano Photo Co.","page":"https://www.pexels.com/video/spinning-air-ventilation-5327934/","description":"Close-up of a spinning industrial ceiling fan for ventilation"},
+ {"id":5098240,"file":"air-opening-window.mp4","creator":"ArtHouse Studio","page":"https://www.pexels.com/video/person-open-a-window-5098240/","description":"Hand opening an indoor skylight window, clearly showing the ventilation action"},
+ {"id":5712202,"file":"air-ventilation-fan.mp4","creator":"Erkan Avanoğlu","page":"https://www.pexels.com/video/ceiling-fan-5712202/","description":"White ceiling fan gently spinning in a modern home interior"},
  {"id":38655913,"file":"air-cooking-steam.mp4","creator":"Nano Erdozain","page":"https://www.pexels.com/video/cooking-steam-rising-in-home-kitchen-38655913/","description":"Vertical close-up of steam rising while cooking in a home kitchen"}
 ]
 LINES=[
