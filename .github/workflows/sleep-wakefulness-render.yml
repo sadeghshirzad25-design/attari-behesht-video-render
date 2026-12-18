@@ -4,8 +4,8 @@ on:
     branches: [remotion-editorial-v1]
     paths:
       - "src/SleepWakefulnessReel.tsx"
+      - "src/SleepRoot.tsx"
       - "src/sleep-wakefulness-timing.ts"
-      - "src/index.tsx"
       - "scripts/create_sleep_wakefulness_assets.py"
       - ".github/workflows/sleep-wakefulness-render.yml"
       - "content/sleep-wakefulness-fa.json"
@@ -43,7 +43,7 @@ jobs:
       - name: Install Remotion dependencies
         run: npm install
       - name: Render vertical sleep and wakefulness reel
-        run: npx remotion render src/index.tsx SleepWakefulnessReel work/sleep-wakefulness/attari-behesht-sleep-wakefulness.mp4 --codec=h264 --crf=18
+        run: npx remotion render src/SleepRoot.tsx SleepWakefulnessReel work/sleep-wakefulness/attari-behesht-sleep-wakefulness.mp4 --codec=h264 --crf=18
       - name: Validate MP4, video, audio and duration
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/sleep-wakefulness/attari-behesht-sleep-wakefulness.mp4 > work/sleep-wakefulness/probe.json
