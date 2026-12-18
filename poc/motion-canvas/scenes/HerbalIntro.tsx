@@ -88,7 +88,13 @@ export default makeScene2D(function* (view) {
     seed().scale(1, 0.55, easeOutCubic),
     halo().opacity(0.55, 0.7),
     ring().opacity(0.8, 0.8),
-    ring().scale(1, 1.0, easeOutCubic),\n    orbitLeft().scale(1, 0.6, easeOutCubic),\n    orbitLeft().opacity(0.9, 0.6),\n    orbitRight().scale(1, 0.6, easeOutCubic),\n    orbitRight().opacity(0.9, 0.6),\n    glintLeft().opacity(0.8, 0.8),\n    glintRight().opacity(0.8, 0.8),
+    ring().scale(1, 1.0, easeOutCubic),
+    orbitLeft().scale(1, 0.6, easeOutCubic),
+    orbitLeft().opacity(0.9, 0.6),
+    orbitRight().scale(1, 0.6, easeOutCubic),
+    orbitRight().opacity(0.9, 0.6),
+    glintLeft().opacity(0.8, 0.8),
+    glintRight().opacity(0.8, 0.8),
   );
   yield* all(
     leafA().scale(1, 0.35, easeOutCubic),
@@ -101,6 +107,10 @@ export default makeScene2D(function* (view) {
   );
   yield* subtitle().opacity(1, 0.6);
   yield* footer().opacity(1, 0.6);
-  yield* all(\n    ring().rotation(12, 3, easeInOutSine),\n    orbitLeft().position.x(-275, 3, easeInOutSine),\n    orbitRight().position.x(275, 3, easeInOutSine),\n  );
+  yield* all(
+    ring().rotation(12, 3, easeInOutSine),
+    orbitLeft().position.x(-275, 3, easeInOutSine),
+    orbitRight().position.x(275, 3, easeInOutSine),
+  );
   yield* waitFor(1.5);
 });
