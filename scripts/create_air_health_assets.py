@@ -12,7 +12,8 @@ OUT.mkdir(parents=True,exist_ok=True)
 
 CLIPS=[
  {"id":8523773,"file":"air-pollution-city.mp4","creator":"TP Motion","page":"https://www.pexels.com/video/air-pollution-in-the-city-8523773/","description":"Industrial cityscape with visible air pollution and smokestacks"},
- {"id":5744475,"file":"air-clean-forest.mp4","creator":"Pat Whelen","page":"https://www.pexels.com/video/morning-mist-among-forest-trees-5744475/","description":"Sunlight filtering through trees and gentle forest mist"},
+ {"id":8514719,"file":"air-clean-interior-plants.mp4","creator":"Yaroslav Shuraev","page":"https://www.pexels.com/video/indoor-plants-in-the-sunlight-8514719/","description":"Vertical indoor plants in soft sunlight, 9:16 footage"},
+ {"id":5823584,"file":"air-fresh-home-plants.mp4","creator":"Charlotte May","page":"https://www.pexels.com/video/video-of-indoor-plants-5823584/","description":"Vertical sunlit room with lush indoor potted plants"},
  {"id":5835695,"file":"air-opening-window.mp4","creator":"Taryn Elliott","page":"https://www.pexels.com/video/a-person-opening-a-window-5835695/","description":"Hand opening a window for fresh morning air and natural light"},
  {"id":5327934,"file":"air-ventilation-fan.mp4","creator":"Eduardo Cano Photo Co.","page":"https://www.pexels.com/video/spinning-air-ventilation-5327934/","description":"Close-up of a spinning industrial ceiling fan for ventilation"},
  {"id":38655913,"file":"air-cooking-steam.mp4","creator":"Nano Erdozain","page":"https://www.pexels.com/video/cooking-steam-rising-in-home-kitchen-38655913/","description":"Vertical close-up of steam rising while cooking in a home kitchen"}
