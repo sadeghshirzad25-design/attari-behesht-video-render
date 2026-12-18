@@ -21,7 +21,6 @@ try {
   console.log('Numeric controls before:', JSON.stringify(before));
 
   // Set portrait output to 1080 x 1920 using the actual width/height controls.
-  const widthInput = numeric.filter({has: page.locator(':scope')});
   for (let i = 0; i < await numeric.count(); i++) {
     const input = numeric.nth(i);
     const value = await input.inputValue().catch(() => '');
