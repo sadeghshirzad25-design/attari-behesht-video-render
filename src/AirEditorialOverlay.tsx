@@ -6,7 +6,7 @@ const gold="#D8B66A", ivory="#F5F0E5", font='"Noto Naskh Arabic","Noto Sans Arab
 const panel:React.CSSProperties={background:"linear-gradient(145deg,rgba(8,24,16,.88),rgba(4,13,9,.72))",border:"1px solid rgba(216,182,106,.55)",borderRadius:26,boxShadow:"0 24px 70px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.1)",backdropFilter:"blur(15px)",color:ivory,fontFamily:font,direction:"rtl"};
 export const AirEditorialOverlay:React.FC<Props>=({index,frame,fps})=>{
  const enter=spring({frame:Math.max(0,frame-8),fps,config:{damping:17,stiffness:88,mass:.75}});
- const opacity=interpolate(frame,[0,10,150,180],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+ const opacity=interpolate(frame,[0,10],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const rise=(1-enter)*38, pulse=1+Math.sin(frame/10)*.025;
  const common:React.CSSProperties={position:"absolute",left:76,right:76,top:300,zIndex:4,opacity,transform:"translateY("+rise+"px)",pointerEvents:"none"};
  const dots=(count:number)=>Array.from({length:count},(_,i)=><span key={i} style={{width:7+(i%3)*3,height:7+(i%3)*3,borderRadius:99,background:gold,opacity:.22+(i%4)*.16,position:"absolute",left:(i*71+frame*1.6)%820,top:(i*47+Math.sin(frame/12+i)*22)%270,boxShadow:"0 0 18px rgba(216,182,106,.55)"}}/>);
