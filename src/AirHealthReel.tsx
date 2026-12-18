@@ -16,7 +16,9 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  const frame=useCurrentFrame(),{fps}=useVideoConfig(),end=duration-1;
  const enter=spring({frame:Math.max(0,frame-5),fps,config:{damping:19,stiffness:82,mass:.82}});
  const fade=interpolate(frame,[0,14,end-12,end],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
- const zoom=interpolate(frame,[0,end],[1.14,1.035],{extrapolateRight:"clamp"});\n const drift=interpolate(frame,[0,end],[index%2===0?-22:22,index%2===0?22:-22],{extrapolateRight:"clamp"});\n const sceneIn=interpolate(frame,[0,12],[0,1],{extrapolateRight:"clamp"});
+ const zoom=interpolate(frame,[0,end],[1.14,1.035],{extrapolateRight:"clamp"});
+ const drift=interpolate(frame,[0,end],[index%2===0?-22:22,index%2===0?22:-22],{extrapolateRight:"clamp"});
+ const sceneIn=interpolate(frame,[0,12],[0,1],{extrapolateRight:"clamp"});
  const lift=interpolate(enter,[0,1],[52,0]);
  const progress=interpolate(frame,[0,end],[0,330],{extrapolateRight:"clamp"});
  return <AbsoluteFill style={{background:deep,overflow:"hidden"}}>
