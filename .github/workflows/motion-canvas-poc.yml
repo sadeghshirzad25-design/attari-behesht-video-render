@@ -6,6 +6,7 @@ on:
       - free-motion-toolchain-poc
     paths:
       - 'poc/motion-canvas/**'
+      - 'scripts/prepare_motion_canvas_botanicals.py'
       - '.github/workflows/motion-canvas-poc.yml'
   workflow_dispatch:
 
