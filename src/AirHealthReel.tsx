@@ -59,3 +59,5 @@ export const AirHealthReel:React.FC=()=> <AbsoluteFill style={{background:deep}}
   <Scene item={item} index={index} duration={AIR_HEALTH_DURATIONS[index]}/>
  </Sequence>)}
 </AbsoluteFill>;
+
+// Production pass 3: distinct, topic-matched Pexels footage per narrated scene.
