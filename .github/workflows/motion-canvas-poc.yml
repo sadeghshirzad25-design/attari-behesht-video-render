@@ -9,6 +9,7 @@ on:
       - 'scripts/prepare_motion_canvas_botanicals.py'
       - 'scripts/prepare_air_reel_assets.py'
       - 'scripts/add_motion_canvas_voice.py'
+      - 'poc/motion-canvas/scripts/render-persian-plates.mjs'
       - '.github/workflows/motion-canvas-poc.yml'
   workflow_dispatch:
 
@@ -34,13 +35,18 @@ jobs:
           mkdir -p public
           base64 --decode ../../public/assets/logo.webp.b64 > public/logo.webp
           test -s public/logo.webp
-      - name: Install headless Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install headless Chromium and Persian font
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes fonts-noto-core
+          npx playwright install --with-deps chromium
       - name: Prepare licensed botanical footage frames
         run: |
           sudo apt-get update
           sudo apt-get install --yes ffmpeg
           python ../../scripts/prepare_air_reel_assets.py
+      - name: Render Persian RTL text plates with browser shaping
+        run: node scripts/render-persian-plates.mjs
       - name: Build preview bundle
         run: npm run build
       - name: Start Motion Canvas editor
