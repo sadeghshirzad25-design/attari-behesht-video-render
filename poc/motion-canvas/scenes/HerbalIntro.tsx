@@ -1,4 +1,4 @@
-import {makeScene2D, Rect, Txt, Line, Circle, Ellipse, Img} from '@motion-canvas/2d';
+import {makeScene2D, Rect, Txt, Line, Circle, Img} from '@motion-canvas/2d';
 import {all, createRef, waitFor, easeOutCubic, easeInOutSine} from '@motion-canvas/core';
 
 export default makeScene2D(function* (view) {
@@ -11,10 +11,10 @@ export default makeScene2D(function* (view) {
   const title = createRef<Txt>();
   const subtitle = createRef<Txt>();
   const footer = createRef<Txt>();
-  const leafA = createRef<Ellipse>();
-  const leafB = createRef<Ellipse>();
-  const leafC = createRef<Ellipse>();
-  const leafD = createRef<Ellipse>();
+  const leafA = createRef<Rect>();
+  const leafB = createRef<Rect>();
+  const leafC = createRef<Rect>();
+  const leafD = createRef<Rect>();
   const veinA = createRef<Line>();
   const veinB = createRef<Line>();
   const veinC = createRef<Line>();
@@ -33,13 +33,13 @@ export default makeScene2D(function* (view) {
       <Circle x={0} y={-330} size={440} stroke={'#FFFFFF'} lineWidth={2} opacity={0.65} />
       <Line ref={stem} points={[[0, 35], [0, -420]]}
         stroke={'#536B48'} lineWidth={13} lineCap={'round'} />
-      <Ellipse ref={leafA} x={-102} y={-145} width={210} height={92}
+      <Rect ref={leafA} x={-102} y={-145} width={210} height={92} radius={46}
         rotation={-27} fill={'#536B48'} />
-      <Ellipse ref={leafB} x={108} y={-245} width={220} height={96}
+      <Rect ref={leafB} x={108} y={-245} width={220} height={96} radius={48}
         rotation={27} fill={'#71835E'} />
-      <Ellipse ref={leafC} x={-98} y={-320} width={190} height={82}
+      <Rect ref={leafC} x={-98} y={-320} width={190} height={82} radius={41}
         rotation={-27} fill={'#71835E'} />
-      <Ellipse ref={leafD} x={95} y={-390} width={175} height={76}
+      <Rect ref={leafD} x={95} y={-390} width={175} height={76} radius={38}
         rotation={27} fill={'#536B48'} />
       <Line ref={veinA} points={[[-190, -190], [-30, -145]]} stroke={'#DCE2D1'} lineWidth={3} opacity={0.85} />
       <Line ref={veinB} points={[[30, -245], [205, -285]]} stroke={'#E9E1D1'} lineWidth={3} opacity={0.85} />
@@ -48,20 +48,20 @@ export default makeScene2D(function* (view) {
       <Circle ref={seed} x={0} y={-465} size={72} fill={'#B89A62'} />
       <Circle x={0} y={-465} size={30} fill={'#DCC99F'} opacity={0.85} />
       <Img ref={logo} src={'/logo.webp'} width={132} height={132} y={455} />
-      <Txt ref={eyebrow} y={565} text={'عطاری بهشت | روایت طبیعت و دانایی'}
+      <Txt ref={eyebrow} y={535} text={'عطاری بهشت | روایت طبیعت و دانایی'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={27}
+        fill={'#65705A'} opacity={0} />
+      <Txt ref={title} y={650} text={'راز طبیعت، در دل گیاهان'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={60}
+        fill={'#263326'} opacity={0} />
+      <Line points={[[-180, 730], [180, 730]]} stroke={'#B89A62'} lineWidth={3} />
+      <Txt ref={subtitle} y={800} text={'شناخت آگاهانه؛ انتخابی برای زندگی سالم‌تر'}
         fontFamily={'Vazirmatn, sans-serif'} fontSize={28}
         fill={'#65705A'} opacity={0} />
-      <Txt ref={title} y={690} text={'راز طبیعت، در دل گیاهان'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={62}
-        fill={'#263326'} opacity={0} />
-      <Line points={[[-180, 770], [180, 770]]} stroke={'#B89A62'} lineWidth={3} />
-      <Txt ref={subtitle} y={845} text={'شناخت آگاهانه؛ انتخابی برای زندگی سالم‌تر'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={30}
-        fill={'#65705A'} opacity={0} />
-      <Txt ref={footer} y={1390} text={'پیشگیری راحت‌تر از درمان است'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={29}
+      <Txt ref={footer} y={1330} text={'پیشگیری راحت‌تر از درمان است'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={28}
         fill={'#536B48'} opacity={0} />
-      <Line points={[[-210, 1460], [210, 1460]]} stroke={'#B89A62'} lineWidth={2} opacity={0.8} />
+      <Line points={[[-210, 1400], [210, 1400]]} stroke={'#B89A62'} lineWidth={2} opacity={0.8} />
     </>
   );
 
