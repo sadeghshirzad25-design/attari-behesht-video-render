@@ -6,7 +6,9 @@
     "strict": true,
     "skipLibCheck": true,
     "jsx": "react",
-    "jsxImportSource": "@motion-canvas/2d"
+    "jsxImportSource": "@motion-canvas/2d",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true
   },
   "include": ["project.ts", "scenes/**/*.tsx"]
 }
