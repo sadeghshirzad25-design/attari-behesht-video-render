@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare licensed, topic-matched footage and scene-aligned Iranian Persian narration."""
+"""Prepare licensed, scene-specific footage and synchronized Iranian Persian narration."""
 from pathlib import Path
 import asyncio, json, subprocess, urllib.request
 import edge_tts
@@ -10,12 +10,14 @@ OUT=ROOT/"work"/"air-health"
 ASSETS.mkdir(parents=True,exist_ok=True)
 OUT.mkdir(parents=True,exist_ok=True)
 
+# Every narrated scene now has a distinct visual purpose. No forest filler and no
+# reusing the same window/fan footage across unrelated beats.
 CLIPS=[
- {"id":29914319,"file":"air-pollution-city.mp4","creator":"Teju","page":"https://www.pexels.com/video/urban-industrial-skyline-with-smokestacks-29914319/","description":"Vertical industrial skyline with visible smoke stacks, 9:16 footage"},
- {"id":27100094,"file":"air-clean-forest.mp4","creator":"Matthias Groeneveld","page":"https://www.pexels.com/video/a-forest-with-trees-and-sunlight-shining-through-27100094/","description":"Vertical forest canopy with sunlight filtering through trees, representing fresh outdoor air"},
- {"id":5098240,"file":"air-opening-window.mp4","creator":"ArtHouse Studio","page":"https://www.pexels.com/video/person-open-a-window-5098240/","description":"Hand opening an indoor skylight window, clearly showing the ventilation action"},
- {"id":5327935,"file":"air-ventilation-fan.mp4","creator":"Eduardo Cano Photo Co.","page":"https://www.pexels.com/video/close-up-shot-of-a-vent-exhaust-fan-5327935/","description":"Close-up of an actual indoor exhaust vent, showing the ventilation outlet rather than a decorative ceiling fan"},
- {"id":38655913,"file":"air-cooking-steam.mp4","creator":"Nano Erdozain","page":"https://www.pexels.com/video/cooking-steam-rising-in-home-kitchen-38655913/","description":"Vertical close-up of steam rising while cooking in a home kitchen"}
+ {"id":29914319,"file":"air-pollution-city.mp4","creator":"Teju","page":"https://www.pexels.com/video/urban-industrial-skyline-with-smokestacks-29914319/","description":"Industrial skyline with visible smoke stacks; opening image for urban air pollution"},
+ {"id":13721415,"file":"air-health-manuscript.mp4","creator":"Lina Kanaan","page":"https://www.pexels.com/video/turning-pages-in-book-13721415/","description":"Turning pages in a book; visual bridge to the historical Persian medicine context"},
+ {"id":10677831,"file":"air-polluted-window-view.mp4","creator":"Cheng","page":"https://www.pexels.com/video/view-from-window-on-smoke-from-factory-chimneys-10677831/","description":"View from a window toward factory chimneys; illustrates why outdoor air quality matters before ventilation"},
+ {"id":34506423,"file":"air-fresh-window.mp4","creator":"Alexander Mass","page":"https://www.pexels.com/video/woman-enjoying-fresh-morning-air-by-window-34506423/","description":"Person opening shutters and welcoming morning air; ventilation action"},
+ {"id":38655913,"file":"air-cooking-steam.mp4","creator":"Nano Erdozain","page":"https://www.pexels.com/video/cooking-steam-rising-in-home-kitchen-38655913/","description":"Close-up of steam rising while cooking in a home kitchen"}
 ]
 LINES=[
  ("farid","هوایی که در خانه نفس می‌کشیم، همیشه پاک نیست. گاهی آلودگی درست پشت پنجرهٔ ماست."),
@@ -44,7 +46,6 @@ def download(item):
  probe=subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=codec_type,width,height","-of","json",str(target)],capture_output=True,text=True,check=True)
  data=json.loads(probe.stdout)
  if not data.get("streams"): raise RuntimeError(f"Downloaded asset has no video stream: {item['id']}")
- # Prepare a seamless, vertical 18-second source so short stock clips never freeze mid-scene.
  temp=target.with_name(target.stem+"-vertical.mp4")
  run(["ffmpeg","-y","-hide_banner","-loglevel","error","-stream_loop","-1","-i",str(target),"-t","18",
       "-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p",
@@ -54,7 +55,7 @@ def download(item):
 
 async def main():
  for clip in CLIPS:
-  print("Downloading topic-matched footage:",clip["id"],flush=True)
+  print("Downloading scene-specific footage:",clip["id"],flush=True)
   download(clip)
  frames=[]
  for i,(speaker,line) in enumerate(LINES,1):
@@ -68,21 +69,21 @@ async def main():
   seconds=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration",
     "-of","default=noprint_wrappers=1:nokey=1",str(final)],text=True).strip())
   frames.append(round((seconds+0.42)*30))
- (ROOT/"src"/"air-health-timing.ts").write_text(
-  "export const AIR_HEALTH_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n",encoding="utf-8")
- total=sum(frames)
- (OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":total,
-  "duration_seconds":round(total/30,3)},ensure_ascii=False,indent=2),encoding="utf-8")
- (OUT/"SCRIPT-fa.json").write_text(json.dumps(
-  [{"speaker":s,"voice_id":"fa-IR-FaridNeural" if s=="farid" else "fa-IR-DilaraNeural","text":t} for s,t in LINES],
-  ensure_ascii=False,indent=2),encoding="utf-8")
- attribution=[{"source":"Pexels","creator":c["creator"],"description":c["description"],
-  "source_page":c["page"],"license":"Pexels License; page reviewed as free stock video on 2026-12-18"}
-  for c in CLIPS]
- (OUT/"ATTRIBUTION.json").write_text(json.dumps({"footage":attribution,
-  "voiceover":{"provider":"Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],
-  "rate":"-4%","note":"Automated normalization only; human listening remains required."}},
-  ensure_ascii=False,indent=2),encoding="utf-8")
- print(f"Prepared {len(CLIPS)} video clips and {len(LINES)} voice segments; duration={total/30:.2f}s",flush=True)
+(ROOT/"src"/"air-health-timing.ts").write_text(
+ "export const AIR_HEALTH_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n",encoding="utf-8")
+total=sum(frames)
+(OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":total,
+ "duration_seconds":round(total/30,3)},ensure_ascii=False,indent=2),encoding="utf-8")
+(OUT/"SCRIPT-fa.json").write_text(json.dumps(
+ [{"speaker":s,"voice_id":"fa-IR-FaridNeural" if s=="farid" else "fa-IR-DilaraNeural","text":t} for s,t in LINES],
+ ensure_ascii=False,indent=2),encoding="utf-8")
+attribution=[{"source":"Pexels","creator":c["creator"],"description":c["description"],
+ "source_page":c["page"],"license":"Pexels License; source page reviewed as free stock video"}
+ for c in CLIPS]
+(OUT/"ATTRIBUTION.json").write_text(json.dumps({"footage":attribution,
+ "voiceover":{"provider":"Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],
+ "rate":"-4%","note":"Automated normalization only; human listening remains required."}},
+ ensure_ascii=False,indent=2),encoding="utf-8")
+print(f"Prepared {len(CLIPS)} distinct scene clips and {len(LINES)} voice segments; duration={total/30:.2f}s",flush=True)
 
 if __name__=="__main__": asyncio.run(main())
