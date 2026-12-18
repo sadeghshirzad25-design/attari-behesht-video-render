@@ -2,7 +2,7 @@ import React from "react";
 import {AbsoluteFill,Audio,Img,OffthreadVideo,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
 import {AIR_HEALTH_DURATIONS} from "./air-health-timing";
 import {AirEditorialOverlay} from "./AirEditorialOverlay";
-// Scene-specific motion graphics are authored in AirEditorialOverlay.
+// Scene-specific motion graphics are authored in AirEditorialOverlay.\n// Editorial pass 2: cleaner scene hierarchy and accurate forest asset naming.
 
 const gold="#D8B66A",ivory="#F5F0E5",deep="#07130D";
 const scenes=[
