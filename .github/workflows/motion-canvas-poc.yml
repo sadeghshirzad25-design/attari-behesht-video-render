@@ -7,6 +7,7 @@ on:
     paths:
       - 'poc/motion-canvas/**'
       - 'scripts/prepare_motion_canvas_botanicals.py'
+      - 'scripts/prepare_air_reel_assets.py'
       - 'scripts/add_motion_canvas_voice.py'
       - '.github/workflows/motion-canvas-poc.yml'
   workflow_dispatch:
@@ -39,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes ffmpeg
-          python ../../scripts/prepare_motion_canvas_botanicals.py
+          python ../../scripts/prepare_air_reel_assets.py
       - name: Build preview bundle
         run: npm run build
       - name: Start Motion Canvas editor
@@ -64,7 +65,7 @@ jobs:
       - name: Upload narrated preview
         uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-motion-canvas-narrated-poc
+          name: attari-behesht-air-topic-reel
           path: |
             poc/motion-canvas/output/**/attari-behesht-intro-vo.mp4
             poc/motion-canvas/output/VOICE_QA.json
