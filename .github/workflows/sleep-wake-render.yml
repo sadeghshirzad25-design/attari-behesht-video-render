@@ -74,3 +74,5 @@ jobs:
             projects/sleep-wake/assets/ATTRIBUTION.json
           if-no-files-found: error
           retention-days: 7
+
+# Trigger a fresh sleep-wake build after Commons API fallback update.
