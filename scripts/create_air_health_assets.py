@@ -70,7 +70,7 @@ async def main():
     "-of","default=noprint_wrappers=1:nokey=1",str(final)],text=True).strip())
   frames.append(round((seconds+0.42)*30))
  (ROOT/"src"/"air-health-timing.ts").write_text(
-  "export const AIR_HEALTH_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\\n",encoding="utf-8")
+  "export const AIR_HEALTH_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n",encoding="utf-8")
  total=sum(frames)
  (OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":total,
   "duration_seconds":round(total/30,3)},ensure_ascii=False,indent=2),encoding="utf-8")
