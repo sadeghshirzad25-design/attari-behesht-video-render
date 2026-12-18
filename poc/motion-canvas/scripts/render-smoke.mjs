@@ -7,17 +7,29 @@ const outputDir = path.resolve('output');
 const browser = await chromium.launch({headless: true, args: ['--no-sandbox']});
 let page;
 try {
-  const context = await browser.newContext({viewport: {width: 1440, height: 1000}});
+  const context = await browser.newContext({viewport: {width: 1440, height: 1000}, acceptDownloads: true});
   page = await context.newPage();
   page.setDefaultTimeout(120000);
+  page.on('console', msg => console.log('BROWSER CONSOLE:', msg.type(), msg.text()));
+  page.on('pageerror', err => console.log('BROWSER PAGE ERROR:', err.message));
+  page.on('download', download => console.log('BROWSER DOWNLOAD:', download.suggestedFilename()));
   await page.goto(baseURL, {waitUntil: 'domcontentloaded'});
   await page.locator('#settings-pane').waitFor({state: 'attached', timeout: 120000});
 
-  // Inspect the current video settings; resolution is adjusted after confirming the UI metadata shape.
-  console.log('Video settings panel:', (await page.locator('#settings-pane').innerText()).slice(0, 4000));
-  console.log('Numeric controls:', await page.locator('#settings-pane input[type="number"]').evaluateAll(nodes => nodes.map(n => ({value:n.value, aria:n.getAttribute('aria-label'), title:n.title, name:n.name}))));
+  const numeric = page.locator('#settings-pane input[type="number"]');
+  const before = await numeric.evaluateAll(nodes => nodes.map(n => ({value:n.value, outer:n.outerHTML})));
+  console.log('Numeric controls before:', JSON.stringify(before));
 
-  // Select the FFmpeg exporter explicitly; Motion Canvas otherwise defaults to image sequences.
+  // Set portrait output to 1080 x 1920 using the actual width/height controls.
+  const widthInput = numeric.filter({has: page.locator(':scope')});
+  for (let i = 0; i < await numeric.count(); i++) {
+    const input = numeric.nth(i);
+    const value = await input.inputValue().catch(() => '');
+    if (value === '1920') await input.fill('1080');
+    else if (value === '1080') await input.fill('1920');
+  }
+  console.log('Numeric controls after:', await numeric.evaluateAll(nodes => nodes.map(n => n.value)));
+
   const selects = page.locator('#settings-pane select');
   const selectCount = await selects.count();
   let ffmpegSelected = false;
@@ -34,36 +46,43 @@ try {
     }
   }
   console.log('Exporter selector inventory:', JSON.stringify(selectInventory));
-  if (!ffmpegSelected) {
-    const paneText = await page.locator('#settings-pane').innerText().catch(() => '');
-    throw new Error('FFmpeg exporter option was not exposed in Video Settings. Pane: ' + paneText.slice(0, 3000));
-  }
+  if (!ffmpegSelected) throw new Error('FFmpeg exporter option was not exposed.');
 
   await page.locator('#render').waitFor({state: 'visible', timeout: 120000});
+  console.log('Render button before click:', await page.locator('#render').evaluate(n => n.outerHTML));
   await page.locator('#render').click();
   await page.waitForFunction(() => {
     const button = document.querySelector('#render');
     return button && button.getAttribute('data-rendering') === 'true';
   }, {timeout: 30000});
+  console.log('Render started.');
   await page.waitForFunction(() => {
     const button = document.querySelector('#render');
     return button && button.getAttribute('data-rendering') !== 'true';
   }, {timeout: 240000});
-  await page.waitForTimeout(1500);
-  await access(outputDir);
-  const files = await readdir(outputDir, {recursive: true});
-  const mp4s = [];
-  for (const file of files) {
-    if (String(file).toLowerCase().endsWith('.mp4')) {
-      const full = path.join(outputDir, String(file));
-      const info = await stat(full);
-      if (info.size > 10000) mp4s.push({file: String(file), bytes: info.size});
-    }
+  console.log('Render button after completion:', await page.locator('#render').evaluate(n => n.outerHTML));
+
+  const found = [];
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const files = await readdir(outputDir, {recursive: true});
+      for (const file of files) {
+        const full = path.join(outputDir, String(file));
+        try {
+          const info = await stat(full);
+          if (info.isFile()) found.push({file:String(file), bytes:info.size});
+        } catch {}
+      }
+      if (found.some(f => f.file.toLowerCase().endsWith('.mp4') && f.bytes > 10000)) break;
+    } catch {}
+    await page.waitForTimeout(1000);
   }
-  if (mp4s.length === 0) {
-    throw new Error('FFmpeg render completed but no non-empty MP4 was found in output/.');
+  console.log('Output files:', JSON.stringify(found));
+  if (!found.some(f => f.file.toLowerCase().endsWith('.mp4') && f.bytes > 10000)) {
+    console.log('Settings pane at failure:', (await page.locator('#settings-pane').innerText()).slice(0,5000));
+    throw new Error('No non-empty MP4 found after render. Inspect browser console and output file inventory.');
   }
-  console.log(JSON.stringify({status: 'success', mp4s}, null, 2));
+  console.log('Render smoke test succeeded.');
 } catch (error) {
   if (page) {
     console.error('Browser page URL:', page.url());
