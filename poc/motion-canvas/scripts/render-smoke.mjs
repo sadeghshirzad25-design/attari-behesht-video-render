@@ -10,7 +10,31 @@ try {
   const context = await browser.newContext({viewport: {width: 1440, height: 1000}});
   page = await context.newPage();
   page.setDefaultTimeout(120000);
-  await page.goto(baseURL, {waitUntil: 'networkidle'});
+  await page.goto(baseURL, {waitUntil: 'domcontentloaded'});
+  await page.locator('#settings-pane').waitFor({state: 'attached', timeout: 120000});
+
+  // Select the FFmpeg exporter explicitly; Motion Canvas otherwise defaults to image sequences.
+  const selects = page.locator('#settings-pane select');
+  const selectCount = await selects.count();
+  let ffmpegSelected = false;
+  const selectInventory = [];
+  for (let i = 0; i < selectCount; i++) {
+    const select = selects.nth(i);
+    const options = await select.locator('option').allTextContents();
+    selectInventory.push(options);
+    const ffmpegOption = options.find(option => /ffmpeg|video/i.test(option));
+    if (ffmpegOption) {
+      await select.selectOption({label: ffmpegOption});
+      ffmpegSelected = true;
+      break;
+    }
+  }
+  console.log('Exporter selector inventory:', JSON.stringify(selectInventory));
+  if (!ffmpegSelected) {
+    const paneText = await page.locator('#settings-pane').innerText().catch(() => '');
+    throw new Error('FFmpeg exporter option was not exposed in Video Settings. Pane: ' + paneText.slice(0, 3000));
+  }
+
   await page.locator('#render').waitFor({state: 'visible', timeout: 120000});
   await page.locator('#render').click();
   await page.waitForFunction(() => {
@@ -28,7 +52,7 @@ try {
     }
   }
   if (mp4s.length === 0) {
-    throw new Error('Render UI completed but no non-empty MP4 was found in output/.');
+    throw new Error('FFmpeg render completed but no non-empty MP4 was found in output/.');
   }
   console.log(JSON.stringify({status: 'success', mp4s}, null, 2));
 } catch (error) {
