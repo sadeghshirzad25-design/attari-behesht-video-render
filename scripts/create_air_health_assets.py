@@ -69,21 +69,21 @@ async def main():
   seconds=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration",
     "-of","default=noprint_wrappers=1:nokey=1",str(final)],text=True).strip())
   frames.append(round((seconds+0.42)*30))
-(ROOT/"src"/"air-health-timing.ts").write_text(
- "export const AIR_HEALTH_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n",encoding="utf-8")
-total=sum(frames)
-(OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":total,
- "duration_seconds":round(total/30,3)},ensure_ascii=False,indent=2),encoding="utf-8")
-(OUT/"SCRIPT-fa.json").write_text(json.dumps(
- [{"speaker":s,"voice_id":"fa-IR-FaridNeural" if s=="farid" else "fa-IR-DilaraNeural","text":t} for s,t in LINES],
- ensure_ascii=False,indent=2),encoding="utf-8")
-attribution=[{"source":"Pexels","creator":c["creator"],"description":c["description"],
- "source_page":c["page"],"license":"Pexels License; source page reviewed as free stock video"}
- for c in CLIPS]
-(OUT/"ATTRIBUTION.json").write_text(json.dumps({"footage":attribution,
- "voiceover":{"provider":"Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],
- "rate":"-4%","note":"Automated normalization only; human listening remains required."}},
- ensure_ascii=False,indent=2),encoding="utf-8")
-print(f"Prepared {len(CLIPS)} distinct scene clips and {len(LINES)} voice segments; duration={total/30:.2f}s",flush=True)
+    (ROOT/"src"/"air-health-timing.ts").write_text(
+     "export const AIR_HEALTH_DURATIONS = ["+", ".join(map(str,frames))+"] as const;\n",encoding="utf-8")
+    total=sum(frames)
+    (OUT/"timing.json").write_text(json.dumps({"scene_frames":frames,"fps":30,"total_frames":total,
+     "duration_seconds":round(total/30,3)},ensure_ascii=False,indent=2),encoding="utf-8")
+    (OUT/"SCRIPT-fa.json").write_text(json.dumps(
+     [{"speaker":s,"voice_id":"fa-IR-FaridNeural" if s=="farid" else "fa-IR-DilaraNeural","text":t} for s,t in LINES],
+     ensure_ascii=False,indent=2),encoding="utf-8")
+    attribution=[{"source":"Pexels","creator":c["creator"],"description":c["description"],
+     "source_page":c["page"],"license":"Pexels License; source page reviewed as free stock video"}
+     for c in CLIPS]
+    (OUT/"ATTRIBUTION.json").write_text(json.dumps({"footage":attribution,
+     "voiceover":{"provider":"Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],
+     "rate":"-4%","note":"Automated normalization only; human listening remains required."}},
+     ensure_ascii=False,indent=2),encoding="utf-8")
+    print(f"Prepared {len(CLIPS)} distinct scene clips and {len(LINES)} voice segments; duration={total/30:.2f}s",flush=True)
 
 if __name__=="__main__": asyncio.run(main())
