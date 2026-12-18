@@ -13,6 +13,8 @@ import {JorjaniReel} from "./JorjaniReel";
 import {RAZI_DURATIONS} from "./razi-timing";
 import {AirHealthReel} from "./AirHealthReel";
 import {AIR_HEALTH_DURATIONS} from "./air-health-timing";
+import {SleepWakefulnessReel} from "./SleepWakefulnessReel";
+import {SLEEP_WAKE_DURATIONS} from "./sleep-wakefulness-timing";
 const RemotionRoot:React.FC=()=> <>
   <Composition id="AttariReel" component={AttariReel} durationInFrames={720} fps={30} width={1080} height={1920}/>
   <Composition id="IbnSinaReel" component={IbnSinaReel} durationInFrames={900} fps={30} width={1080} height={1920}/>
@@ -21,5 +23,6 @@ const RemotionRoot:React.FC=()=> <>
   <Composition id="IranMedicineReel" component={IranMedicineReel} durationInFrames={IRAN_MEDICINE_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
   <Composition id="BiruniReel" component={BiruniReel} durationInFrames={BIRUNI_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
   <Composition id="AirHealthReel" component={AirHealthReel} durationInFrames={AIR_HEALTH_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
+  <Composition id="SleepWakefulnessReel" component={SleepWakefulnessReel} durationInFrames={SLEEP_WAKE_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
 </>;
 registerRoot(RemotionRoot);
