@@ -1,0 +1,56 @@
+name: Persian voice audition - Farid and Dilara
+
+on:
+  push:
+    branches:
+      - free-motion-toolchain-poc
+    paths:
+      - 'voiceover.py'
+      - 'requirements-voice.txt'
+      - '.github/workflows/voice-audition.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install voice dependencies and FFmpeg
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-voice.txt
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Generate Farid sample
+        run: |
+          python voiceover.py --voice fa-IR-FaridNeural --rate=-4% --text "به نام دانایی؛ در عطاری بهشت، شناخت درست گیاهان را با نگاهی آگاهانه دنبال می‌کنیم. پیشگیری راحت‌تر از درمان است." --output /tmp/farid-audition.mp3
+      - name: Generate Dilara sample
+        run: |
+          python voiceover.py --voice fa-IR-DilaraNeural --rate=-4% --text "طبیعت سرشار از شگفتی است؛ اما انتخاب آگاهانه، با شناخت، بررسی و توجه به شرایط هر فرد آغاز می‌شود." --output /tmp/dilara-audition.mp3
+      - name: Validate audio files
+        run: |
+          set -e
+          for file in /tmp/farid-audition.mp3 /tmp/dilara-audition.mp3; do
+            test -s "$file"
+            size=$(stat -c%s "$file")
+            test "$size" -gt 1024
+            duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$file")
+            echo "$file | bytes=$size | duration_seconds=$duration"
+            awk -v d="$duration" 'BEGIN { if (d <= 1 || d > 30) exit 1 }'
+          done
+      - name: Upload audition samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-persian-voice-audition
+          path: |
+            /tmp/farid-audition.mp3
+            /tmp/dilara-audition.mp3
+          if-no-files-found: error
+          retention-days: 7
