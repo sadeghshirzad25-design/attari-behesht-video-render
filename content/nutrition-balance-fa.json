@@ -1,0 +1,17 @@
+{
+  "title": "غذا؛ داروی روزانه یا عامل بیماری؟",
+  "brand": "عطاری بهشت",
+  "instagram": "@attaribehesht.ir",
+  "format": {"width": 1080, "height": 1920, "fps": 30, "codec": "h264", "crf": 18},
+  "voices": {"farid": "fa-IR-FaridNeural", "dilara": "fa-IR-DilaraNeural", "rate": "-4%", "volume": "+0%"},
+  "scenes": [
+    {"speaker":"farid","tag":"یک سؤال مهم","title":"هر غذایی، انتخاب سالمی نیست","text":"هر روز غذا می‌خوریم؛ اما آیا هر چیزی که می‌خوریم، واقعاً به بدن ما کمک می‌کند؟","footage_id":8851742,"creator":"Yaroslav Shuraev","source":"https://www.pexels.com/video/a-person-putting-vegetables-in-the-plate-8851742/"},
+    {"speaker":"dilara","tag":"نگاه تاریخی","title":"تغذیه در نگاه ابن‌سینا","text":"ابن‌سینا در کتاب قانون، تغذیه و تدبیر زندگی را از موضوعات مهم حفظ تندرستی می‌دانست؛ نگاهی تاریخی که باید در بستر زمان خودش فهمیده شود.","footage_id":5095967,"creator":"cottonbro studio","source":"https://www.pexels.com/video/a-person-is-holding-an-open-book-with-a-pen-5095967/"},
+    {"speaker":"farid","tag":"دانش تغذیه امروز","title":"تنوع، تعادل، اعتدال","text":"امروز هم سازمان جهانی بهداشت بر تنوع غذایی، تعادل، کفایت و اعتدال تأکید می‌کند؛ نه حذف بی‌دلیل یک گروه غذایی و نه افراط در آن.","footage_id":8233708,"creator":"ROMAN ODINTSOV","source":"https://www.pexels.com/video/a-person-mixing-millets-using-hands-8233708/"},
+    {"speaker":"dilara","tag":"انتخاب هوشمندانه","title":"حبوبات و غلات کامل را فراموش نکن","text":"عدس، لوبیا، نخود، سبزیجات، میوه‌ها و غلات کامل می‌توانند بخشی از یک الگوی غذایی متنوع و متعادل باشند.","footage_id":20598196,"creator":"Ammad Rasool","source":"https://www.pexels.com/video/a-bowl-of-lentils-on-a-black-background-20598196/"},
+    {"speaker":"farid","tag":"یک تغییر کاربردی","title":"از یک تغییر کوچک شروع کن","text":"در وعده بعدی، سهم سبزیجات و حبوبات را بیشتر کن و مصرف نمک و قند افزوده را کاهش بده؛ نیازهای غذایی افراد با هم متفاوت است.","footage_id":6822623,"creator":"cottonbro studio","source":"https://www.pexels.com/video/people-cooking-vegetables-and-putting-spices-6822623/"},
+    {"speaker":"dilara","tag":"همراه سبک زندگی سالم","title":"سلامتی از انتخاب‌های روزانه آغاز می‌شود","text":"عطاری بهشت؛ همراه سبک زندگی سالم. پیشگیری راحت‌تر از درمان است.","footage_id":31479164,"creator":"Nadin Sh","source":"https://www.pexels.com/video/fresh-vegetables-in-a-cooking-pot-31479164/"}
+  ],
+  "medical_safety": "این محتوا آموزشی عمومی است و جایگزین توصیه فردی پزشک یا متخصص تغذیه نیست. از نسبت دادن اثر درمانی به خوراکی‌ها خودداری شود.",
+  "source": "WHO Healthy diet fact sheet, 26 January 2026: https://www.who.int/en/news-room/fact-sheets/detail/healthy-diet"
+}
