@@ -1,6 +1,7 @@
 import React from "react";
 import {AbsoluteFill,Audio,Img,OffthreadVideo,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
 import {AIR_HEALTH_DURATIONS} from "./air-health-timing";
+import {AirEditorialOverlay} from "./AirEditorialOverlay";
 
 const gold="#D8B66A",ivory="#F5F0E5",deep="#07130D";
 const scenes=[
@@ -32,37 +33,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
     </div>
    </AbsoluteFill>}
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(3,10,7,.28) 0%,rgba(3,10,7,.04) 34%,rgba(3,10,7,.22) 53%,rgba(3,10,7,.91) 100%)"}}/>
-  <AbsoluteFill style={{pointerEvents:"none",opacity:fade}}>
-   {index===0&&<div style={{position:"absolute",top:300,left:70,right:70,display:"flex",justifyContent:"center"}}>
-    <div style={{padding:"22px 30px",border:"1px solid rgba(216,182,106,.62)",borderRadius:24,background:"rgba(7,19,13,.72)",backdropFilter:"blur(12px)",boxShadow:"0 24px 70px rgba(0,0,0,.32)",direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif",color:ivory,textAlign:"center",transform:"translateY("+Math.sin(frame/12)*7+"px)"}}>
-     <div style={{fontSize:19,color:gold,fontWeight:900}}>کیفیت هوای محیط</div><div style={{fontSize:34,fontWeight:900,marginTop:8}}>هر نفس، بخشی از زندگی</div>
-     <div style={{display:"flex",justifyContent:"center",gap:9,marginTop:16}}>{[0,1,2,3,4,5,6].map(i=><span key={i} style={{width:22,height:7,borderRadius:8,background:i<5?"rgba(216,182,106,.85)":"rgba(245,240,229,.22)"}}/>)}</div>
-    </div></div>}
-   {index===1&&<div style={{position:"absolute",top:280,left:72,right:72,display:"flex",justifyContent:"center"}}>
-    <div style={{width:520,padding:"24px 30px",border:"1px solid rgba(216,182,106,.55)",borderRadius:20,background:"linear-gradient(135deg,rgba(13,31,21,.82),rgba(7,17,12,.64))",boxShadow:"0 24px 70px rgba(0,0,0,.32)",textAlign:"center",direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif"}}>
-     <div style={{fontSize:20,color:gold,fontWeight:900}}>ستهٔ ضروریه</div><div style={{fontSize:31,color:ivory,fontWeight:900,marginTop:8}}>هوا · خوراک · حرکت · خواب</div>
-     <div style={{height:2,width:180,margin:"18px auto 0",background:"linear-gradient(90deg,transparent,"+gold+",transparent)"}}/>
-    </div></div>}
-   {index===2&&<div style={{position:"absolute",top:280,left:90,right:90,height:130,display:"flex",alignItems:"center",justifyContent:"center",gap:18}}>
-    <div style={{padding:"16px 24px",borderRadius:18,background:"rgba(91,37,26,.76)",border:"1px solid rgba(255,215,185,.48)",color:"#FFF2E8",fontSize:23,fontWeight:900,direction:"rtl"}}>هوای آلوده</div>
-    <div style={{display:"flex",gap:7,alignItems:"center"}}>{[0,1,2,3].map(i=><div key={i} style={{width:24,height:3,background:gold,opacity:.8,transform:"translateX("+Math.sin(frame/6+i)*5+"px)"}}/>)}</div>
-    <div style={{padding:"16px 24px",borderRadius:18,background:"rgba(8,24,16,.78)",border:"1px solid rgba(216,182,106,.55)",color:ivory,fontSize:23,fontWeight:900,direction:"rtl"}}>داخل خانه</div>
-   </div>}
-   {index===3&&<div style={{position:"absolute",top:270,left:85,right:85,height:170,border:"1px solid rgba(216,182,106,.38)",borderRadius:26,background:"rgba(7,19,13,.52)",display:"flex",alignItems:"center",justifyContent:"space-evenly",boxShadow:"0 20px 60px rgba(0,0,0,.25)"}}>
-    {[0,1,2].map(i=><div key={i} style={{width:150,height:54,borderTop:"3px solid "+gold,borderRadius:"50%",transform:"rotate("+(-8+i*8)+"deg) translateX("+Math.sin(frame/7+i)*10+"px)",opacity:.8-i*.12,filter:"drop-shadow(0 0 10px rgba(216,182,106,.5))"}}/>)}
-    <div style={{position:"absolute",bottom:18,color:ivory,fontSize:21,fontWeight:800,direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif"}}>ورود و خروج هوای حساب‌شده</div>
-   </div>}
-   {index===4&&<div style={{position:"absolute",top:280,left:80,right:80,display:"flex",justifyContent:"center"}}>
-    <div style={{padding:"20px 32px",borderRadius:20,border:"1px solid rgba(216,182,106,.55)",background:"rgba(7,19,13,.72)",display:"flex",alignItems:"center",gap:20,direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif"}}>
-     <div style={{width:58,height:58,borderRadius:"50%",border:"2px solid "+gold,display:"grid",placeItems:"center",color:gold,fontSize:30}}>↑</div>
-     <div><div style={{fontSize:25,color:ivory,fontWeight:900}}>هود و خروجی تهویه</div><div style={{fontSize:18,color:"rgba(245,240,229,.8)",marginTop:5}}>دود را از فضای خانه خارج کن</div></div>
-    </div></div>}
-   {index===5&&<div style={{position:"absolute",top:300,left:0,right:0,display:"flex",justifyContent:"center",opacity:.98}}>
-    <div style={{width:330,height:330,borderRadius:"50%",border:"1px solid rgba(216,182,106,.72)",background:"radial-gradient(circle,rgba(7,19,13,.82),rgba(7,19,13,.18))",display:"grid",placeItems:"center",boxShadow:"0 20px 70px rgba(0,0,0,.35),0 0 55px rgba(216,182,106,.13)"}}>
-     <Img src={staticFile("assets/logo.webp")} style={{width:250,height:250,objectFit:"contain",filter:"drop-shadow(0 12px 28px rgba(0,0,0,.55))"}}/>
-    </div>
-   </div>}
-  </AbsoluteFill>
+  <AirEditorialOverlay index={index} frame={frame} fps={fps} />
   <div style={{position:"absolute",top:58,left:68,right:68,display:"flex",justifyContent:"space-between",alignItems:"center",opacity:fade}}>
    <div style={{fontSize:19,color:"rgba(245,240,229,.88)",fontWeight:800,direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif"}}>یک دقیقه با عطاری بهشت</div>
    <Img src={staticFile("assets/logo.webp")} style={{width:94,height:94,objectFit:"contain",filter:"drop-shadow(0 8px 22px rgba(0,0,0,.55))"}}/>
