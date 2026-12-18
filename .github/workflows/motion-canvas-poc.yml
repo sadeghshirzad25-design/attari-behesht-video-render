@@ -33,6 +33,11 @@ jobs:
           test -s public/logo.webp
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
+      - name: Prepare licensed botanical footage frames
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          python ../../scripts/prepare_motion_canvas_botanicals.py
       - name: Build preview bundle
         run: npm run build
       - name: Start Motion Canvas editor
