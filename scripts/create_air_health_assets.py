@@ -44,6 +44,12 @@ def download(item):
  probe=subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=codec_type,width,height","-of","json",str(target)],capture_output=True,text=True,check=True)
  data=json.loads(probe.stdout)
  if not data.get("streams"): raise RuntimeError(f"Downloaded asset has no video stream: {item['id']}")
+ # Prepare a seamless, vertical 18-second source so short stock clips never freeze mid-scene.
+ temp=target.with_name(target.stem+"-vertical.mp4")
+ run(["ffmpeg","-y","-hide_banner","-loglevel","error","-stream_loop","-1","-i",str(target),"-t","18",
+      "-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p",
+      "-an","-c:v","libx264","-preset","veryfast","-crf","20","-movflags","+faststart",str(temp)])
+ temp.replace(target)
  return target
 
 async def main():
