@@ -26,6 +26,11 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Restore verified official logo asset
+        run: |
+          mkdir -p poc/motion-canvas/public
+          base64 --decode public/assets/logo.webp.b64 > poc/motion-canvas/public/logo.webp
+          test -s poc/motion-canvas/public/logo.webp
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
       - name: Build preview bundle
