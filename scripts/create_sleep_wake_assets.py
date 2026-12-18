@@ -17,11 +17,24 @@ QUERIES = [
 ]
 
 def commons_search(query: str) -> list[dict]:
-    params = {"action":"query", "generator":"search", "gsrsearch": query,
-              "gsrnamespace":"6", "gsrlimit":"12", "prop":"imageinfo",
-              "iiprop":"url|extmetadata", "iiurlwidth":"1600", "format":"json"}
-    url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"User-Agent":UA})
+    # Use the stable list=search API, then fetch imageinfo for the returned page IDs.
+    # This avoids generator=search responses that can silently omit pages on Commons.
+    search_params = {"action":"query", "list":"search", "srnamespace":"6",
+                     "srsearch":query, "srlimit":"20", "format":"json"}
+    search_url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(search_params)
+    req = urllib.request.Request(search_url, headers={"User-Agent":UA})
+    with urllib.request.urlopen(req, timeout=35) as res:
+        search_data = json.load(res)
+    hits = (search_data.get("query") or {}).get("search") or []
+    pageids = [str(hit.get("pageid")) for hit in hits if hit.get("pageid")]
+    if not pageids:
+        print("Commons search returned no pages for:", repr(query))
+        return []
+    info_params = {"action":"query", "pageids":"|".join(pageids),
+                   "prop":"imageinfo", "iiprop":"url|extmetadata",
+                   "iiurlwidth":"1600", "format":"json"}
+    info_url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(info_params)
+    req = urllib.request.Request(info_url, headers={"User-Agent":UA})
     with urllib.request.urlopen(req, timeout=35) as res:
         data = json.load(res)
     pages = (data.get("query") or {}).get("pages") or {}
@@ -38,6 +51,7 @@ def commons_search(query: str) -> list[dict]:
             "license":plain("LicenseShortName"),"artist":plain("Artist"),
             "credit":plain("Credit"),"description":plain("ImageDescription"),
             "source":info.get("descriptionurl","")})
+    print("Commons image candidates:", len(candidates), "for", repr(query))
     return candidates
 
 def download(url: str, dest: Path):
