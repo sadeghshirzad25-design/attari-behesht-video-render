@@ -1,4 +1,4 @@
-name: Motion Canvas POC - build check
+name: Motion Canvas POC - browser render
 
 on:
   push:
@@ -13,8 +13,9 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  render:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: poc/motion-canvas
@@ -25,17 +26,35 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
       - name: Build preview bundle
         run: npm run build
-      - name: Verify generated bundle
+      - name: Start Motion Canvas editor
         run: |
-          test -d dist
-          test -n "$(find dist -maxdepth 3 -type f -print -quit)"
-          find dist -maxdepth 3 -type f -printf '%p (%s bytes)\\n'
-      - name: Upload preview bundle
+          npm run serve -- --port 9000 > /tmp/motion-canvas-vite.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:9000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/motion-canvas-vite.log
+          exit 1
+      - name: Render MP4 through editor
+        run: npm run render:smoke
+      - name: Upload rendered video
         uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-motion-canvas-preview
-          path: poc/motion-canvas/dist/
+          name: attari-behesht-motion-canvas-mp4-poc
+          path: poc/motion-canvas/output/**/*.mp4
           if-no-files-found: error
           retention-days: 7
+      - name: Upload editor logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-canvas-render-debug
+          path: /tmp/motion-canvas-vite.log
+          if-no-files-found: ignore
+          retention-days: 3
