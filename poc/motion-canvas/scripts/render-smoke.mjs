@@ -13,6 +13,34 @@ try {
   await page.goto(baseURL, {waitUntil: 'domcontentloaded'});
   await page.locator('#settings-pane').waitFor({state: 'attached', timeout: 120000});
 
+  // Set the project export resolution to native 9:16 portrait before rendering.
+  const portraitSet = await page.evaluate(() => {
+    const labels = [...document.querySelectorAll('*')].filter(el =>
+      el.children.length === 0 && el.textContent?.trim() === 'Resolution'
+    );
+    for (const label of labels) {
+      let node = label;
+      for (let depth = 0; depth < 8 && node; depth++, node = node.parentElement) {
+        const inputs = [...node.querySelectorAll('input[type="number"]')];
+        if (inputs.length >= 2) {
+          const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          setter.call(inputs[0], '1080');
+          inputs[0].dispatchEvent(new Event('input', {bubbles: true}));
+          inputs[0].dispatchEvent(new Event('change', {bubbles: true}));
+          setter.call(inputs[1], '1920');
+          inputs[1].dispatchEvent(new Event('input', {bubbles: true}));
+          inputs[1].dispatchEvent(new Event('change', {bubbles: true}));
+          return {found: true, values: inputs.slice(0, 2).map(input => input.value)};
+        }
+      }
+    }
+    return {found: false};
+  });
+  console.log('Portrait resolution setting:', JSON.stringify(portraitSet));
+  if (!portraitSet.found || portraitSet.values[0] !== '1080' || portraitSet.values[1] !== '1920') {
+    throw new Error('Could not set Motion Canvas export resolution to 1080x1920.');
+  }
+
   // Select the FFmpeg exporter explicitly; Motion Canvas otherwise defaults to image sequences.
   const selects = page.locator('#settings-pane select');
   const selectCount = await selects.count();
