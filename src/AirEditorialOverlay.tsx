@@ -11,7 +11,7 @@ const glass:React.CSSProperties={background:"linear-gradient(135deg,rgba(5,18,12
 export const AirEditorialOverlay:React.FC<Props>=({index,frame,fps})=>{
  const intro=spring({frame:Math.max(0,frame-7),fps,config:{damping:18,stiffness:90,mass:.72}});
  const opacity=interpolate(frame,[0,12],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
- const drift=Math.sin(frame/18), pulse=1+Math.sin(frame/12)*.035;
+ const pulse=1+Math.sin(frame/12)*.035;
  const root:React.CSSProperties={position:"absolute",left:58,right:58,top:index===5?710:285,zIndex:4,opacity,transform:"translateY("+(1-intro)*26+"px)",pointerEvents:"none"};
  const particle=(i:number,top:number)=>({position:"absolute" as const,left:(i*97+frame*(1.1+i*.08))%900,top:top+Math.sin(frame/9+i)*13,width:5+(i%3)*2,height:5+(i%3)*2,borderRadius:99,background:i%2?mint:gold,opacity:.35+(i%4)*.12,boxShadow:"0 0 15px rgba(216,182,106,.55)"});
  return <div style={root}>
@@ -31,7 +31,7 @@ export const AirEditorialOverlay:React.FC<Props>=({index,frame,fps})=>{
   {index===1&&<div style={{height:320,position:"relative",display:"flex",alignItems:"center",justifyContent:"center"}}>
    <div style={{position:"absolute",width:270,height:270,borderRadius:"50%",border:"1px solid rgba(216,182,106,.42)",transform:"rotate("+frame*.12+"deg) scale("+pulse+")"}}/>
    <div style={{position:"absolute",width:210,height:210,borderRadius:"50%",border:"1px dashed rgba(216,182,106,.36)",transform:"rotate("+(-frame*.16)+"deg)"}}/>
-   <div style={{...glass,width:150,height:150,borderRadius:"50%",display:"grid",placeItems:"center",textAlign:"center",fontFamily:font,color:gold,fontSize:31,fontWeight:900}}>ستهٔ< br/>ضروریه</div>
+   <div style={{...glass,width:150,height:150,borderRadius:"50%",display:"grid",placeItems:"center",textAlign:"center",fontFamily:font,color:gold,fontSize:31,fontWeight:900}}>ستهٔ ضروریه</div>
    {["هوا","خوراک","حرکت","خواب","دفع","حالات روانی"].map((x,i)=>{const a=(Math.PI*2*i/6)-Math.PI/2+frame*.003;const r=142;return <div key={x} style={{position:"absolute",left:"calc(50% + "+Math.cos(a)*r+"px - 55px)",top:"calc(50% + "+Math.sin(a)*r+"px - 23px)",width:110,textAlign:"center",padding:"9px 5px",borderRadius:99,...glass,fontFamily:font,fontSize:18,fontWeight:900,color:i===0?gold:ivory,transform:"scale("+(i===0?1.05:1)+")"}}>{x}</div>})}
    <div style={{position:"absolute",bottom:0,left:0,right:0,textAlign:"center",...label,color:ivory}}>شش رکن در تدبیر تندرستی</div>
   </div>}
