@@ -32,6 +32,7 @@ jobs:
           python -m pip install --upgrade pip edge-tts
       - name: Build production assets
         run: |
+          echo "Starting asset generation with Wikimedia list=search API"
           python scripts/create_sleep_wake_assets.py
       - name: Verify production assets
         run: |
