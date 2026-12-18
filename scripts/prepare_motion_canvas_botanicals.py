@@ -48,8 +48,8 @@ def resolve_preview_image(html, page):
     # Mixkit exposes a stable preview image in Open Graph metadata even when
     # its downloadable MP4 URL is rendered client-side and absent from HTML.
     patterns = [
-        r'<meta[^>]+property=["\\']og:image["\\'][^>]+content=["\\']([^"\\']+)',
-        r'<meta[^>]+content=["\\']([^"\\']+)["\\'][^>]+property=["\\']og:image["\\']',
+        r"<meta[^>]+property=[\"']og:image[\"'][^>]+content=[\"']([^\"']+)",
+        r"<meta[^>]+content=[\"']([^\"']+)[\"'][^>]+property=[\"']og:image[\"']",
     ]
     for pattern in patterns:
         match = re.search(pattern, html, re.I)
