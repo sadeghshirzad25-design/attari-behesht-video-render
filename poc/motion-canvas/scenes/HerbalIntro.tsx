@@ -18,11 +18,11 @@ export default makeScene2D(function* (view) {
       <Rect width={1000} height={1810} radius={22} stroke={'#D4B778'} lineWidth={2} fill={'#10180F'} opacity={0.10}/>
       <Line points={[[-390,-560],[-390,-280]]} stroke={'#D4B778'} lineWidth={4}/>
       <Circle ref={marker} x={-390} y={-560} size={16} fill={'#D4B778'}/>
-      <Txt ref={kicker} x={-5} y={-565} text={'یک دقیقه با حکیم  |  ستهٔ ضروریه'} fontFamily={'Vazirmatn, sans-serif'} fontSize={27} fill={'#F1E8D6'} opacity={0}/>
-      <Txt ref={title} y={-370} text={'هوا؛ نخستین رکن سلامتی'} fontFamily={'Vazirmatn, sans-serif'} fontSize={58} fill={'#FFF9ED'} opacity={0}/>
+      <Txt ref={kicker} x={0} y={-565} width={900} textAlign={'center'} text={'یک دقیقه با حکیم  |  ستهٔ ضروریه'} fontFamily={'Vazirmatn, sans-serif'} fontSize={27} fill={'#F1E8D6'} opacity={0}/>
+      <Txt ref={title} x={0} y={-370} width={900} textAlign={'center'} textWrap={true} text={'هوا؛ نخستین رکن سلامتی'} fontFamily={'Vazirmatn, sans-serif'} fontSize={54} fill={'#FFF9ED'} opacity={0}/>
       <Line ref={accent} points={[[-210,-275],[210,-275]]} stroke={'#D4B778'} lineWidth={3} opacity={0}/>
-      <Txt ref={copy} y={-135} text={'کیفیت هوایی که هر روز تنفس می‌کنیم، بخشی از سبک زندگی ماست.'} fontFamily={'Vazirmatn, sans-serif'} fontSize={32} fill={'#F1E8D6'} opacity={0} width={820} textWrap={true}/>
-      <Txt ref={tag} y={620} text={'سه عادت ساده برای هوای بهتر'} fontFamily={'Vazirmatn, sans-serif'} fontSize={31} fill={'#FFF9ED'} opacity={0}/>
+      <Txt ref={copy} x={0} y={-135} width={880} textAlign={'center'} textWrap={true} text={'کیفیت هوایی که هر روز تنفس می‌کنیم، بخشی از سبک زندگی ماست.'} fontFamily={'Vazirmatn, sans-serif'} fontSize={30} fill={'#F1E8D6'} opacity={0}/>
+      <Txt ref={tag} x={0} y={620} width={900} textAlign={'center'} textWrap={true} text={'سه عادت ساده برای هوای بهتر'} fontFamily={'Vazirmatn, sans-serif'} fontSize={30} fill={'#FFF9ED'} opacity={0}/>
       <Img ref={logo} src={'/logo.webp'} width={118} height={118} y={770} opacity={0}/>
     </>
   );
