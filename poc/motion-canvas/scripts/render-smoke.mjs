@@ -37,6 +37,10 @@ try {
     const select = selects.nth(i);
     const options = await select.locator('option').allTextContents();
     selectInventory.push(options);
+    if (options.some(option => /30\s*FPS/i.test(option))) {
+      const thirty = options.find(option => /30\s*FPS/i.test(option));
+      await select.selectOption({label: thirty});
+    }
     const ffmpegOption = options.find(option => /ffmpeg|video/i.test(option));
     if (ffmpegOption) {
       await select.selectOption({label: ffmpegOption});
@@ -58,7 +62,7 @@ try {
   await page.waitForFunction(() => {
     const button = document.querySelector('#render');
     return button && button.getAttribute('data-rendering') !== 'true';
-  }, {timeout: 240000});
+  }, null, {timeout: 360000});
   console.log('Render button after completion:', await page.locator('#render').evaluate(n => n.outerHTML));
 
   const found = [];
