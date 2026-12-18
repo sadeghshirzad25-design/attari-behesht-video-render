@@ -1,0 +1,19 @@
+{
+  "name": "attari-behesht-motion-canvas-poc",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "serve": "vite --host 0.0.0.0",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@motion-canvas/2d": "latest",
+    "@motion-canvas/core": "latest"
+  },
+  "devDependencies": {
+    "@motion-canvas/vite-plugin": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}
