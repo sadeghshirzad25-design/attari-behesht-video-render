@@ -6,5 +6,6 @@ const motionCanvasModule = require('@motion-canvas/vite-plugin');
 const motionCanvas = motionCanvasModule.default || motionCanvasModule;
 
 export default defineConfig({
-  plugins: [motionCanvas()],
+  root: '.',
+  plugins: [motionCanvas({project: './project.ts'})],
 });
