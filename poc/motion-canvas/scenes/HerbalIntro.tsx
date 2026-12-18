@@ -5,6 +5,10 @@ export default makeScene2D(function* (view) {
   const panel = createRef<Rect>();
   const halo = createRef<Circle>();
   const ring = createRef<Circle>();
+  const orbitLeft = createRef<Circle>();
+  const orbitRight = createRef<Circle>();
+  const glintLeft = createRef<Circle>();
+  const glintRight = createRef<Circle>();
   const stem = createRef<Line>();
   const logo = createRef<Img>();
   const eyebrow = createRef<Txt>();
@@ -30,6 +34,10 @@ export default makeScene2D(function* (view) {
         fill={'#F7F2E8'} stroke={'#B89A62'} lineWidth={3} />
       <Circle ref={halo} x={0} y={-330} size={610} fill={'#DCE2D1'} opacity={0} />
       <Circle ref={ring} x={0} y={-330} size={500} stroke={'#B89A62'} lineWidth={3} opacity={0} />
+      <Circle ref={orbitLeft} x={-300} y={-325} size={42} stroke={'#B89A62'} lineWidth={3} opacity={0} />
+      <Circle ref={orbitRight} x={300} y={-325} size={26} fill={'#B89A62'} opacity={0} />
+      <Circle ref={glintLeft} x={-355} y={-85} size={12} fill={'#71835E'} opacity={0} />
+      <Circle ref={glintRight} x={355} y={-565} size={16} fill={'#B89A62'} opacity={0} />
       <Circle x={0} y={-330} size={440} stroke={'#FFFFFF'} lineWidth={2} opacity={0.65} />
       <Line ref={stem} points={[[0, 35], [0, -420]]}
         stroke={'#536B48'} lineWidth={13} lineCap={'round'} />
@@ -80,7 +88,7 @@ export default makeScene2D(function* (view) {
     seed().scale(1, 0.55, easeOutCubic),
     halo().opacity(0.55, 0.7),
     ring().opacity(0.8, 0.8),
-    ring().scale(1, 1.0, easeOutCubic),
+    ring().scale(1, 1.0, easeOutCubic),\n    orbitLeft().scale(1, 0.6, easeOutCubic),\n    orbitLeft().opacity(0.9, 0.6),\n    orbitRight().scale(1, 0.6, easeOutCubic),\n    orbitRight().opacity(0.9, 0.6),\n    glintLeft().opacity(0.8, 0.8),\n    glintRight().opacity(0.8, 0.8),
   );
   yield* all(
     leafA().scale(1, 0.35, easeOutCubic),
@@ -93,6 +101,6 @@ export default makeScene2D(function* (view) {
   );
   yield* subtitle().opacity(1, 0.6);
   yield* footer().opacity(1, 0.6);
-  yield* ring().rotation(12, 3, easeInOutSine);
+  yield* all(\n    ring().rotation(12, 3, easeInOutSine),\n    orbitLeft().position.x(-275, 3, easeInOutSine),\n    orbitRight().position.x(275, 3, easeInOutSine),\n  );
   yield* waitFor(1.5);
 });
