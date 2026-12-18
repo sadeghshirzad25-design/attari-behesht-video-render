@@ -14,7 +14,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 # reusing the same window/fan footage across unrelated beats.
 CLIPS=[
  {"id":29914319,"file":"air-pollution-city.mp4","creator":"Teju","page":"https://www.pexels.com/video/urban-industrial-skyline-with-smokestacks-29914319/","description":"Industrial skyline with visible smoke stacks; opening image for urban air pollution"},
- {"id":13721415,"file":"air-health-manuscript.mp4","creator":"Lina Kanaan","page":"https://www.pexels.com/video/turning-pages-in-book-13721415/","description":"Turning pages in a book; visual bridge to the historical Persian medicine context"},
+ {"id":5095967,"file":"air-health-manuscript.mp4","creator":"cottonbro studio","page":"https://www.pexels.com/video/a-person-is-holding-an-open-book-with-a-pen-5095967/","description":"Hands turning an old book with historical illustrations; visual bridge to the historical Persian medicine context"},
  {"id":10677831,"file":"air-polluted-window-view.mp4","creator":"Cheng","page":"https://www.pexels.com/video/view-from-window-on-smoke-from-factory-chimneys-10677831/","description":"View from a window toward factory chimneys; illustrates why outdoor air quality matters before ventilation"},
  {"id":34506423,"file":"air-fresh-window.mp4","creator":"Alexander Mass","page":"https://www.pexels.com/video/woman-enjoying-fresh-morning-air-by-window-34506423/","description":"Person opening shutters and welcoming morning air; ventilation action"},
  {"id":38655913,"file":"air-cooking-steam.mp4","creator":"Nano Erdozain","page":"https://www.pexels.com/video/cooking-steam-rising-in-home-kitchen-38655913/","description":"Close-up of steam rising while cooking in a home kitchen"}
