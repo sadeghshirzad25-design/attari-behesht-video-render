@@ -3,6 +3,11 @@ on:
   workflow_dispatch:
   push:
     branches: [remotion-editorial-v1]
+    paths:
+      - "src/IbnSinaReel.tsx"
+      - "scripts/create_ibn_sina_assets.py"
+      - "content/ibn-sina-health-principles-fa-voiceover.txt"
+      - ".github/workflows/ibn-sina-render.yml"
 permissions:
   contents: read
 concurrency:
