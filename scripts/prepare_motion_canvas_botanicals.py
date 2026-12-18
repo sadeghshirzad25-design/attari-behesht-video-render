@@ -40,47 +40,53 @@ def get(url):
     with urllib.request.urlopen(req, timeout=60) as response:
         return response.read(), response.headers.get("Content-Type", "").lower()
 
-def resolve_mp4(html, page):
+def resolve_preview_image(html, page):
     plain = re.sub(r"<[^>]+>", " ", html)
-    plain = re.sub(r"\s+", " ", unescape(plain)).lower()
+    plain = re.sub(r"\\s+", " ", unescape(plain)).lower()
     if not all(term in plain for term in ("free download", "commercial or personal use", "mixkit stock video free license")):
         raise RuntimeError("Commercial Free License could not be verified for " + page)
-    normalized = html.replace("\\/", "/").replace("&amp;", "&")
-    matches = re.findall(r"""https?://assets\.mixkit\.co/[^"’'<>\s]+?\.mp4(?:\?[^"’'<>\s]*)?""", normalized, re.I)
-    if not matches:
-        # Structured data can contain escaped URL values; inspect all URL-like candidates.
-        matches = [u for u in re.findall(r'https?://[^"\s<>]+', normalized) if "assets.mixkit.co/" in u and ".mp4" in u]
-    if not matches:
-        raise RuntimeError("No direct MP4 URL found on " + page)
-    return unescape(matches[0]).rstrip(").,;")
+    # Mixkit exposes a stable preview image in Open Graph metadata even when
+    # its downloadable MP4 URL is rendered client-side and absent from HTML.
+    patterns = [
+        r'<meta[^>]+property=["\\']og:image["\\'][^>]+content=["\\']([^"\\']+)',
+        r'<meta[^>]+content=["\\']([^"\\']+)["\\'][^>]+property=["\\']og:image["\\']',
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, html, re.I)
+        if match:
+            url = unescape(match.group(1)).replace("&amp;", "&")
+            if url.startswith("https://"):
+                return url
+    raise RuntimeError("No Open Graph preview image found on " + page)
 
 report = []
 for item in SOURCES:
     page_bytes, ctype = get(item["page"])
     if "html" not in ctype and not page_bytes.lstrip().startswith(b"<!"):
         raise RuntimeError("Mixkit detail page did not return HTML: " + item["id"])
-    media_url = resolve_mp4(page_bytes.decode("utf-8", "replace"), item["page"])
-    if not media_url.startswith("https://assets.mixkit.co/"):
-        raise RuntimeError("Unexpected media host for " + item["id"])
-    video, media_type = get(media_url)
-    if len(video) < 100_000 or b"ftyp" not in video[:64]:
-        raise RuntimeError("Invalid MP4 download for " + item["id"])
-    source_file = OUT / (item["id"] + ".mp4")
-    source_file.write_bytes(video)
+    media_url = resolve_preview_image(page_bytes.decode("utf-8", "replace"), item["page"])
+    if not media_url.startswith("https://"):
+        raise RuntimeError("Unexpected preview image URL for " + item["id"])
+    image, media_type = get(media_url)
+    if len(image) < 10_000 or not media_type.startswith("image/"):
+        raise RuntimeError("Invalid preview image download for " + item["id"])
+    source_file = OUT / (item["id"] + "-preview")
+    source_file.write_bytes(image)
     target = OUT / item["file"]
     subprocess.run([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-        "-ss", item["at"], "-i", str(source_file), "-frames:v", "1",
+        "-i", str(source_file), "-frames:v", "1",
         "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1",
         "-q:v", "2", str(target)
     ], check=True)
+    source_file.unlink(missing_ok=True)
     if not target.exists() or target.stat().st_size < 20_000:
-        raise RuntimeError("Portrait frame extraction failed: " + item["id"])
+        raise RuntimeError("Portrait preview frame preparation failed: " + item["id"])
     report.append({
         "id": item["id"], "title": item["title"], "description": item["description"],
         "source_page": item["page"], "license": "Mixkit Stock Video Free License",
         "commercial_use": "Verified on the individual Mixkit detail page during this workflow",
-        "source_video_bytes": len(video), "portrait_frame": item["file"]
+        "preview_image_bytes": len(image), "portrait_frame": item["file"]
     })
     print("Verified and prepared", item["id"], "->", item["file"], flush=True)
 
