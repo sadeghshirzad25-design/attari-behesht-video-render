@@ -4,9 +4,10 @@ import {all, createRef, waitFor, easeOutCubic, easeInOutSine} from '@motion-canv
 export default makeScene2D(function* (view) {
   const a = createRef<Img>(), b = createRef<Img>(), c = createRef<Img>();
   const shade = createRef<Rect>(), logo = createRef<Img>();
-  const kicker = createRef<Txt>(), title = createRef<Txt>();
-  const copy = createRef<Txt>(), tag = createRef<Txt>();
-  const accent = createRef<Line>(), marker = createRef<Circle>();
+  const kicker = createRef<Txt>(), accent = createRef<Line>(), marker = createRef<Circle>();
+  const t1 = createRef<Img>(), t2 = createRef<Img>(), t3 = createRef<Img>();
+  const c1 = createRef<Img>(), c2 = createRef<Img>(), c3 = createRef<Img>(), c4 = createRef<Img>();
+  const tag1 = createRef<Img>(), tag2 = createRef<Img>();
 
   view.add(
     <>
@@ -19,27 +20,32 @@ export default makeScene2D(function* (view) {
       <Line points={[[-390,-560],[-390,-280]]} stroke={'#D4B778'} lineWidth={4}/>
       <Circle ref={marker} x={-390} y={-560} size={16} fill={'#D4B778'}/>
       <Txt ref={kicker} x={0} y={-565} width={900} textAlign={'center'} text={'یک دقیقه با حکیم  |  ستهٔ ضروریه'} fontFamily={'Vazirmatn, sans-serif'} fontSize={27} fill={'#F1E8D6'} opacity={0}/>
-      <Txt ref={title} x={0} y={-370} width={900} textAlign={'center'} textWrap={true} text={'هوا؛ نخستین رکن سلامتی'} fontFamily={'Vazirmatn, sans-serif'} fontSize={54} fill={'#FFF9ED'} opacity={0}/>
+      <Img ref={t1} src={'/persian/title-01.png'} y={-370} width={900} height={170} opacity={0}/>
+      <Img ref={t2} src={'/persian/title-02.png'} y={-370} width={900} height={170} opacity={0}/>
+      <Img ref={t3} src={'/persian/title-03.png'} y={-370} width={900} height={170} opacity={0}/>
       <Line ref={accent} points={[[-210,-275],[210,-275]]} stroke={'#D4B778'} lineWidth={3} opacity={0}/>
-      <Txt ref={copy} x={0} y={-135} width={880} textAlign={'center'} textWrap={true} text={'کیفیت هوایی که هر روز تنفس می‌کنیم، بخشی از سبک زندگی ماست.'} fontFamily={'Vazirmatn, sans-serif'} fontSize={30} fill={'#F1E8D6'} opacity={0}/>
-      <Txt ref={tag} x={0} y={620} width={900} textAlign={'center'} textWrap={true} text={'سه عادت ساده برای هوای بهتر'} fontFamily={'Vazirmatn, sans-serif'} fontSize={30} fill={'#FFF9ED'} opacity={0}/>
+      <Img ref={c1} src={'/persian/copy-01.png'} y={-135} width={900} height={230} opacity={0}/>
+      <Img ref={c2} src={'/persian/copy-02.png'} y={-135} width={900} height={250} opacity={0}/>
+      <Img ref={c3} src={'/persian/copy-03.png'} y={-135} width={900} height={250} opacity={0}/>
+      <Img ref={c4} src={'/persian/copy-04.png'} y={-135} width={900} height={250} opacity={0}/>
+      <Img ref={tag1} src={'/persian/tag-01.png'} y={620} width={900} height={100} opacity={0}/>
+      <Img ref={tag2} src={'/persian/tag-02.png'} y={620} width={900} height={100} opacity={0}/>
       <Img ref={logo} src={'/logo.webp'} width={118} height={118} y={770} opacity={0}/>
     </>
   );
 
   for (const shot of [a(),b(),c()]) shot.scale(1.13);
   yield* all(a().opacity(1,1), a().scale(1.04,10,easeInOutSine),
-    kicker().opacity(1,0.8), title().opacity(1,1), accent().opacity(1,0.7),
-    copy().opacity(1,1), marker().position.y(-475,1,easeOutCubic));
+    kicker().opacity(1,0.8), t1().opacity(1,1), accent().opacity(1,0.7),
+    c1().opacity(1,1), marker().position.y(-475,1,easeOutCubic));
   yield* waitFor(8);
   yield* all(a().opacity(0,1.2), b().opacity(1,1.2), b().scale(1.04,11,easeInOutSine),
-    title().text('هوا را تازه نگه داریم',1), copy().text('تهویهٔ منظم فضا، دوری از دود و آلودگی، و پرهیز از سوزاندن مواد خوشبوکننده در فضای بسته.',1));
+    t1().opacity(0,0.5), t2().opacity(1,0.5), c1().opacity(0,0.5), c2().opacity(1,0.5));
   yield* waitFor(9);
   yield* all(b().opacity(0,1.2), c().opacity(1,1.2), c().scale(1.04,11,easeInOutSine),
-    title().text('از هوای پاک سهمی بسازیم',1), copy().text('در زمان مناسب، پنجره‌ها را باز کنیم؛ فعالیت بیرون را با کیفیت هوای منطقه هماهنگ کنیم؛ و از منابع دود در خانه فاصله بگیریم.',1),
-    tag().opacity(1,1), logo().opacity(1,1), shade().opacity(0.62,1));
+    t2().opacity(0,0.5), t3().opacity(1,0.5), c2().opacity(0,0.5), c3().opacity(1,0.5),
+    tag1().opacity(1,1), logo().opacity(1,1), shade().opacity(0.62,1));
   yield* waitFor(8);
-  yield* all(copy().text('در نگاه طب ایرانی، هوا از ارکان مهم تندرستی است؛ امروز هم کیفیت هوای محیط، موضوعی جدی برای مراقبت روزانه است.',1),
-    tag().text('پیشگیری راحت‌تر از درمان است',1));
+  yield* all(c3().opacity(0,0.5), c4().opacity(1,0.5), tag1().opacity(0,0.5), tag2().opacity(1,0.5));
   yield* waitFor(4);
 });
