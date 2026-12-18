@@ -1,4 +1,4 @@
-import {makeScene2D, Rect, Txt, Line, Circle, Img} from '@motion-canvas/2d';
+import {makeScene2D, Rect, Txt, Line, Circle, Ellipse, Img} from '@motion-canvas/2d';
 import {all, createRef, waitFor, easeOutCubic, easeInOutSine} from '@motion-canvas/core';
 
 export default makeScene2D(function* (view) {
@@ -6,14 +6,20 @@ export default makeScene2D(function* (view) {
   const halo = createRef<Circle>();
   const ring = createRef<Circle>();
   const stem = createRef<Line>();
-  const leafLeft = createRef<Line>();
-  const leafRight = createRef<Line>();
-  const seed = createRef<Circle>();
   const logo = createRef<Img>();
   const eyebrow = createRef<Txt>();
   const title = createRef<Txt>();
   const subtitle = createRef<Txt>();
   const footer = createRef<Txt>();
+  const leafA = createRef<Ellipse>();
+  const leafB = createRef<Ellipse>();
+  const leafC = createRef<Ellipse>();
+  const leafD = createRef<Ellipse>();
+  const veinA = createRef<Line>();
+  const veinB = createRef<Line>();
+  const veinC = createRef<Line>();
+  const veinD = createRef<Line>();
+  const seed = createRef<Circle>();
 
   view.add(
     <>
@@ -24,27 +30,38 @@ export default makeScene2D(function* (view) {
         fill={'#F7F2E8'} stroke={'#B89A62'} lineWidth={3} />
       <Circle ref={halo} x={0} y={-330} size={610} fill={'#DCE2D1'} opacity={0} />
       <Circle ref={ring} x={0} y={-330} size={500} stroke={'#B89A62'} lineWidth={3} opacity={0} />
-      <Line ref={stem} points={[[0, 40], [0, -420]]}
-        stroke={'#536B48'} lineWidth={18} lineCap={'round'} />
-      <Line ref={leafLeft} points={[[0, -170], [-105, -245], [-210, -220]]}
-        stroke={'#536B48'} lineWidth={16} lineCap={'round'} end={0} />
-      <Line ref={leafRight} points={[[0, -270], [105, -345], [210, -320]]}
-        stroke={'#71835E'} lineWidth={16} lineCap={'round'} end={0} />
-      <Circle ref={seed} x={0} y={-465} size={86} fill={'#B89A62'} />
-      <Img ref={logo} src={'/logo.webp'} width={142} height={142} y={540} />
-      <Txt ref={eyebrow} y={675} text={'عطاری بهشت | روایت طبیعت و دانایی'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={30}
+      <Circle x={0} y={-330} size={440} stroke={'#FFFFFF'} lineWidth={2} opacity={0.65} />
+      <Line ref={stem} points={[[0, 35], [0, -420]]}
+        stroke={'#536B48'} lineWidth={13} lineCap={'round'} />
+      <Ellipse ref={leafA} x={-102} y={-145} width={210} height={92}
+        rotation={-27} fill={'#536B48'} />
+      <Ellipse ref={leafB} x={108} y={-245} width={220} height={96}
+        rotation={27} fill={'#71835E'} />
+      <Ellipse ref={leafC} x={-98} y={-320} width={190} height={82}
+        rotation={-27} fill={'#71835E'} />
+      <Ellipse ref={leafD} x={95} y={-390} width={175} height={76}
+        rotation={27} fill={'#536B48'} />
+      <Line ref={veinA} points={[[-190, -190], [-30, -145]]} stroke={'#DCE2D1'} lineWidth={3} opacity={0.85} />
+      <Line ref={veinB} points={[[30, -245], [205, -285]]} stroke={'#E9E1D1'} lineWidth={3} opacity={0.85} />
+      <Line ref={veinC} points={[[-185, -355], [-28, -320]]} stroke={'#E9E1D1'} lineWidth={3} opacity={0.85} />
+      <Line ref={veinD} points={[[30, -390], [175, -425]]} stroke={'#DCE2D1'} lineWidth={3} opacity={0.85} />
+      <Circle ref={seed} x={0} y={-465} size={72} fill={'#B89A62'} />
+      <Circle x={0} y={-465} size={30} fill={'#DCC99F'} opacity={0.85} />
+      <Img ref={logo} src={'/logo.webp'} width={132} height={132} y={455} />
+      <Txt ref={eyebrow} y={565} text={'عطاری بهشت | روایت طبیعت و دانایی'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={28}
         fill={'#65705A'} opacity={0} />
-      <Txt ref={title} y={790} text={'راز طبیعت، در دل گیاهان'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={66}
+      <Txt ref={title} y={690} text={'راز طبیعت، در دل گیاهان'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={62}
         fill={'#263326'} opacity={0} />
-      <Line points={[[-180, 875], [180, 875]]} stroke={'#B89A62'} lineWidth={3} />
-      <Txt ref={subtitle} y={955} text={'شناخت آگاهانه؛ انتخابی برای زندگی سالم‌تر'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={32}
-        fill={'#65705A'} opacity={0} />
-      <Txt ref={footer} y={1430} text={'پیشگیری راحت‌تر از درمان است'}
+      <Line points={[[-180, 770], [180, 770]]} stroke={'#B89A62'} lineWidth={3} />
+      <Txt ref={subtitle} y={845} text={'شناخت آگاهانه؛ انتخابی برای زندگی سالم‌تر'}
         fontFamily={'Vazirmatn, sans-serif'} fontSize={30}
+        fill={'#65705A'} opacity={0} />
+      <Txt ref={footer} y={1390} text={'پیشگیری راحت‌تر از درمان است'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={29}
         fill={'#536B48'} opacity={0} />
+      <Line points={[[-210, 1460], [210, 1460]]} stroke={'#B89A62'} lineWidth={2} opacity={0.8} />
     </>
   );
 
@@ -54,8 +71,7 @@ export default makeScene2D(function* (view) {
   ring().scale(0.82);
   ring().opacity(0);
   stem().end(0);
-  leafLeft().end(0);
-  leafRight().end(0);
+  for (const leaf of [leafA(), leafB(), leafC(), leafD()]) leaf.scale(0);
   seed().scale(0);
   logo().opacity(0);
   yield* all(
@@ -67,8 +83,10 @@ export default makeScene2D(function* (view) {
     ring().scale(1, 1.0, easeOutCubic),
   );
   yield* all(
-    leafLeft().end(1, 0.55, easeOutCubic),
-    leafRight().end(1, 0.55, easeOutCubic),
+    leafA().scale(1, 0.35, easeOutCubic),
+    leafB().scale(1, 0.35, easeOutCubic),
+    leafC().scale(1, 0.35, easeOutCubic),
+    leafD().scale(1, 0.35, easeOutCubic),
     logo().opacity(1, 0.5),
     eyebrow().opacity(1, 0.5),
     title().opacity(1, 0.65),
