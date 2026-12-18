@@ -67,7 +67,7 @@ jobs:
         with:
           name: attari-behesht-air-topic-reel
           path: |
-            poc/motion-canvas/output/**/attari-behesht-intro-vo.mp4
+            poc/motion-canvas/output/**/attari-behesht-air-reel.mp4
             poc/motion-canvas/output/VOICE_QA.json
           if-no-files-found: error
           retention-days: 7
