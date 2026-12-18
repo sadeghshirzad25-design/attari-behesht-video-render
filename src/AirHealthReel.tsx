@@ -61,3 +61,5 @@ export const AirHealthReel:React.FC=()=> <AbsoluteFill style={{background:deep}}
 </AbsoluteFill>;
 
 // Production pass 3: distinct, topic-matched Pexels footage per narrated scene.
+
+// Trigger render after fixing synchronized asset generation.
