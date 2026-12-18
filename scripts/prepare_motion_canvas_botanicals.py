@@ -42,14 +42,14 @@ def get(url):
 
 def resolve_mp4(html, page):
     plain = re.sub(r"<[^>]+>", " ", html)
-    plain = re.sub(r"\\s+", " ", unescape(plain)).lower()
+    plain = re.sub(r"\s+", " ", unescape(plain)).lower()
     if not all(term in plain for term in ("free download", "commercial or personal use", "mixkit stock video free license")):
         raise RuntimeError("Commercial Free License could not be verified for " + page)
     normalized = html.replace("\\/", "/").replace("&amp;", "&")
-    matches = re.findall(r"""https?://assets\\.mixkit\\.co/[^"’'<>\\s]+?\\.mp4(?:\\?[^"’'<>\\s]*)?""", normalized, re.I)
+    matches = re.findall(r"""https?://assets\.mixkit\.co/[^"’'<>\s]+?\.mp4(?:\?[^"’'<>\s]*)?""", normalized, re.I)
     if not matches:
         # Structured data can contain escaped URL values; inspect all URL-like candidates.
-        matches = [u for u in re.findall(r'https?://[^"\\s<>]+', normalized) if "assets.mixkit.co/" in u and ".mp4" in u]
+        matches = [u for u in re.findall(r'https?://[^"\s<>]+', normalized) if "assets.mixkit.co/" in u and ".mp4" in u]
     if not matches:
         raise RuntimeError("No direct MP4 URL found on " + page)
     return unescape(matches[0]).rstrip(").,;")
