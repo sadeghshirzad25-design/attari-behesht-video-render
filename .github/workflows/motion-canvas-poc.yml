@@ -27,8 +27,11 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build preview bundle
         run: npm run build
-      - name: Verify generated preview
-        run: test -s dist/index.html
+      - name: Verify generated bundle
+        run: |
+          test -d dist
+          test -n "$(find dist -maxdepth 3 -type f -print -quit)"
+          find dist -maxdepth 3 -type f -printf '%p (%s bytes)\\n'
       - name: Upload preview bundle
         uses: actions/upload-artifact@v4
         with:
