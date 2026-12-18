@@ -2,115 +2,68 @@ import {makeScene2D, Rect, Txt, Line, Circle, Img} from '@motion-canvas/2d';
 import {all, createRef, waitFor, easeOutCubic, easeInOutSine} from '@motion-canvas/core';
 
 export default makeScene2D(function* (view) {
-  const panel = createRef<Rect>();
-  const halo = createRef<Circle>();
-  const ring = createRef<Circle>();
-  const orbitLeft = createRef<Circle>();
-  const orbitRight = createRef<Circle>();
-  const glintLeft = createRef<Circle>();
-  const glintRight = createRef<Circle>();
-  const stem = createRef<Line>();
+  const shotA = createRef<Img>();
+  const shotB = createRef<Img>();
+  const shotC = createRef<Img>();
+  const shade = createRef<Rect>();
   const logo = createRef<Img>();
   const eyebrow = createRef<Txt>();
   const title = createRef<Txt>();
   const subtitle = createRef<Txt>();
   const footer = createRef<Txt>();
-  const leafA = createRef<Rect>();
-  const leafB = createRef<Rect>();
-  const leafC = createRef<Rect>();
-  const leafD = createRef<Rect>();
-  const veinA = createRef<Line>();
-  const veinB = createRef<Line>();
-  const veinC = createRef<Line>();
-  const veinD = createRef<Line>();
-  const seed = createRef<Circle>();
+  const frame = createRef<Rect>();
+  const accent = createRef<Line>();
+  const marker = createRef<Circle>();
 
   view.add(
     <>
-      <Rect width={1080} height={1920} fill={'#E9E1D1'} />
-      <Circle x={0} y={-270} size={1160} fill={'#F3EBDD'} opacity={0.72} />
-      <Circle x={0} y={-270} size={980} stroke={'#D7C6A2'} lineWidth={2} opacity={0.75} />
-      <Rect ref={panel} width={930} height={1740} radius={48}
-        fill={'#F7F2E8'} stroke={'#B89A62'} lineWidth={3} />
-      <Circle ref={halo} x={0} y={-330} size={610} fill={'#DCE2D1'} opacity={0} />
-      <Circle ref={ring} x={0} y={-330} size={500} stroke={'#B89A62'} lineWidth={3} opacity={0} />
-      <Circle ref={orbitLeft} x={-300} y={-325} size={42} stroke={'#B89A62'} lineWidth={3} opacity={0} />
-      <Circle ref={orbitRight} x={300} y={-325} size={26} fill={'#B89A62'} opacity={0} />
-      <Circle ref={glintLeft} x={-355} y={-85} size={12} fill={'#71835E'} opacity={0} />
-      <Circle ref={glintRight} x={355} y={-565} size={16} fill={'#B89A62'} opacity={0} />
-      <Circle x={0} y={-330} size={440} stroke={'#FFFFFF'} lineWidth={2} opacity={0.65} />
-      <Line ref={stem} points={[[0, 35], [0, -420]]}
-        stroke={'#536B48'} lineWidth={13} lineCap={'round'} />
-      <Rect ref={leafA} x={-102} y={-145} width={210} height={92} radius={46}
-        rotation={-27} fill={'#536B48'} />
-      <Rect ref={leafB} x={108} y={-245} width={220} height={96} radius={48}
-        rotation={27} fill={'#71835E'} />
-      <Rect ref={leafC} x={-98} y={-320} width={190} height={82} radius={41}
-        rotation={-27} fill={'#71835E'} />
-      <Rect ref={leafD} x={95} y={-390} width={175} height={76} radius={38}
-        rotation={27} fill={'#536B48'} />
-      <Line ref={veinA} points={[[-190, -190], [-30, -145]]} stroke={'#DCE2D1'} lineWidth={3} opacity={0.85} />
-      <Line ref={veinB} points={[[30, -245], [205, -285]]} stroke={'#E9E1D1'} lineWidth={3} opacity={0.85} />
-      <Line ref={veinC} points={[[-185, -355], [-28, -320]]} stroke={'#E9E1D1'} lineWidth={3} opacity={0.85} />
-      <Line ref={veinD} points={[[30, -390], [175, -425]]} stroke={'#DCE2D1'} lineWidth={3} opacity={0.85} />
-      <Circle ref={seed} x={0} y={-465} size={72} fill={'#B89A62'} />
-      <Circle x={0} y={-465} size={30} fill={'#DCC99F'} opacity={0.85} />
-      <Img ref={logo} src={'/logo.webp'} width={132} height={132} y={455} />
-      <Txt ref={eyebrow} y={535} text={'عطاری بهشت | روایت طبیعت و دانایی'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={27}
-        fill={'#65705A'} opacity={0} />
-      <Txt ref={title} y={650} text={'راز طبیعت، در دل گیاهان'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={60}
-        fill={'#263326'} opacity={0} />
-      <Line points={[[-180, 730], [180, 730]]} stroke={'#B89A62'} lineWidth={3} />
-      <Txt ref={subtitle} y={800} text={'شناخت آگاهانه؛ انتخابی برای زندگی سالم‌تر'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={28}
-        fill={'#65705A'} opacity={0} />
-      <Txt ref={footer} y={1330} text={'پیشگیری راحت‌تر از درمان است'}
-        fontFamily={'Vazirmatn, sans-serif'} fontSize={28}
-        fill={'#536B48'} opacity={0} />
-      <Line points={[[-210, 1400], [210, 1400]]} stroke={'#B89A62'} lineWidth={2} opacity={0.8} />
+      <Rect width={1080} height={1920} fill={'#10180F'} />
+      <Img ref={shotA} src={'/botanical-01.jpg'} width={1080} height={1920} opacity={0} />
+      <Img ref={shotB} src={'/botanical-02.jpg'} width={1080} height={1920} opacity={0} />
+      <Img ref={shotC} src={'/botanical-03.jpg'} width={1080} height={1920} opacity={0} />
+      <Rect ref={shade} width={1080} height={1920} fill={'#10180F'} opacity={0.48} />
+      <Rect ref={frame} width={1000} height={1810} radius={22}
+        stroke={'#D4B778'} lineWidth={2} fill={'#10180F'} opacity={0.12} />
+      <Line points={[[-390, -520], [-390, -250]]} stroke={'#D4B778'} lineWidth={4} opacity={0.9} />
+      <Circle ref={marker} x={-390} y={-520} size={16} fill={'#D4B778'} />
+      <Txt ref={eyebrow} x={-5} y={-520} text={'عطاری بهشت  |  روایت طبیعت و دانایی'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={27} fill={'#F1E8D6'} opacity={0} />
+      <Txt ref={title} y={-340} text={'راز طبیعت، در دل گیاهان'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={62} fill={'#FFF9ED'} opacity={0} />
+      <Line ref={accent} points={[[-175, -250], [175, -250]]} stroke={'#D4B778'} lineWidth={3} opacity={0} />
+      <Txt ref={subtitle} y={-165} text={'هر برگ، روایتی از شناخت و شگفتی'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={31} fill={'#F1E8D6'} opacity={0} />
+      <Txt ref={footer} y={625} text={'پیشگیری راحت‌تر از درمان است'}
+        fontFamily={'Vazirmatn, sans-serif'} fontSize={29} fill={'#F1E8D6'} opacity={0} />
+      <Img ref={logo} src={'/logo.webp'} width={118} height={118} y={760} opacity={0} />
     </>
   );
 
-  panel().scale(0.96);
-  halo().scale(0.82);
-  halo().opacity(0);
-  ring().scale(0.82);
-  ring().opacity(0);
-  stem().end(0);
-  for (const leaf of [leafA(), leafB(), leafC(), leafD()]) leaf.scale(0);
-  seed().scale(0);
-  logo().opacity(0);
+  for (const shot of [shotA(), shotB(), shotC()]) shot.scale(1.12);
   yield* all(
-    panel().scale(1, 0.75, easeOutCubic),
-    stem().end(1, 1.0, easeOutCubic),
-    seed().scale(1, 0.55, easeOutCubic),
-    halo().opacity(0.55, 0.7),
-    ring().opacity(0.8, 0.8),
-    ring().scale(1, 1.0, easeOutCubic),
-    orbitLeft().scale(1, 0.6, easeOutCubic),
-    orbitLeft().opacity(0.9, 0.6),
-    orbitRight().scale(1, 0.6, easeOutCubic),
-    orbitRight().opacity(0.9, 0.6),
-    glintLeft().opacity(0.8, 0.8),
-    glintRight().opacity(0.8, 0.8),
+    shotA().opacity(1, 0.9, easeOutCubic),
+    shotA().scale(1.04, 5.2, easeInOutSine),
+    eyebrow().opacity(1, 0.7),
+    title().opacity(1, 0.9),
+    accent().opacity(0.9, 0.6),
+    subtitle().opacity(1, 0.8),
+    marker().position.y(-455, 0.8, easeOutCubic),
   );
+  yield* waitFor(0.7);
   yield* all(
-    leafA().scale(1, 0.35, easeOutCubic),
-    leafB().scale(1, 0.35, easeOutCubic),
-    leafC().scale(1, 0.35, easeOutCubic),
-    leafD().scale(1, 0.35, easeOutCubic),
-    logo().opacity(1, 0.5),
-    eyebrow().opacity(1, 0.5),
-    title().opacity(1, 0.65),
+    shotA().opacity(0, 1.1),
+    shotB().opacity(1, 1.1),
+    shotB().scale(1.035, 5.4, easeInOutSine),
+    title().y(-360, 1.0, easeInOutSine),
   );
-  yield* subtitle().opacity(1, 0.6);
-  yield* footer().opacity(1, 0.6);
+  yield* waitFor(0.5);
   yield* all(
-    ring().rotation(12, 3, easeInOutSine),
-    orbitLeft().position.x(-275, 3, easeInOutSine),
-    orbitRight().position.x(275, 3, easeInOutSine),
+    shotB().opacity(0, 1.1),
+    shotC().opacity(1, 1.1),
+    shotC().scale(1.035, 5.4, easeInOutSine),
+    shade().opacity(0.58, 1.0),
+    footer().opacity(1, 0.8),
+    logo().opacity(1, 0.8),
   );
-  yield* waitFor(1.5);
+  yield* waitFor(1.2);
 });
