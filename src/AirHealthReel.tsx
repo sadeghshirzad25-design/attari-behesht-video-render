@@ -6,10 +6,10 @@ const gold="#D8B66A",ivory="#F5F0E5",deep="#07130D";
 const scenes=[
  {file:"air-pollution-city.mp4",voice:"air-health-voice-01.mp3",tag:"یک سؤال مهم",title:"هوایی که نفس می‌کشیم، چقدر پاک است؟",sub:"گاهی آلودگی درست پشت پنجرهٔ ماست."},
  {file:"air-clean-interior-plants.mp4",voice:"air-health-voice-02.mp3",tag:"نگاه طب ایرانی",title:"هوا؛ یکی از ارکان ضروری تندرستی",sub:"در ستهٔ ضروریه، کیفیت هوا بخشی از تدبیر زندگی است."},
- {file:"air-opening-window.mp4",voice:"air-health-voice-03.mp3",tag:"تهویهٔ هوشمندانه",title:"هر وقت، پنجره را باز نکن",sub:"در روزهای آلوده یا پرگردوغبار، هوای بیرون می‌تواند کیفیت هوای خانه را بدتر کند."},
- {file:"air-ventilation-fan.mp4",voice:"air-health-voice-04.mp3",tag:"جریان هوای درست",title:"تهویه باید حساب‌شده باشد",sub:"جابه‌جایی هوا مهم است؛ کیفیت هوای ورودی هم مهم است."},
+ {file:"air-opening-window.mp4",voice:"air-health-voice-03.mp3",tag:"تهویهٔ هوشمندانه",title:"پنجره را هوشمندانه باز کن",sub:"در روزهای آلوده یا پرگردوغبار، هوای بیرون می‌تواند کیفیت هوای خانه را بدتر کند."},
+ {file:"air-ventilation-fan.mp4",voice:"air-health-voice-04.mp3",tag:"جریان هوای درست",title:"تهویه فقط باز کردن پنجره نیست",sub:"زمان مناسب و کیفیت هوای ورودی، هر دو اهمیت دارند."},
  {file:"air-cooking-steam.mp4",voice:"air-health-voice-05.mp3",tag:"یک عادت روزمره",title:"دود و بخار را در خانه نگه ندار",sub:"هنگام آشپزی از هود یا خروجی تهویه استفاده کن."},
- {file:"air-fresh-home-plants.mp4",voice:"air-health-voice-06.mp3",tag:"عطاری بهشت",title:"هوای بهتر، انتخابی آگاهانه",sub:"پیشگیری راحت‌تر از درمان است."}
+ {file:"air-fresh-home-plants.mp4",voice:"air-health-voice-06.mp3",tag:"همراه سبک زندگی سالم",title:"عطاری بهشت",sub:"پیشگیری راحت‌تر از درمان است."}
 ] as const;
 
 const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=({item,index,duration})=>{
@@ -57,8 +57,10 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
      <div style={{width:58,height:58,borderRadius:"50%",border:"2px solid "+gold,display:"grid",placeItems:"center",color:gold,fontSize:30}}>↑</div>
      <div><div style={{fontSize:25,color:ivory,fontWeight:900}}>هود و خروجی تهویه</div><div style={{fontSize:18,color:"rgba(245,240,229,.8)",marginTop:5}}>دود را از فضای خانه خارج کن</div></div>
     </div></div>}
-   {index===5&&<div style={{position:"absolute",top:260,left:0,right:0,display:"flex",justifyContent:"center",opacity:.9}}>
-    <div style={{padding:"12px 30px",borderRadius:99,border:"1px solid rgba(216,182,106,.55)",background:"rgba(7,19,13,.52)",color:gold,fontSize:22,fontWeight:900,direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif",letterSpacing:1}}>سبک زندگی سالم، از انتخاب‌های روزانه</div>
+   {index===5&&<div style={{position:"absolute",top:300,left:0,right:0,display:"flex",justifyContent:"center",opacity:.98}}>
+    <div style={{width:330,height:330,borderRadius:"50%",border:"1px solid rgba(216,182,106,.72)",background:"radial-gradient(circle,rgba(7,19,13,.82),rgba(7,19,13,.18))",display:"grid",placeItems:"center",boxShadow:"0 20px 70px rgba(0,0,0,.35),0 0 55px rgba(216,182,106,.13)"}}>
+     <Img src={staticFile("assets/logo.webp")} style={{width:250,height:250,objectFit:"contain",filter:"drop-shadow(0 12px 28px rgba(0,0,0,.55))"}}/>
+    </div>
    </div>}
   </AbsoluteFill>
   <div style={{position:"absolute",top:58,left:68,right:68,display:"flex",justifyContent:"space-between",alignItems:"center",opacity:fade}}>
