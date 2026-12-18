@@ -9,10 +9,11 @@ Isolated proof-of-concept; it does not replace the production renderer.
 
 Open the Vite URL and use the Motion Canvas editor preview.
 
-## Important
-- This is a starter scene, not a finished branded reel.
-- Replace the placeholder botanical symbol with licensed artwork or original Blender renders.
-- Load the approved Attari Behesht logo from a verified repository asset before production.
-- Verify Persian font availability and RTL shaping in the actual render environment.
-- Export/render automation is not yet wired into CI. No paid API or subscription is used.
+## Current status
+- GitHub Actions can render an MP4 smoke-test artifact on pushes to `free-motion-toolchain-poc`.
+- The official logo is restored from the verified repository asset during CI.
+- The botanical intro scene uses layered leaf shapes and a safer lower text position.
+- This remains a short visual prototype, not a finished branded reel.
+- Verify typography, safe margins, visual quality, and audio in each rendered artifact.
+- No paid API or subscription is used by this POC.
 - Do not publish this proof-of-concept.
