@@ -27,3 +27,12 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build preview bundle
         run: npm run build
+      - name: Verify generated preview
+        run: test -s dist/index.html
+      - name: Upload preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-motion-canvas-preview
+          path: poc/motion-canvas/dist/
+          if-no-files-found: error
+          retention-days: 7
