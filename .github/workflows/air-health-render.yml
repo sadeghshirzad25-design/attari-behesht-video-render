@@ -4,6 +4,7 @@ on:
     branches: [remotion-editorial-v1]
     paths:
       - "src/AirHealthReel.tsx"
+      - "src/AirEditorialOverlay.tsx"
       - "src/air-health-timing.ts"
       - "src/index.tsx"
       - "scripts/create_air_health_assets.py"
