@@ -1,0 +1,94 @@
+{
+  "title": "خواب و بیداری؛ تعادل پنهان سلامتی",
+  "subtitle": "چرا خواب خوب فقط خاموش کردن چراغ‌ها نیست؟",
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "codec": "h264",
+    "audio": "aac"
+  },
+  "editorial_note": "دیدگاه ابن‌سینا فقط به‌عنوان تاریخ اندیشه پزشکی نقل می‌شود؛ توصیه‌های کاربردی بر منابع امروزی CDC و NHLBI استوار است. این ویدیو تشخیص یا درمان اختلال خواب ارائه نمی‌کند.",
+  "scenes": [
+    {
+      "id": 1,
+      "speaker": "farid",
+      "voice_id": "fa-IR-FaridNeural",
+      "visual": "cinematic night city time-lapse transitioning to a quiet bedroom; slow push-in; deep navy and warm amber",
+      "headline": "چرا با وجود خوابیدن، باز هم خسته‌ایم؟",
+      "narration": "گاهی ساعت‌ها در تخت هستیم، اما صبح با احساس خستگی بیدار می‌شویم. شاید وقت آن رسیده کیفیت خوابمان را جدی‌تر ببینیم."
+    },
+    {
+      "id": 2,
+      "speaker": "dilara",
+      "voice_id": "fa-IR-DilaraNeural",
+      "visual": "macro cinematic shot of an antique Persian medical manuscript, elegant page turn, subtle animated gold annotations",
+      "headline": "نگاه حکمای ایرانی به اعتدال",
+      "narration": "ابن‌سینا در قانون، خواب و بیداری را از عواملی می‌دانست که باید در زندگی متعادل باشند؛ نه افراط در بیداری و نه بی‌نظمی در خواب. این یک نگاه تاریخی به تدبیر زندگی است."
+    },
+    {
+      "id": 3,
+      "speaker": "farid",
+      "voice_id": "fa-IR-FaridNeural",
+      "visual": "premium 3D sleep cycle visualization, moon-to-sun orbital transition, layered clock rings, no medical-looking claims",
+      "headline": "خواب، بخشی از سلامت روزانه",
+      "narration": "دانش امروز هم نشان می‌دهد خواب کافی و باکیفیت برای سلامت جسم و حال روان اهمیت دارد. برای بیشتر بزرگسالان ۱۸ تا ۶۰ سال، دست‌کم هفت ساعت خواب در شبانه‌روز توصیه می‌شود."
+    },
+    {
+      "id": 4,
+      "speaker": "dilara",
+      "voice_id": "fa-IR-DilaraNeural",
+      "visual": "phone screen dimming and placed away from bed; warm bedside lamp fading; calm dark bedroom",
+      "headline": "۳۰ دقیقه فاصله از صفحه‌نمایش",
+      "narration": "یک شروع ساده: دست‌کم سی دقیقه پیش از خواب، تلفن همراه و صفحه‌نمایش‌ها را کنار بگذار و به ذهنت فرصت آرام شدن بده."
+    },
+    {
+      "id": 5,
+      "speaker": "farid",
+      "voice_id": "fa-IR-FaridNeural",
+      "visual": "alarm clock hands align; curtains opening to morning light; visual calendar rhythm animation",
+      "headline": "ساعت خواب و بیداری منظم",
+      "narration": "تا جای ممکن هر روز در ساعت تقریباً ثابتی بخواب و بیدار شو. اتاق خواب را آرام، تاریک و خنک نگه دار و کافئین عصرگاهی را محدود کن."
+    },
+    {
+      "id": 6,
+      "speaker": "dilara",
+      "voice_id": "fa-IR-DilaraNeural",
+      "visual": "person waking naturally, sunlight across room, elegant sunrise transition into brand end-card with official logo",
+      "headline": "خواب بهتر، از عادت‌های کوچک شروع می‌شود",
+      "narration": "اگر مشکل خواب ادامه‌دار است یا روزها عملکردت را مختل می‌کند، با پزشک یا متخصص سلامت مشورت کن. عطاری بهشت؛ همراه سبک زندگی سالم. پیشگیری راحت‌تر از درمان است."
+    }
+  ],
+  "sources": [
+    {
+      "name": "CDC — About Sleep",
+      "url": "https://www.cdc.gov/sleep/about/",
+      "supports": "sleep duration by age, sleep quality and practical habits"
+    },
+    {
+      "name": "NHLBI — Insomnia Treatment",
+      "url": "https://www.nhlbi.nih.gov/health/insomnia/treatment",
+      "supports": "consistent schedule, dark quiet cool room, avoiding screens and late caffeine"
+    },
+    {
+      "name": "The Concept of Lifestyle Factors, Based on the Teaching of Avicenna",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4410439/",
+      "supports": "historical discussion of moderation and timing of sleep in Avicenna's teachings"
+    },
+    {
+      "name": "The Canon of Medicine, Book I — Sleep and Wakefulness",
+      "url": "https://classicslaunch.org/works/avicenna-canon-of-medicine-book-i/read/2/",
+      "supports": "primary historical text"
+    }
+  ],
+  "voices": {
+    "farid": "fa-IR-FaridNeural",
+    "dilara": "fa-IR-DilaraNeural",
+    "rate": "-4%",
+    "volume": "+0%"
+  },
+  "publishing": {
+    "status": "disabled",
+    "requires_explicit_user_approval": true
+  }
+}
