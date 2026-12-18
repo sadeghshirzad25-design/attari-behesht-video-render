@@ -16,12 +16,12 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  const frame=useCurrentFrame(),{fps}=useVideoConfig(),end=duration-1;
  const enter=spring({frame:Math.max(0,frame-5),fps,config:{damping:19,stiffness:82,mass:.82}});
  const fade=interpolate(frame,[0,14,end-12,end],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
- const zoom=interpolate(frame,[0,end],[1.10,1.015],{extrapolateRight:"clamp"});
+ const zoom=interpolate(frame,[0,end],[1.14,1.035],{extrapolateRight:"clamp"});\n const drift=interpolate(frame,[0,end],[index%2===0?-22:22,index%2===0?22:-22],{extrapolateRight:"clamp"});\n const sceneIn=interpolate(frame,[0,12],[0,1],{extrapolateRight:"clamp"});
  const lift=interpolate(enter,[0,1],[52,0]);
  const progress=interpolate(frame,[0,end],[0,330],{extrapolateRight:"clamp"});
  return <AbsoluteFill style={{background:deep,overflow:"hidden"}}>
   {item.file?<OffthreadVideo src={staticFile("assets/"+item.file)} muted startFrom={0}
-   style={{width:"100%",height:"100%",objectFit:"cover",transform:"scale("+zoom+")"}}/>:
+   style={{width:"100%",height:"100%",objectFit:"cover",opacity:sceneIn,transform:"translateX("+drift+"px) scale("+zoom+")",filter:"saturate(1.08) contrast(1.06)"}}/>:
    <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 35%,#294632 0%,#102318 44%,#06100A 100%)"}}>
     <div style={{position:"absolute",inset:100,border:"1px solid rgba(216,182,106,.35)",borderRadius:"50%",transform:"scale("+(1+Math.sin(frame/18)*.025)+")",boxShadow:"0 0 90px rgba(216,182,106,.10)"}}/>
     <div style={{position:"absolute",inset:155,border:"1px solid rgba(216,182,106,.22)",borderRadius:"50%",transform:"scale("+(1+Math.sin(frame/18+1)*.025)+")"}}/>
