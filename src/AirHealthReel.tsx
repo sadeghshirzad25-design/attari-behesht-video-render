@@ -7,7 +7,7 @@ import {AirEditorialOverlay} from "./AirEditorialOverlay";
 const gold="#D8B66A",ivory="#F5F0E5",deep="#07130D";
 const scenes=[
  {file:"air-pollution-city.mp4",voice:"air-health-voice-01.mp3",tag:"یک سؤال مهم",title:"هوایی که نفس می‌کشیم، چقدر پاک است؟",sub:"گاهی آلودگی درست پشت پنجرهٔ ماست."},
- {file:"air-clean-interior-plants.mp4",voice:"air-health-voice-02.mp3",tag:"نگاه طب ایرانی",title:"هوا؛ یکی از ارکان ضروری تندرستی",sub:"در ستهٔ ضروریه، کیفیت هوا بخشی از تدبیر زندگی است."},
+ {file:"air-clean-forest.mp4",voice:"air-health-voice-02.mp3",tag:"نگاه طب ایرانی",title:"هوا؛ یکی از ارکان ضروری تندرستی",sub:"در ستهٔ ضروریه، کیفیت هوا بخشی از تدبیر زندگی است."},
  {file:"air-opening-window.mp4",voice:"air-health-voice-03.mp3",tag:"تهویهٔ هوشمندانه",title:"پنجره را هوشمندانه باز کن",sub:"در روزهای آلوده یا پرگردوغبار، هوای بیرون می‌تواند کیفیت هوای خانه را بدتر کند."},
  {file:"air-ventilation-fan.mp4",voice:"air-health-voice-04.mp3",tag:"جریان هوای درست",title:"تهویه فقط باز کردن پنجره نیست",sub:"زمان مناسب و کیفیت هوای ورودی، هر دو اهمیت دارند."},
  {file:"air-cooking-steam.mp4",voice:"air-health-voice-05.mp3",tag:"یک عادت روزمره",title:"دود و بخار را در خانه نگه ندار",sub:"هنگام آشپزی از هود یا خروجی تهویه استفاده کن."},
