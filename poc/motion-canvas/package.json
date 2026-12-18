@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@motion-canvas/2d": "latest",
-    "@motion-canvas/core": "latest"
+    "@motion-canvas/core": "latest",
+    "@motion-canvas/ffmpeg": "latest"
   },
   "devDependencies": {
     "@motion-canvas/vite-plugin": "latest",
