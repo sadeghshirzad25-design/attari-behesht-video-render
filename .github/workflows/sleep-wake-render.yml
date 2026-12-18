@@ -29,10 +29,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
-          python -m pip install --upgrade pip edge-tts
+          python -m pip install --upgrade pip edge-tts pillow
       - name: Build production assets
         run: |
-          echo "Starting asset generation with Wikimedia list=search API"
+          echo "Generating original sleep-wake visual plates and Persian narration"
           python scripts/create_sleep_wake_assets.py
       - name: Verify production assets
         run: |
