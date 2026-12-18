@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "serve": "vite --host 0.0.0.0",
-    "build": "vite build"
+    "build": "vite build",
+    "render:smoke": "node scripts/render-smoke.mjs"
   },
   "dependencies": {
     "@motion-canvas/2d": "latest",
@@ -16,6 +17,7 @@
     "@motion-canvas/vite-plugin": "latest",
     "typescript": "latest",
     "vite": "latest",
-    "@motion-canvas/ui": "latest"
+    "@motion-canvas/ui": "latest",
+    "playwright": "latest"
   }
 }
