@@ -11,7 +11,7 @@ const scenes=[
  {file:"air-opening-window.mp4",voice:"air-health-voice-03.mp3",tag:"تهویهٔ هوشمندانه",title:"پنجره را هوشمندانه باز کن",sub:"در روزهای آلوده یا پرگردوغبار، هوای بیرون می‌تواند کیفیت هوای خانه را بدتر کند."},
  {file:"air-ventilation-fan.mp4",voice:"air-health-voice-04.mp3",tag:"جریان هوای درست",title:"تهویه فقط باز کردن پنجره نیست",sub:"زمان مناسب و کیفیت هوای ورودی، هر دو اهمیت دارند."},
  {file:"air-cooking-steam.mp4",voice:"air-health-voice-05.mp3",tag:"یک عادت روزمره",title:"دود و بخار را در خانه نگه ندار",sub:"هنگام آشپزی از هود یا خروجی تهویه استفاده کن."},
- {file:"air-fresh-home-plants.mp4",voice:"air-health-voice-06.mp3",tag:"همراه سبک زندگی سالم",title:"عطاری بهشت",sub:"پیشگیری راحت‌تر از درمان است."}
+ {file:"",voice:"air-health-voice-06.mp3",tag:"همراه سبک زندگی سالم",title:"عطاری بهشت",sub:"پیشگیری راحت‌تر از درمان است."}
 ] as const;
 
 const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=({item,index,duration})=>{
@@ -29,15 +29,15 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
    <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 35%,#294632 0%,#102318 44%,#06100A 100%)"}}>
     <div style={{position:"absolute",inset:100,border:"1px solid rgba(216,182,106,.35)",borderRadius:"50%",transform:"scale("+(1+Math.sin(frame/18)*.025)+")",boxShadow:"0 0 90px rgba(216,182,106,.10)"}}/>
     <div style={{position:"absolute",inset:155,border:"1px solid rgba(216,182,106,.22)",borderRadius:"50%",transform:"scale("+(1+Math.sin(frame/18+1)*.025)+")"}}/>
-    <div style={{position:"absolute",top:310,left:0,right:0,display:"flex",justifyContent:"center"}}>
-     <Img src={staticFile("assets/logo.webp")} style={{width:300,height:300,objectFit:"contain",filter:"drop-shadow(0 18px 45px rgba(0,0,0,.5))"}}/>
+    <div style={{position:"absolute",top:245,left:0,right:0,display:"flex",justifyContent:"center"}}>
+     <Img src={staticFile("assets/logo.webp")} style={{width:330,height:330,objectFit:"contain",filter:"drop-shadow(0 18px 45px rgba(0,0,0,.5))"}}/>
     </div>
    </AbsoluteFill>}
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(3,10,7,.28) 0%,rgba(3,10,7,.04) 34%,rgba(3,10,7,.22) 53%,rgba(3,10,7,.91) 100%)"}}/>
   <AirEditorialOverlay index={index} frame={frame} fps={fps} />
   <div style={{position:"absolute",top:58,left:68,right:68,display:"flex",justifyContent:"space-between",alignItems:"center",opacity:fade}}>
    <div style={{fontSize:19,color:"rgba(245,240,229,.88)",fontWeight:800,direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif"}}>یک دقیقه با عطاری بهشت</div>
-   <Img src={staticFile("assets/logo.webp")} style={{width:94,height:94,objectFit:"contain",filter:"drop-shadow(0 8px 22px rgba(0,0,0,.55))"}}/>
+   {index!==5&&<Img src={staticFile("assets/logo.webp")} style={{width:94,height:94,objectFit:"contain",filter:"drop-shadow(0 8px 22px rgba(0,0,0,.55))"}}/>}
   </div>
   <div style={{position:"absolute",left:72,right:72,bottom:275,textAlign:"right",direction:"rtl",opacity:fade,transform:"translateY("+lift+"px)",fontFamily:"Noto Naskh Arabic, sans-serif"}}>
    <div style={{display:"inline-flex",alignItems:"center",gap:12,color:gold,fontSize:23,fontWeight:900,marginBottom:18}}>
