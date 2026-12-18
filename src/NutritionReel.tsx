@@ -18,7 +18,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  <OffthreadVideo src={staticFile("assets/"+item.file)} muted style={{width:"100%",height:"100%",objectFit:"cover",opacity:fade,transform:"scale("+zoom+")",filter:"saturate(1.08) contrast(1.06)"}}/>
  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(3,10,7,.25),rgba(3,10,7,.05) 36%,rgba(3,10,7,.88) 100%)"}}/>
  <div style={{position:"absolute",top:54,left:62,right:62,display:"flex",justifyContent:"space-between",alignItems:"center",opacity:fade}}>
- <div style={{fontSize:20,color:ivory,fontWeight:800,direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif"}}>یک دقیقه با عطاری بهشت</div>
+ <div style={{fontSize:20,color:ivory,fontWeight:800,direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif"}}>یک دقیقه با عطاری بهشت فسا</div>
  <Img src={staticFile("assets/logo.webp")} style={{width:100,height:100,objectFit:"contain"}}/></div>
  <div style={{position:"absolute",left:70,right:70,bottom:280,textAlign:"right",direction:"rtl",opacity:fade,fontFamily:"Noto Naskh Arabic, sans-serif"}}>
  <div style={{color:gold,fontSize:24,fontWeight:900,marginBottom:18}}>{item.tag}</div>
@@ -27,7 +27,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  <div style={{height:3,width:interpolate(frame,[0,end],[0,330],{extrapolateRight:"clamp"}),background:gold,marginTop:24,marginLeft:"auto"}}/>
  </div>
  <div style={{position:"absolute",bottom:100,left:70,right:70,display:"flex",justifyContent:"space-between",color:ivory,fontSize:18,direction:"rtl",fontFamily:"Noto Naskh Arabic, sans-serif"}}>
- <span>فسا · عطاری بهشت</span><span style={{direction:"ltr"}}>@attaribehesht.ir</span></div>
+ <span style={{fontSize:25,fontWeight:900,textShadow:"0 3px 14px rgba(0,0,0,.9)"}}>عطاری بهشت فسا</span><span style={{direction:"ltr",fontSize:25,fontWeight:900,fontFamily:"Arial,sans-serif",textShadow:"0 3px 14px rgba(0,0,0,.9)"}}>@attaribehesht.ir</span></div>
  <Audio src={staticFile("assets/"+item.voice)} volume={1}/>
  </AbsoluteFill>
 };
