@@ -1,0 +1,50 @@
+name: Sette Zaruriye V6 caption preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'production/SETTE-ZARURIYE-CAPTIONS-V6-SINGLE-LAYER.ass'
+      - 'scripts/render_v6_caption_preview.py'
+      - '.github/workflows/sette-v6-caption-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install FFmpeg and Vazirmatn
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-vazirmatn
+          fc-cache -f
+      - name: Render V6 caption proof
+        run: |
+          python scripts/render_v6_caption_preview.py \
+            --ass production/SETTE-ZARURIYE-CAPTIONS-V6-SINGLE-LAYER.ass \
+            --output output/sette-zaruriye-v6-caption-preview.mp4 \
+            --fonts-dir /usr/share/fonts/truetype/vazirmatn
+      - name: Verify vertical video
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -of json output/sette-zaruriye-v6-caption-preview.mp4 > output/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          streams=json.loads(Path("output/probe.json").read_text())["streams"]
+          video=next(s for s in streams if s["codec_type"]=="video")
+          assert video["codec_name"]=="h264" and (video["width"],video["height"])==(1080,1920),video
+          print("Verified V6 caption preview: H.264, 1080x1920.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sette-zaruriye-v6-caption-preview
+          path: |
+            output/sette-zaruriye-v6-caption-preview.mp4
+            output/probe.json
+          if-no-files-found: error
+          retention-days: 7
