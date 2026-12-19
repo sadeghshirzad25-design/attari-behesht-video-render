@@ -67,8 +67,28 @@ def make_scene(kind: str, dest: Path):
     if not candidates:
         raise RuntimeError(f"No suitable Wikimedia Commons photograph found for scene: {kind}")
 
-    # Prefer the largest usable source, then crop to a clean 9:16 editorial frame.
-    candidates.sort(reverse=True)
+    # Reject document scans, covers and weakly related files before ranking.
+    required = {
+        "dawn": ("sunrise", "bedroom", "window", "dawn", "morning"),
+        "cycle": ("earth", "planet", "space", "day", "night"),
+        "clock": ("clock", "watch", "time"),
+        "light": ("lamp", "bedside", "light", "bedroom", "night"),
+        "phone": ("phone", "smartphone", "mobile", "cellphone"),
+        "leaf": ("leaf", "plant", "dew", "foliage", "botanical")
+    }
+    rejected = (".pdf", "newspaper", "magazine", "book cover", "book page", "journal", "catalogue", "catalog", "poster", "map", "diagram", "screenshot", "logo")
+    ranked = []
+    for area, url, title, meta in candidates:
+        haystack = (title + " " + meta.get("ImageDescription", {}).get("value", "")).lower()
+        if any(word in haystack for word in rejected):
+            continue
+        hits = sum(word in haystack for word in required[kind])
+        if hits:
+            ranked.append((hits, area, url, title, meta))
+    if not ranked:
+        raise RuntimeError(f"No semantically verified photograph for scene: {kind}; refusing unrelated image.")
+    ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    candidates = [(area, url, title, meta) for _, area, url, title, meta in ranked]
     last_error = None
     for _, url, title, meta in candidates[:8]:
         try:
