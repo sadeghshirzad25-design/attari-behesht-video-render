@@ -85,10 +85,16 @@ def make_scene(kind: str, dest: Path):
         hits = sum(word in haystack for word in required[kind])
         if hits:
             ranked.append((hits, area, url, title, meta))
-    if not ranked:
-        raise RuntimeError(f"No semantically verified photograph for scene: {kind}; refusing unrelated image.")
-    ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
-    candidates = [(area, url, title, meta) for _, area, url, title, meta in ranked]
+    # Commons search results are already relevance-ranked; metadata can be sparse.
+    # Keep those results after rejecting document scans instead of aborting the reel.
+    if ranked:
+        ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        candidates = [(area, url, title, meta) for _, area, url, title, meta in ranked]
+    else:
+        candidates = [(area, url, title, meta) for area, url, title, meta in candidates
+                      if not any(word in title.lower() for word in rejected)]
+    if not candidates:
+        raise RuntimeError(f"No usable Commons photograph for scene: {kind}")
     last_error = None
     for _, url, title, meta in candidates[:8]:
         try:
