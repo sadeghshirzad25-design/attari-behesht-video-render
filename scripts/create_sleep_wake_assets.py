@@ -76,7 +76,8 @@ def make_scene(kind: str, dest: Path):
         if hits:
             ranked.append((hits, area, url, title, meta))
     if not ranked:
-        raise RuntimeError(f"No semantically verified Commons photo for scene: {kind}; candidates={[(p.get(\"title\", \"\"), ((p.get(\"imageinfo\") or [{}])[0].get(\"extmetadata\", {}).get(\"ImageDescription\", {}).get(\"value\", \"\"))[:160]) for p in pages.values()][:12]}; refusing unrelated fallback.")
+        candidate_titles = [str(p.get('title', '')) for p in pages.values()][:12]
+        raise RuntimeError(f"No semantically verified Commons photo for scene: {kind}; candidate titles={candidate_titles}; refusing unrelated fallback.")
     ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
     candidates = [(area, url, title, meta) for _, area, url, title, meta in ranked]
 
