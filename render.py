@@ -73,8 +73,10 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
     output_path = output_path.resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     command = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y"]
+    # Feed each still image exactly once. zoompan expands that frame to the
+    # requested scene length; looping the input here would multiply frames.
     for scene in job["images"]:
-        command += ["-loop", "1", "-t", f"{scene['duration']:.3f}", "-i", str(scene["path"])]
+        command += ["-i", str(scene["path"])];
     audio_index = len(job["images"])
     if job["audio"] is not None:
         command += ["-i", str(job["audio"])]
@@ -90,7 +92,9 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
         elif motion == "pull_out":
             chain += f",zoompan=z='if(eq(on,0),1.08,max(zoom-0.0008,1.0))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
         else:
-            chain += f",fps={FPS},trim=duration={scene['duration']:.3f},setpts=PTS-STARTPTS"
+            # Static scenes need a full-duration stream from the still-image input.
+            chain += (f",loop=loop={frames - 1}:size=1:start=0,fps={FPS},"
+                      f"trim=duration={scene['duration']:.3f},setpts=PTS-STARTPTS")
         label = f"scene{index}"
         chain += f",setsar=1,format=yuv420p[{label}]"
         filters.append(chain)
