@@ -38,6 +38,15 @@ Delivery: Natural Iranian Persian; warm, calm, confident, documentary narration.
 
 عطاری بهشت؛ همراه شما در مسیر سبک زندگی سالم.
 
+## Confirmed voice synthesis profile
+- Microsoft Edge TTS
+- Voice: `fa-IR-FaridNeural`
+- Rate: `-5%`
+- Volume: `+0%`
+- This is the exact voice profile used by the successful Ibn Sina V5 asset-preparation script.
+- Workflow: `.github/workflows/sette-zaruriye-voiceover.yml`; creates a review artifact with MP3, source narration text and recovered official logo.
+- The generated MP3 is a review candidate and must be listened to before final editing.
+
 ## Pronunciation and editorial notes
 - «اعراض نفسانی»: pronounce clearly as e'rāz-e nafsāni; avoid swallowing the ezafe.
 - «استفراغ و احتباس»: historical terminology in this context. Immediately explain it as دفع مواد زائد و نگهداشت مواد ضروری; do not imply induced vomiting or recommend a purging practice.
