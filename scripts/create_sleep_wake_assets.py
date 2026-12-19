@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path("projects/sleep-wake")
 ASSETS = ROOT / "assets"
+ATTRIBUTIONS = []
 # Six original, text-free editorial illustrations are generated locally.
 # This removes the unreliable external image-search dependency and keeps the reel reproducible.
 SCENES = [
@@ -43,7 +44,6 @@ def make_scene(kind: str, dest: Path):
     response.raise_for_status()
     pages = response.json().get("query", {}).get("pages", {})
     candidates = []
-    attribution = []
     for page in pages.values():
         info = (page.get("imageinfo") or [{}])[0]
         url = info.get("thumburl") or info.get("url")
@@ -95,12 +95,11 @@ def make_scene(kind: str, dest: Path):
                 value = meta.get(key, {}).get("value", "")
                 import re
                 return re.sub(r"<[^>]+>", "", value).strip()
-            attribution.append({"scene": kind, "file": dest.name, "commons_title": title,
+            ATTRIBUTIONS.append({"scene": kind, "file": dest.name, "commons_title": title,
                 "artist": plain("Artist"), "credit": plain("Credit"),
                 "license": plain("LicenseShortName"), "license_url": plain("LicenseUrl"),
                 "description": plain("ImageDescription"),
                 "source_page": "https://commons.wikimedia.org/wiki/" + title.replace(" ", "_")})
-            (ASSETS/"ATTRIBUTION.json").write_text(json.dumps(attribution, ensure_ascii=False, indent=2), encoding="utf-8")
             print(f"Downloaded photographic plate {kind}: {title}")
             return
         except Exception as exc:
@@ -143,6 +142,7 @@ def main():
     for filename, scene in SCENES:
         make_scene(scene, ASSETS/filename)
         print("Generated original scene", filename, scene)
+    (ASSETS/"ATTRIBUTION.json").write_text(json.dumps(ATTRIBUTIONS, ensure_ascii=False, indent=2), encoding="utf-8")
     asyncio.run(make_voice())
     manifest = {
       "duration":58, "motion":"push_in",
