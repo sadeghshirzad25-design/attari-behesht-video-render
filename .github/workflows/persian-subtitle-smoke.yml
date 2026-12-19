@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   render-persian-sample:
-    name: Render Persian ASS sample with FFmpeg/libass
+    name: Render production Persian ASS captions with FFmpeg/libass
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,29 +35,33 @@ jobs:
           sudo apt-get install --yes ffmpeg fonts-vazirmatn
           fc-cache -f
 
-      - name: Run Persian subtitle render smoke test
+      - name: Render exact production Sette Zaruriye captions
         run: |
           mkdir -p output
-          python persian_render_smoke.py --output output/persian-smoke.mp4 --font Vazirmatn
+          python production_caption_smoke.py \
+            --ass production/SETTE-ZARURIYE-CAPTIONS.ass \
+            --output output/sette-zaruriye-captions-smoke.mp4 \
+            --fonts-dir /usr/share/fonts/truetype/vazirmatn
 
       - name: Verify MP4 streams
         run: |
-          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -of json output/persian-smoke.mp4 > output/probe.json
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -of json output/sette-zaruriye-captions-smoke.mp4 > output/probe.json
           python - <<'PY'
           import json
           from pathlib import Path
-
           streams = json.loads(Path("output/probe.json").read_text())["streams"]
           video = next(s for s in streams if s["codec_type"] == "video")
           assert video["codec_name"] == "h264", video
           assert (video["width"], video["height"]) == (1080, 1920), video
-          print("Verified H.264 1080x1920 Persian subtitle sample.")
+          print("Verified H.264 1080x1920 production-caption smoke render.")
           PY
 
-      - name: Upload sample for manual visual review
+      - name: Upload production-caption sample for manual visual review
         uses: actions/upload-artifact@v4
         with:
-          name: persian-subtitle-smoke-mp4
-          path: output/persian-smoke.mp4
+          name: sette-zaruriye-production-captions-smoke
+          path: |
+            output/sette-zaruriye-captions-smoke.mp4
+            output/probe.json
           if-no-files-found: error
           retention-days: 7
