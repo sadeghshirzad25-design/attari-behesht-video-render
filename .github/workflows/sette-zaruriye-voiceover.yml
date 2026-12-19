@@ -54,8 +54,11 @@ jobs:
       - name: Recover official logo
         run: |
           set -euo pipefail
-          test -s public/assets/logo.webp.b64
-          base64 --decode public/assets/logo.webp.b64 > work/sette-zaruriye/attari-behesht-logo.webp
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/sadeghshirzad25-design/attari-behesht-video-render/remotion-editorial-v1/public/assets/logo.webp.b64 \
+            -o work/sette-zaruriye/logo.webp.b64
+          test -s work/sette-zaruriye/logo.webp.b64
+          base64 --decode work/sette-zaruriye/logo.webp.b64 > work/sette-zaruriye/attari-behesht-logo.webp
           test -s work/sette-zaruriye/attari-behesht-logo.webp
       - name: Upload voiceover and logo for review
         uses: actions/upload-artifact@v4
