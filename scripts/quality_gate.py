@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fail-closed semantic and technical gate for the sleep/wake reel assets."""
-import json, re, sys
+import json, re, sys, subprocess
 from pathlib import Path
 from PIL import Image
 
