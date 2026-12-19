@@ -5,7 +5,7 @@ on:
     paths:
       - "src/NutritionReel.tsx"
       - "src/nutrition-timing.ts"
-      - "src/index.tsx"
+      - "src/NutritionRoot.tsx"
       - "scripts/create_nutrition_assets.py"
       - ".github/workflows/nutrition-render.yml"
       - "content/nutrition-balance-fa.json"
@@ -42,7 +42,7 @@ jobs:
       - name: Install Remotion
         run: npm install
       - name: Render vertical nutrition reel
-        run: npx remotion render src/index.tsx NutritionReel work/nutrition/attari-behesht-nutrition.mp4 --codec=h264 --crf=18
+        run: npx remotion render src/NutritionRoot.tsx NutritionReel work/nutrition/attari-behesht-nutrition.mp4 --codec=h264 --crf=18
       - name: Validate video and audio streams
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/nutrition/attari-behesht-nutrition.mp4 > work/nutrition/probe.json
