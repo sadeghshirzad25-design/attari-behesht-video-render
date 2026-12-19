@@ -43,6 +43,8 @@ jobs:
         run: |
           echo "Generating sleep-wake visuals and Persian narration"
           python scripts/create_sleep_wake_assets.py
+      - name: Run semantic and asset quality gate
+        run: python scripts/quality_gate.py
       - name: Verify production assets
         run: |
           test -s projects/sleep-wake/assets/01-dawn.jpg
