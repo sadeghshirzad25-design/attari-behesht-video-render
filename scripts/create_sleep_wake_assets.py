@@ -169,7 +169,7 @@ def main():
       "images":[{"path":"01-dawn.jpg","duration":9},{"path":"02-day-night.jpg","duration":12},
                 {"path":"03a-clock.jpg","duration":5},{"path":"03b-curtain.jpg","duration":6},
                 {"path":"03c-phone.jpg","duration":7},{"path":"04-morning-leaf.jpg","duration":19}],
-      "audio":"narration.m4a", "subtitles":"captions.ass", "fonts_dir":"fonts"
+      "audio":"narration.m4a", "subtitles":"captions.ass", "fonts_dir":"fonts", "logo":"brand-logo.jpg"
     }
     cues = [
       {"start":0,"end":9,"text":"خواب خوب، شروع یک روز بهتر"},
