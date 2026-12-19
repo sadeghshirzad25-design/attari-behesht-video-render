@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/sleep-wake-render.yml"
-      - "scripts/create_sleep_wake_assets.py"
+      - "scripts/create_sleep_wake_assets.py"\n      - "scripts/video_contact_sheet.py"\n      - "scripts/quality_gate.py"
       - "render.py"
       - "persian_subtitles.py"
       - "projects/sleep-wake/**"
@@ -77,12 +77,12 @@ jobs:
           assert float(d["format"]["duration"]) >= 45
           print("Validated sleep-wake review:",d["format"]["duration"],"seconds")
           PY
-      - uses: actions/upload-artifact@v4
+      - name: Create contact sheet from rendered MP4 frames\n        run: python scripts/video_contact_sheet.py --video work/sleep-wake/attari-behesht-sleep-wake-review.mp4 --output work/sleep-wake/video-contact-sheet.jpg --count 8\n      - uses: actions/upload-artifact@v4
         with:
           name: attari-behesht-sleep-wake-review
           path: |
             work/sleep-wake/attari-behesht-sleep-wake-review.mp4
-            work/sleep-wake/probe.json
+            work/sleep-wake/probe.json\n            work/sleep-wake/video-contact-sheet.jpg
             projects/sleep-wake/assets/ATTRIBUTION.json
           if-no-files-found: error
           retention-days: 7
