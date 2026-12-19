@@ -24,13 +24,15 @@ def make_scene(kind: str, dest: Path):
     from PIL import Image, ImageEnhance, ImageFilter
     from io import BytesIO
 
+    # Search each scene with progressively broader but still relevant queries.
+    # A failed narrow query must not terminate the whole production run.
     queries = {
-        "dawn": "sunrise",
-        "cycle": "day and night sky sunrise sunset horizon",
-        "clock": "bedside alarm clock on nightstand",
-        "light": "bedside lamp",
-        "phone": "smartphone on bedside table screen turned off",
-        "leaf": "green leaf dew"
+        "dawn": ["sunrise", "dawn sun horizon"],
+        "cycle": ["sunset sunrise", "sunrise sunset sky", "twilight horizon"],
+        "clock": ["bedside alarm clock", "alarm clock bedroom"],
+        "light": ["bedside lamp", "bedroom table lamp"],
+        "phone": ["smartphone bedside table", "mobile phone on table"],
+        "leaf": ["green leaf dew", "green foliage close up"]
     }
     api = "https://commons.wikimedia.org/w/api.php"
     headers = {"User-Agent": "AttariBeheshtReelRenderer/1.0 (editorial video project)"}
@@ -40,9 +42,21 @@ def make_scene(kind: str, dest: Path):
         "prop": "imageinfo", "iiprop": "url|size|extmetadata",
         "iiurlwidth": 1600
     }
-    response = requests.get(api, params=params, headers=headers, timeout=30)
-    response.raise_for_status()
-    pages = response.json().get("query", {}).get("pages", {})
+    pages = {}
+    search_errors = []
+    for query in queries[kind]:
+        params["gsrsearch"] = query
+        try:
+            response = requests.get(api, params=params, headers=headers, timeout=30)
+            response.raise_for_status()
+            found = response.json().get("query", {}).get("pages", {})
+            for page_id, page in found.items():
+                pages.setdefault(page_id, page)
+            if pages:
+                print(f"Commons search for {kind}: '{query}' returned {len(found)} candidates")
+                # Continue through fallback queries to widen the verified candidate pool.
+        except Exception as exc:
+            search_errors.append(f"{query}: {exc}")
     candidates = []
     for page in pages.values():
         info = (page.get("imageinfo") or [{}])[0]
@@ -77,7 +91,7 @@ def make_scene(kind: str, dest: Path):
             ranked.append((hits, area, url, title, meta))
     if not ranked:
         candidate_titles = [str(p.get('title', '')) for p in pages.values()][:12]
-        raise RuntimeError(f"No semantically verified Commons photo for scene: {kind}; candidate titles={candidate_titles}; refusing unrelated fallback.")
+        raise RuntimeError(f"No semantically verified Commons photo for scene: {kind}; candidate titles={candidate_titles}; search_errors={search_errors}; refusing unrelated fallback.")
     ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
     candidates = [(area, url, title, meta) for _, area, url, title, meta in ranked]
 
