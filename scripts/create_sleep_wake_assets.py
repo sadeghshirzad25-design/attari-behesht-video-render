@@ -54,8 +54,8 @@ def make_scene(kind: str, dest: Path):
     # Accept only semantically verified photographs. Generic Commons search
     # results can be badly mismatched (e.g. Saturn for day/night or animals for dawn).
     required = {
-        "dawn": ("sunrise", "sun rise", "sunset", "dawn", "sunlight", "morning sky"),
-        "cycle": ("day and night", "day-night", "sunrise", "sunset", "dusk", "dawn", "twilight"),
+        "dawn": ("sunrise", "sun rise", "sunset", "dawn", "sunlight", "morning sky", "sun"),
+        "cycle": ("day and night", "day-night", "sunrise", "sunset", "dusk", "dawn", "twilight", "day night"),
         "clock": ("bedside alarm clock", "alarm clock", "nightstand clock", "bedroom clock"),
         "light": ("bedside lamp", "table lamp", "nightstand lamp", "bedroom lamp"),
         "phone": ("smartphone", "mobile phone", "cell phone", "cellphone"),
@@ -76,7 +76,7 @@ def make_scene(kind: str, dest: Path):
         if hits:
             ranked.append((hits, area, url, title, meta))
     if not ranked:
-        raise RuntimeError(f"No semantically verified Commons photo for scene: {kind}; refusing unrelated fallback.")
+        raise RuntimeError(f"No semantically verified Commons photo for scene: {kind}; candidates={[(p.get(\"title\", \"\"), ((p.get(\"imageinfo\") or [{}])[0].get(\"extmetadata\", {}).get(\"ImageDescription\", {}).get(\"value\", \"\"))[:160]) for p in pages.values()][:12]}; refusing unrelated fallback.")
     ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
     candidates = [(area, url, title, meta) for _, area, url, title, meta in ranked]
 
