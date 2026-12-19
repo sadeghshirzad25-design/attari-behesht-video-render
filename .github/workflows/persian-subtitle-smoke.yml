@@ -1,0 +1,63 @@
+name: Persian subtitle smoke test
+
+on:
+  push:
+    branches:
+      - "fix/persian-subtitle-render-smoke-test"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: persian-subtitle-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-persian-sample:
+    name: Render Persian ASS sample with FFmpeg/libass
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Persian font
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-vazirmatn
+          fc-cache -f
+
+      - name: Run Persian subtitle render smoke test
+        run: |
+          mkdir -p output
+          python persian_render_smoke.py --output output/persian-smoke.mp4 --font Vazirmatn
+
+      - name: Verify MP4 streams
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -of json output/persian-smoke.mp4 > output/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          streams = json.loads(Path("output/probe.json").read_text())["streams"]
+          video = next(s for s in streams if s["codec_type"] == "video")
+          assert video["codec_name"] == "h264", video
+          assert (video["width"], video["height"]) == (1080, 1920), video
+          print("Verified H.264 1080x1920 Persian subtitle sample.")
+          PY
+
+      - name: Upload sample for manual visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: persian-subtitle-smoke-mp4
+          path: output/persian-smoke.mp4
+          if-no-files-found: error
+          retention-days: 7
