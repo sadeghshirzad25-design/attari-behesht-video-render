@@ -11,6 +11,7 @@ class ManifestTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         (self.root / "scene.jpg").write_bytes(b"test image")
+        (self.root / "scene-2.jpg").write_bytes(b"test image 2")
 
     def tearDown(self):
         self.temp.cleanup()
@@ -26,7 +27,24 @@ class ManifestTests(unittest.TestCase):
         }))
         self.assertEqual(len(job["images"]), 1)
         self.assertEqual(job["images"][0]["duration"], 3)
+        self.assertEqual(job["images"][0]["motion"], "push_in")
         self.assertIsNone(job["audio"])
+
+    def test_accepts_per_scene_motion_overrides(self):
+        job = load_manifest(self.write_manifest({
+            "motion": "static",
+            "images": [
+                {"path": "scene.jpg", "duration": 3, "motion": "push_in"},
+                {"path": "scene-2.jpg", "duration": 4, "motion": "pull_out"}
+            ]
+        }))
+        self.assertEqual([x["motion"] for x in job["images"]], ["push_in", "pull_out"])
+
+    def test_rejects_invalid_scene_motion(self):
+        with self.assertRaises(ManifestError):
+            load_manifest(self.write_manifest({
+                "images": [{"path": "scene.jpg", "motion": "shake"}]
+            }))
 
     def test_rejects_empty_image_list(self):
         with self.assertRaises(ManifestError):
@@ -41,7 +59,7 @@ class ManifestTests(unittest.TestCase):
             load_manifest(self.write_manifest({"images": [{"path": "missing.jpg"}]}))
 
     def test_accepts_local_ass_subtitles_and_fonts_dir(self):
-        (self.root / "captions.ass").write_text("[Script Info]\\n", encoding="utf-8")
+        (self.root / "captions.ass").write_text("[Script Info]\n", encoding="utf-8")
         (self.root / "fonts").mkdir()
         job = load_manifest(self.write_manifest({
             "images": [{"path": "scene.jpg", "duration": 3}],
