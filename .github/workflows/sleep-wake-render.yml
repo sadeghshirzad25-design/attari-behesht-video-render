@@ -30,9 +30,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
           python -m pip install --upgrade pip edge-tts pillow requests
+      - name: Retrieve official Attari Behesht logo
+        run: |
+          mkdir -p projects/sleep-wake/assets
+          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/sadeghshirzad25-design/attari-behesht-video-pipeline/main/assets/logo.jpg" --output projects/sleep-wake/assets/brand-logo.jpg
+          test -s projects/sleep-wake/assets/brand-logo.jpg
       - name: Build production assets
         run: |
-          echo "Generating original sleep-wake visual plates and Persian narration"
+          echo "Generating sleep-wake visuals and Persian narration"
           python scripts/create_sleep_wake_assets.py
       - name: Verify production assets
         run: |
@@ -46,6 +51,7 @@ jobs:
           test -s projects/sleep-wake/assets/captions.ass
           test -d projects/sleep-wake/assets/fonts
           test -s projects/sleep-wake/assets/manifest.json
+          test -s projects/sleep-wake/assets/brand-logo.jpg
       - name: Render review MP4
         run: |
           python render.py --manifest projects/sleep-wake/assets/manifest.json --output work/sleep-wake/attari-behesht-sleep-wake-review.mp4
