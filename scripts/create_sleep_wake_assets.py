@@ -25,18 +25,18 @@ def make_scene(kind: str, dest: Path):
     from io import BytesIO
 
     queries = {
-        "dawn": "bedroom interior sunrise window curtains",
-        "cycle": "earth from space day night terminator",
-        "clock": "analog clock close up bedside table",
-        "light": "warm bedside lamp curtain evening interior",
-        "phone": "smartphone on wooden bedside table",
-        "leaf": "green leaf morning dew sunlight macro"
+        "dawn": "sunrise",
+        "cycle": "Earth from space",
+        "clock": "analog clock",
+        "light": "bedside lamp",
+        "phone": "smartphone",
+        "leaf": "green leaf dew"
     }
     api = "https://commons.wikimedia.org/w/api.php"
     headers = {"User-Agent": "AttariBeheshtReelRenderer/1.0 (editorial video project)"}
     params = {
         "action": "query", "format": "json", "generator": "search",
-        "gsrsearch": queries[kind], "gsrnamespace": 6, "gsrlimit": 12,
+        "gsrsearch": queries[kind], "gsrnamespace": 6, "gsrlimit": 50,
         "prop": "imageinfo", "iiprop": "url|size|extmetadata",
         "iiurlwidth": 1600
     }
@@ -48,12 +48,12 @@ def make_scene(kind: str, dest: Path):
         info = (page.get("imageinfo") or [{}])[0]
         url = info.get("thumburl") or info.get("url")
         width, height = info.get("width", 0), info.get("height", 0)
-        if url and width >= 900 and height >= 900:
+        if url and width >= 500 and height >= 500:
             meta = info.get("extmetadata", {})
             candidates.append((width * height, url, page.get("title", ""), meta))
     # Broaden the search once when a narrowly phrased query has no usable result.
     if not candidates:
-        fallback = {"dawn":"sunrise bedroom window", "cycle":"Earth planet space", "clock":"analog clock", "light":"bedside lamp", "phone":"mobile phone bedside", "leaf":"green leaf dew"}[kind]
+        fallback = {"dawn":"sunrise", "cycle":"Earth", "clock":"clock", "light":"lamp", "phone":"smartphone", "leaf":"leaf"}[kind]
         params["gsrsearch"] = fallback
         response = requests.get(api, params=params, headers=headers, timeout=30)
         response.raise_for_status()
@@ -62,7 +62,7 @@ def make_scene(kind: str, dest: Path):
             info = (page.get("imageinfo") or [{}])[0]
             url = info.get("thumburl") or info.get("url")
             width, height = info.get("width", 0), info.get("height", 0)
-            if url and width >= 700 and height >= 700:
+            if url and width >= 500 and height >= 500:
                 candidates.append((width * height, url, page.get("title", ""), info.get("extmetadata", {})))
     if not candidates:
         raise RuntimeError(f"No suitable Wikimedia Commons photograph found for scene: {kind}")
