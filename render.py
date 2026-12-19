@@ -60,8 +60,12 @@ def load_manifest(manifest_path: Path) -> dict[str, Any]:
     fonts_dir = (root / fonts_value).resolve() if fonts_value else None
     if fonts_dir is not None and (not fonts_dir.is_relative_to(root) or not fonts_dir.is_dir()):
         raise ManifestError("Font directory is missing or outside the manifest directory.")
+    logo_value = data.get("logo")
+    if logo_value is not None and not isinstance(logo_value, str):
+        raise ManifestError("'logo' must be a relative image path string.")
+    logo = _local_file(root, logo_value, "Brand logo") if logo_value else None
     return {"images": validated, "audio": audio, "motion": default_motion,
-            "subtitles": subtitles, "fonts_dir": fonts_dir}
+            "subtitles": subtitles, "fonts_dir": fonts_dir, "logo": logo}
 
 def _escape_filter_path(path: Path) -> str:
     return str(path).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
@@ -80,6 +84,10 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
     audio_index = len(job["images"])
     if job["audio"] is not None:
         command += ["-i", str(job["audio"])]
+    logo_index = None
+    if job["logo"] is not None:
+        logo_index = len(job["images"]) + (1 if job["audio"] is not None else 0)
+        command += ["-loop", "1", "-framerate", str(FPS), "-i", str(job["logo"])]
     filters = []
     labels = []
     for index, scene in enumerate(job["images"]):
@@ -110,6 +118,10 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
             subtitle_filter += f":fontsdir='{_escape_filter_path(job['fonts_dir'])}'"
         filters.append(f"{video_label}{subtitle_filter}[vsub]")
         video_label = "[vsub]"
+    if logo_index is not None:
+        filters.append(f"[{logo_index}:v]scale=170:-1[brandmark]")
+        filters.append(f"{video_label}[brandmark]overlay=60:60:format=auto[vbrand]")
+        video_label = "[vbrand]"
     filters.append(f"{video_label}format=yuv420p[vfinal]")
     command += ["-filter_complex", ";".join(filters), "-map", "[vfinal]",
                 "-t", f"{sum(x['duration'] for x in job['images']):.3f}",
