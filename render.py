@@ -119,7 +119,7 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
         filters.append(f"{video_label}{subtitle_filter}[vsub]")
         video_label = "[vsub]"
     if logo_index is not None:
-        filters.append(f"[{logo_index}:v]scale=170:-1[brandmark]")
+        filters.append(f"[{logo_index}:v]scale=-1:125[brandmark]")
         filters.append(f"{video_label}[brandmark]overlay=60:60:format=auto[vbrand]")
         video_label = "[vbrand]"
     filters.append(f"{video_label}format=yuv420p[vfinal]")
