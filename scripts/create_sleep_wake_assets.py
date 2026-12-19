@@ -26,10 +26,10 @@ def make_scene(kind: str, dest: Path):
 
     queries = {
         "dawn": "sunrise",
-        "cycle": "Earth from space",
-        "clock": "analog clock",
+        "cycle": "day and night sky sunrise sunset horizon",
+        "clock": "bedside alarm clock on nightstand",
         "light": "bedside lamp",
-        "phone": "smartphone",
+        "phone": "smartphone on bedside table screen turned off",
         "leaf": "green leaf dew"
     }
     api = "https://commons.wikimedia.org/w/api.php"
@@ -55,13 +55,13 @@ def make_scene(kind: str, dest: Path):
     # results can be badly mismatched (e.g. Saturn for day/night or animals for dawn).
     required = {
         "dawn": ("sunrise", "sun rise", "sunset", "dawn", "sunlight", "morning sky"),
-        "cycle": ("earth", "planet earth", "day night", "day-night", "terminator"),
-        "clock": ("clock", "watch", "timepiece"),
-        "light": ("bedside lamp", "table lamp", "nightstand", "lamp", "bedroom light"),
+        "cycle": ("day and night", "day-night", "sunrise", "sunset", "dusk", "dawn", "twilight"),
+        "clock": ("bedside alarm clock", "alarm clock", "nightstand clock", "bedroom clock"),
+        "light": ("bedside lamp", "table lamp", "nightstand lamp", "bedroom lamp"),
         "phone": ("smartphone", "mobile phone", "cell phone", "cellphone"),
         "leaf": ("leaf", "leaves", "foliage", "plant", "dew")
     }
-    forbidden = ("saturn", "ring system", "horse", "horses", "animal", "newspaper",
+    forbidden = ("saturn", "ring system", "horse", "horses", "animal", "antique", "museum", "pendulum", "lock screen", "before pin", "before PIN", "notification", "notifications", "blackview", "montage", "photo group", "earthrise", "lunar", "moon", "space", "nasa", "newspaper",
                  "magazine", "book cover", "book page", "journal", "catalogue",
                  "catalog", "poster", "map", "diagram", "screenshot", "logo")
     ranked = []
