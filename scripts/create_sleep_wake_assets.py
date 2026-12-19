@@ -43,19 +43,34 @@ def make_scene(kind: str, dest: Path):
     response.raise_for_status()
     pages = response.json().get("query", {}).get("pages", {})
     candidates = []
+    attribution = []
     for page in pages.values():
         info = (page.get("imageinfo") or [{}])[0]
         url = info.get("thumburl") or info.get("url")
         width, height = info.get("width", 0), info.get("height", 0)
         if url and width >= 900 and height >= 900:
-            candidates.append((width * height, url))
+            meta = info.get("extmetadata", {})
+            candidates.append((width * height, url, page.get("title", ""), meta))
+    # Broaden the search once when a narrowly phrased query has no usable result.
+    if not candidates:
+        fallback = {"dawn":"sunrise bedroom window", "cycle":"Earth planet space", "clock":"analog clock", "light":"bedside lamp", "phone":"mobile phone bedside", "leaf":"green leaf dew"}[kind]
+        params["gsrsearch"] = fallback
+        response = requests.get(api, params=params, headers=headers, timeout=30)
+        response.raise_for_status()
+        pages = response.json().get("query", {}).get("pages", {})
+        for page in pages.values():
+            info = (page.get("imageinfo") or [{}])[0]
+            url = info.get("thumburl") or info.get("url")
+            width, height = info.get("width", 0), info.get("height", 0)
+            if url and width >= 700 and height >= 700:
+                candidates.append((width * height, url, page.get("title", ""), info.get("extmetadata", {})))
     if not candidates:
         raise RuntimeError(f"No suitable Wikimedia Commons photograph found for scene: {kind}")
 
     # Prefer the largest usable source, then crop to a clean 9:16 editorial frame.
     candidates.sort(reverse=True)
     last_error = None
-    for _, url in candidates[:6]:
+    for _, url, title, meta in candidates[:8]:
         try:
             image_response = requests.get(url, headers=headers, timeout=45)
             image_response.raise_for_status()
@@ -76,7 +91,17 @@ def make_scene(kind: str, dest: Path):
             im = ImageEnhance.Contrast(im).enhance(1.08)
             im = im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=115, threshold=3))
             im.save(dest, "JPEG", quality=94, optimize=True)
-            print(f"Downloaded photographic plate {kind}: {url}")
+            def plain(key):
+                value = meta.get(key, {}).get("value", "")
+                import re
+                return re.sub(r"<[^>]+>", "", value).strip()
+            attribution.append({"scene": kind, "file": dest.name, "commons_title": title,
+                "artist": plain("Artist"), "credit": plain("Credit"),
+                "license": plain("LicenseShortName"), "license_url": plain("LicenseUrl"),
+                "description": plain("ImageDescription"),
+                "source_page": "https://commons.wikimedia.org/wiki/" + title.replace(" ", "_")})
+            (ASSETS/"ATTRIBUTION.json").write_text(json.dumps(attribution, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"Downloaded photographic plate {kind}: {title}")
             return
         except Exception as exc:
             last_error = exc
