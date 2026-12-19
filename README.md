@@ -33,8 +33,7 @@ The workflow runs tests on pushes and pull requests to main, and manual dispatch
 ## Safety
 Rendering is separate from publishing. No social account is connected. Every final video must be reviewed and explicitly approved before publication.
 
-
-## Persian subtitle preparation (new)
+## Persian subtitle preparation
 Create a manifest containing the full reel duration and ordered subtitle cues:
 
 ```json
@@ -56,4 +55,14 @@ python persian_subtitles.py --manifest job.json --output output/captions.ass --f
 Burn it into an FFmpeg render with the subtitles filter, for example:
 `-vf "subtitles=output/captions.ass:fontsdir=assets/fonts"`.
 Install a Persian-capable font (Vazirmatn or Estedad) in `assets/fonts`.
-The subtitle builder validates timing, ordering, empty captions, and excessive line length. It does not claim to verify visual line wrapping; inspect the rendered frames before approval.
+
+### Persian rendering smoke test
+Before using a subtitle track in a final reel, run the FFmpeg smoke test:
+
+```bash
+python persian_render_smoke.py --output output/persian-smoke.mp4 --font Vazirmatn --fonts-dir assets/fonts
+```
+
+The smoke test checks that the local FFmpeg build exposes the subtitles filter, that the selected font directory contains a TTF/OTF/TTC file, and that FFmpeg can produce a sample MP4 from Persian ASS captions. It deliberately does not claim that successful encoding proves correct glyph shaping or RTL appearance. Open the sample MP4 and visually verify joined letters, right-to-left order, half-space, punctuation, line placement, and font rendering before approving a production render.
+
+The subtitle builder validates cue timing, ordering, empty captions, and excessive line length. It does not verify visual line wrapping; inspect rendered frames before approval.
