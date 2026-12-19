@@ -36,27 +36,41 @@ def make_scene(kind: str, dest: Path):
     }
     api = "https://commons.wikimedia.org/w/api.php"
     headers = {"User-Agent": "AttariBeheshtReelRenderer/1.0 (editorial video project)"}
-    params = {
-        "action": "query", "format": "json", "generator": "search",
-        "gsrsearch": queries[kind], "gsrnamespace": 6, "gsrlimit": 50,
-        "prop": "imageinfo", "iiprop": "url|size|extmetadata",
-        "iiurlwidth": 1600
-    }
     pages = {}
     search_errors = []
     for query in queries[kind]:
-        params["gsrsearch"] = query
         try:
-            response = requests.get(api, params=params, headers=headers, timeout=30)
+            search_params = {
+                "action": "query", "format": "json", "list": "search",
+                "srsearch": query, "srnamespace": 6, "srlimit": 50
+            }
+            response = requests.get(api, params=search_params, headers=headers, timeout=30)
             response.raise_for_status()
-            found = response.json().get("query", {}).get("pages", {})
+            payload = response.json()
+            if payload.get("error"):
+                search_errors.append(f"{query}: API error {payload['error']}")
+                continue
+            titles = [item["title"] for item in payload.get("query", {}).get("search", [])]
+            if not titles:
+                search_errors.append(f"{query}: zero Commons search results; status={response.status_code}")
+                continue
+            info_params = {
+                "action": "query", "format": "json", "titles": "|".join(titles),
+                "prop": "imageinfo", "iiprop": "url|size|extmetadata",
+                "iiurlwidth": 1600
+            }
+            info_response = requests.get(api, params=info_params, headers=headers, timeout=30)
+            info_response.raise_for_status()
+            info_payload = info_response.json()
+            if info_payload.get("error"):
+                search_errors.append(f"{query}: imageinfo API error {info_payload['error']}")
+                continue
+            found = info_payload.get("query", {}).get("pages", {})
             for page_id, page in found.items():
                 pages.setdefault(page_id, page)
-            if pages:
-                print(f"Commons search for {kind}: '{query}' returned {len(found)} candidates")
-                # Continue through fallback queries to widen the verified candidate pool.
+            print(f"Commons list search for {kind}: '{query}' returned {len(found)} pages")
         except Exception as exc:
-            search_errors.append(f"{query}: {exc}")
+            search_errors.append(f"{query}: {type(exc).__name__}: {exc}")
     candidates = []
     for page in pages.values():
         info = (page.get("imageinfo") or [{}])[0]
