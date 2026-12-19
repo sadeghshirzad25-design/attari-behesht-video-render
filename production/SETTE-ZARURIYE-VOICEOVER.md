@@ -55,3 +55,6 @@ Delivery: Natural Iranian Persian; warm, calm, confident, documentary narration.
 - Keep breaths natural; remove mouth clicks and harsh sibilance without over-processing.
 - Music should sit well below the voice. Do not use synthetic vocal doubling.
 - Final timing may be adjusted by up to ±2 seconds per section to fit the selected footage, while preserving the full meaning.
+
+
+Build status note: narration generation validated successfully in GitHub Actions; logo retrieval is corrected to use the V5 production branch.
