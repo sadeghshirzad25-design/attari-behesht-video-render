@@ -11,8 +11,16 @@ Publication: DISABLED. No scheduling or publishing without explicit owner approv
 - Official Attari Behesht logo is required in the final brand sequence
 - Voice: natural Iranian Persian; no unsupported medical or therapeutic claims
 
-## Generated video assets
+## Approved reference reel
+- Successful reference: Attari Behesht Ibn Sina Reel V5
+- Format: MP4 / H.264 + AAC, 30.06 seconds, 1080x1920
+- Prior working path recorded in conversation: `/mnt/data/attari_review/attari-behesht-ibn-sina.mp4`
+- Earlier alternate path recorded: `/mnt/data/ibn-v5/attari-behesht-ibn-sina.mp4`
+- Prior successful GitHub Actions run: `49619013083`, branch `remotion-editorial-v1`
+- The previous-session sandbox file is not mounted in the current runtime. Do not treat either path as currently accessible until verified.
+- The exact approved voiceover source filename/path and official logo filename/path were not present in retrieved project notes. Voiceover and logo are known to have been successfully prepared/loaded for the Ibn Sina V5 workflow, but their source assets must be recovered from that workflow or its artifacts.
 
+## Generated video assets
 | Asset | Creation | Intended use | Status |
 |---|---|---|---|
 | Serene early-morning landscape | Magnific: BhnyNkDoQR | هوا و محیط | Completed; 5.04s, 720x1280, frames visually reviewed; suitable |
@@ -22,7 +30,6 @@ Publication: DISABLED. No scheduling or publishing without explicit owner approv
 | ai_create-an-8-second-premium_bdca2ba4b2cd.mp4 | upload_ref: upl_xZ3mX1cJsmcAj9Oo2xzUDA | Movement-to-rest transition / alternate | Selected in picker, not confirmed; visual review pending |
 
 ## Generated still-image assets
-
 | Asset | Creation | Intended use | Review |
 |---|---|---|---|
 | Person walking on tree-lined path | Magnific: XmzO6yLBfo | حرکت و سکون بدنی | Visually reviewed; suitable |
@@ -43,13 +50,13 @@ Publication: DISABLED. No scheduling or publishing without explicit owner approv
 ## Production blockers
 - Magnific TTS returned: “Voiceover generation is not available for this account right now.” No credits were charged; do not retry this TTS request.
 - Free daily Grok Imagine 1.5 5-second video uses are now exhausted for today. Image generation remains available.
-- Existing voiceover files were not found by repository code search; need locate the approved narration source elsewhere or use a verified alternate voice workflow.
+- Exact approved voiceover and logo asset paths have not yet been recovered from the prior V5 workflow.
 - The four stills are visual assets, not animated footage; they need motion treatment if used in the final edit.
-- No final 1080x1920 rendered reel exists yet.
+- No final 1080x1920 rendered recap reel exists yet.
 
 ## Remaining production assets
 - More moving footage for movement, sleep/wake and emotional states, as needed after daily video quota reset
-- Confirmed official logo asset
+- Recover the approved V5 voiceover and official logo from the prior workflow/artifacts
 - Final Iranian Persian voiceover
 - Final rendered MP4 and full playback review
 
@@ -58,8 +65,8 @@ Publication: DISABLED. No scheduling or publishing without explicit owner approv
 - [x] Visually inspect generated air/environment and food/drink video scenes
 - [x] Generate and visually inspect four supporting stills
 - [ ] Visually inspect each selected picker clip; reject mismatched, generic, distorted, or low-quality footage
-- [ ] Obtain/verify official logo
-- [ ] Record and mix voiceover; target -16 LUFS integrated and true peak no higher than -1.5 dBTP
+- [ ] Recover/verify official logo asset
+- [ ] Recover/verify approved Iranian Persian voiceover
 - [ ] Burn in / verify Persian RTL subtitles and connected glyphs
 - [ ] Render 1080x1920 MP4 and inspect the full video, audio, safe areas, logo, and pacing
 - [ ] Present final cut for owner approval
