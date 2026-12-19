@@ -1,7 +1,21 @@
 # Sette Zaruriye Recap — Asset Manifest
 
-Status: IN PROGRESS — first two video scenes and four supporting stills generated and visually reviewed. Three picker clips remain selected but unconfirmed.
+Status: IN PROGRESS — reference reel recovered; first two new video scenes and four supporting stills generated and visually reviewed. Three picker clips remain selected but unconfirmed.
 Publication: DISABLED. No scheduling or publishing without explicit owner approval.
+
+## Recovered approved reference reel — Ibn Sina V5
+- Recovered from GitHub Actions artifact `attari-behesht-ibn-sina-reel-review`, run `49619013083`, artifact ID `16918530592`.
+- Downloaded and extracted successfully in this session.
+- File: `attari-behesht-ibn-sina.mp4`; 30.058667 seconds; H.264 video, 1080x1920; AAC stereo audio, 48 kHz.
+- GitHub validation step passed for dimensions, codecs and duration.
+- The video itself contains the finished narration, music, visual sequence and official Attari Behesht logo.
+- Extracted a separate MP3 audio reference for listening/voice comparison; this is the Ibn Sina narration, not the new Sette Zaruriye script.
+- Successful production script: `scripts/create_ibn_sina_assets.py` on branch `remotion-editorial-v1`.
+- Confirmed Persian TTS voice: Microsoft Edge TTS `fa-IR-FaridNeural`, rate `-5%`, volume `+0%`.
+- Confirmed official logo source in that branch: `public/assets/logo.webp.b64`, decoded by the workflow to `public/assets/logo.webp`.
+- The artifact ZIP included the rendered MP4, `ATTRIBUTION.json`, and `probe.json`; it did not include the original separate narration MP3 or standalone logo file.
+- The video artifact has been copied to `/mnt/data/attari-behesht-ibn-sina-reference.mp4`; extracted voice reference to `/mnt/data/ibn-sina-voice-reference.mp3`.
+- Contact sheet reviewed at five time points: the style uses topic-matched Pexels footage, dark olive/cream overlays, Persian RTL titles/subtitles, official logo and footer. It is the visual/voice reference, not an audio track to reuse for the new script.
 
 ## Locked production format
 - Vertical 9:16, 1080x1920 final export
@@ -10,15 +24,7 @@ Publication: DISABLED. No scheduling or publishing without explicit owner approv
 - Persian RTL captions; preserve safe areas and leave the top UI area clear
 - Official Attari Behesht logo is required in the final brand sequence
 - Voice: natural Iranian Persian; no unsupported medical or therapeutic claims
-
-## Approved reference reel
-- Successful reference: Attari Behesht Ibn Sina Reel V5
-- Format: MP4 / H.264 + AAC, 30.06 seconds, 1080x1920
-- Prior working path recorded in conversation: `/mnt/data/attari_review/attari-behesht-ibn-sina.mp4`
-- Earlier alternate path recorded: `/mnt/data/ibn-v5/attari-behesht-ibn-sina.mp4`
-- Prior successful GitHub Actions run: `49619013083`, branch `remotion-editorial-v1`
-- The previous-session sandbox file is not mounted in the current runtime. Do not treat either path as currently accessible until verified.
-- The exact approved voiceover source filename/path and official logo filename/path were not present in retrieved project notes. Voiceover and logo are known to have been successfully prepared/loaded for the Ibn Sina V5 workflow, but their source assets must be recovered from that workflow or its artifacts.
+- Reuse the proven TTS voice settings above for the new script if the same Edge TTS service is available in GitHub Actions.
 
 ## Generated video assets
 | Asset | Creation | Intended use | Status |
@@ -49,24 +55,25 @@ Publication: DISABLED. No scheduling or publishing without explicit owner approv
 
 ## Production blockers
 - Magnific TTS returned: “Voiceover generation is not available for this account right now.” No credits were charged; do not retry this TTS request.
-- Free daily Grok Imagine 1.5 5-second video uses are now exhausted for today. Image generation remains available.
-- Exact approved voiceover and logo asset paths have not yet been recovered from the prior V5 workflow.
+- Free daily Grok Imagine 1.5 5-second video uses are exhausted for today. Image generation remains available.
 - The four stills are visual assets, not animated footage; they need motion treatment if used in the final edit.
-- No final 1080x1920 rendered recap reel exists yet.
+- No final 1080x1920 Sette Zaruriye recap reel exists yet.
 
 ## Remaining production assets
 - More moving footage for movement, sleep/wake and emotional states, as needed after daily video quota reset
-- Recover the approved V5 voiceover and official logo from the prior workflow/artifacts
-- Final Iranian Persian voiceover
-- Final rendered MP4 and full playback review
+- Official logo can be recovered from the confirmed repository asset path above; standalone file still needs to be materialized for the new render workspace.
+- Generate the exact 60–65 second Iranian Persian narration using confirmed `fa-IR-FaridNeural` settings.
+- Final rendered MP4 and full playback review.
 
 ## Review gates
 - [ ] Confirm the three picker selections
 - [x] Visually inspect generated air/environment and food/drink video scenes
 - [x] Generate and visually inspect four supporting stills
 - [ ] Visually inspect each selected picker clip; reject mismatched, generic, distorted, or low-quality footage
-- [ ] Recover/verify official logo asset
-- [ ] Recover/verify approved Iranian Persian voiceover
+- [x] Recover and validate Ibn Sina V5 reference MP4
+- [x] Identify the proven TTS voice and settings from the original production script
+- [ ] Materialize official logo for new render workspace
+- [ ] Generate and review the new Iranian Persian narration
 - [ ] Burn in / verify Persian RTL subtitles and connected glyphs
 - [ ] Render 1080x1920 MP4 and inspect the full video, audio, safe areas, logo, and pacing
 - [ ] Present final cut for owner approval
