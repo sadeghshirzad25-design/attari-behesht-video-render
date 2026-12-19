@@ -51,50 +51,35 @@ def make_scene(kind: str, dest: Path):
         if url and width >= 500 and height >= 500:
             meta = info.get("extmetadata", {})
             candidates.append((width * height, url, page.get("title", ""), meta))
-    # Broaden the search once when a narrowly phrased query has no usable result.
-    if not candidates:
-        fallback = {"dawn":"sunrise", "cycle":"Earth", "clock":"clock", "light":"lamp", "phone":"smartphone", "leaf":"leaf"}[kind]
-        params["gsrsearch"] = fallback
-        response = requests.get(api, params=params, headers=headers, timeout=30)
-        response.raise_for_status()
-        pages = response.json().get("query", {}).get("pages", {})
-        for page in pages.values():
-            info = (page.get("imageinfo") or [{}])[0]
-            url = info.get("thumburl") or info.get("url")
-            width, height = info.get("width", 0), info.get("height", 0)
-            if url and width >= 500 and height >= 500:
-                candidates.append((width * height, url, page.get("title", ""), info.get("extmetadata", {})))
-    if not candidates:
-        raise RuntimeError(f"No suitable Wikimedia Commons photograph found for scene: {kind}")
-
-    # Reject document scans, covers and weakly related files before ranking.
+    # Accept only semantically verified photographs. Generic Commons search
+    # results can be badly mismatched (e.g. Saturn for day/night or animals for dawn).
     required = {
-        "dawn": ("sunrise", "bedroom", "window", "dawn", "morning"),
-        "cycle": ("earth", "planet", "space", "day", "night"),
-        "clock": ("clock", "watch", "time"),
-        "light": ("lamp", "bedside", "light", "bedroom", "night"),
-        "phone": ("phone", "smartphone", "mobile", "cellphone"),
-        "leaf": ("leaf", "plant", "dew", "foliage", "botanical")
+        "dawn": ("sunrise", "sun rise", "sunset", "dawn", "sunlight", "morning sky"),
+        "cycle": ("earth", "planet earth", "day night", "day-night", "terminator"),
+        "clock": ("clock", "watch", "timepiece"),
+        "light": ("bedside lamp", "table lamp", "nightstand", "lamp", "bedroom light"),
+        "phone": ("smartphone", "mobile phone", "cell phone", "cellphone"),
+        "leaf": ("leaf", "leaves", "foliage", "plant", "dew")
     }
-    rejected = (".pdf", "newspaper", "magazine", "book cover", "book page", "journal", "catalogue", "catalog", "poster", "map", "diagram", "screenshot", "logo")
+    forbidden = ("saturn", "ring system", "horse", "horses", "animal", "newspaper",
+                 "magazine", "book cover", "book page", "journal", "catalogue",
+                 "catalog", "poster", "map", "diagram", "screenshot", "logo")
     ranked = []
     for area, url, title, meta in candidates:
-        haystack = (title + " " + meta.get("ImageDescription", {}).get("value", "")).lower()
-        if any(word in haystack for word in rejected):
+        description = meta.get("ImageDescription", {}).get("value", "")
+        import re
+        haystack = re.sub(r"<[^>]+>", " ", title + " " + description).lower()
+        if any(word in haystack for word in forbidden):
             continue
         hits = sum(word in haystack for word in required[kind])
+        # Require a clear subject match in the file title or description.
         if hits:
             ranked.append((hits, area, url, title, meta))
-    # Commons search results are already relevance-ranked; metadata can be sparse.
-    # Keep those results after rejecting document scans instead of aborting the reel.
-    if ranked:
-        ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
-        candidates = [(area, url, title, meta) for _, area, url, title, meta in ranked]
-    else:
-        candidates = [(area, url, title, meta) for area, url, title, meta in candidates
-                      if not any(word in title.lower() for word in rejected)]
-    if not candidates:
-        raise RuntimeError(f"No usable Commons photograph for scene: {kind}")
+    if not ranked:
+        raise RuntimeError(f"No semantically verified Commons photo for scene: {kind}; refusing unrelated fallback.")
+    ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    candidates = [(area, url, title, meta) for _, area, url, title, meta in ranked]
+
     last_error = None
     for _, url, title, meta in candidates[:8]:
         try:
