@@ -85,7 +85,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for start,end,text in cues:
             f.write(f"Dialogue: 0,{ts(start)},{ts(end)},Main,,0,0,0,,{text}\n")
     # Brand logo is placed only on a clean, dedicated olive end card.
-    filt=f"[0:v]subtitles=filename='{ass.as_posix()}':fontsdir='/usr/share/fonts/truetype/noto'[sub];[1:v]scale=-1:230[logo];[sub][logo]overlay=(W-w)/2:H-h-250:enable='between(t,48,56)'[v]"
+    filt=f"[0:v]subtitles=filename='{ass.as_posix()}':fontsdir='/usr/share/fonts/truetype/noto'[sub];[1:v]scale=-1:230[logo];[sub][logo]overlay=(W-w)/2:H-h-250:enable='between(t,52,56)'[v]"
     run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(raw),"-loop","1","-i",str(a/"logo.webp"),
          "-i",str(a/"voiceover.mp3"),"-filter_complex",filt,"-map","[v]","-map","2:a:0","-t","56",
          "-af","loudnorm=I=-16:TP=-1.5:LRA=11,apad","-c:v","libx264","-preset","veryfast","-crf","19",
