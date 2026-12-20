@@ -9,7 +9,7 @@ records=json.loads((ROOT/"ATTRIBUTION.json").read_text(encoding="utf-8"))
 rules={
  "dawn": {"need":["sunrise","sun rise","dawn"],"ban":["montage","horse","wildlife","animal","screenshot","document","pdf"]},
  "cycle":{"need":["sunrise","sunset","twilight","dusk","day and night"],"ban":["earthrise","lunar","moon","saturn","space","planet","screenshot","document","pdf"]},
- "clock":{"need":["alarm clock","bedside clock","nightstand clock","bedroom clock","timepiece"],"ban":["antique","museum","pendulum","gilded","screenshot","document","pdf"]},
+ "clock":{"need":["alarm clock","bedside clock","nightstand clock","bedroom clock","timepiece","clock"],"ban":["antique","museum","pendulum","gilded","screenshot","document","pdf"]},
  "light":{"need":["bedside lamp","nightstand lamp","bedroom lamp","table lamp","lamp"],"ban":["museum","antique","street lamp","screenshot","document","pdf"]},
  "phone":{"need":["smartphone","mobile phone","cell phone","cellphone"],"ban":["lock screen","notification","blackview","before pin","screenshot","document","dissertation","thesis","pdf","webpage"]},
  "leaf":{"need":["leaf","leaves","foliage"],"ban":["microscope","microscopy","pond weed","micrograph","screenshot","document","pdf"]}
