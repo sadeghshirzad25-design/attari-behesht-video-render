@@ -1,0 +1,86 @@
+name: Build Six Principles Review Reel
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sette-zaruriye-full-render.yml"
+      - "scripts/render_sette_zaruriye_full.py"
+permissions:
+  contents: read
+concurrency:
+  group: attari-sette-final-review
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install FFmpeg and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+      - name: Download reviewed scene assets and voice
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/sette/assets
+          curl -fL 'https://pikaso.cdnpk.net/private/production/6430706178/BhnyNkDoQR-h264.mp4?token=exp=1798070400~hmac=561f9d30a3608083b0f9a114b1ba698cb9008876b30fb6e9b3bbc5288d5030b4' -o work/sette/assets/air.mp4
+          curl -fL 'https://pikaso.cdnpk.net/private/production/6430706220/gOHovNmSXO-h264.mp4?token=exp=1798070400~hmac=482963810e5955866736b109a63181f5165dbff8606c0f14372462da13113aaa' -o work/sette/assets/food.mp4
+          curl -fL 'https://pikaso.cdnpk.net/private/production/6430706422/YM4OP4kWeC-h264.mp4?token=exp=1798070400~hmac=e4764730228d75aef9a0a4249cc38443924b3a0600d46d5029dc9d2efbde83f7' -o work/sette/assets/movement.mp4
+          curl -fL 'https://pikaso.cdnpk.net/private/production/6430706434/O615krFynm-h264.mp4?token=exp=1798070400~hmac=742bf566a7fb1c0836f4ac7e76c26a441460d320291658f7e03bd91fc58817cd' -o work/sette/assets/sleep.mp4
+          curl -fL 'https://pikaso.cdnpk.net/private/production/6425507128/LwudtoVswO-png16.png?token=exp=1798070400~hmac=eab5e1ef244e4cfb0b1b80e25081f52251f7cbd62914f62f585e48ad794f96c6' -o work/sette/assets/stream.png
+          curl -fL 'https://pikaso.cdnpk.net/private/production/6425507098/mET6A3MhJQ-png16.png?token=exp=1798070400~hmac=3e43ae5d1d1bfa988a8a63645a4788bcba877c1b4f30f64b7a9f879082444b67' -o work/sette/assets/emotion.png
+          curl -fL 'https://raw.githubusercontent.com/sadeghshirzad25-design/attari-behesht-video-render/remotion-editorial-v1/public/assets/logo.webp.b64' -o work/sette/assets/logo.webp.b64
+          base64 --decode work/sette/assets/logo.webp.b64 > work/sette/assets/logo.webp
+          cat > work/sette/assets/narration.txt <<'TEXT'
+          برای حفظ تندرستی، در طب ایرانی به شش اصل مهم توجه می‌شد؛ شش بخشی از زندگی روزمره که هنوز هم می‌توانیم درباره‌شان فکر کنیم.
+          اول، هوا و محیط؛ کیفیت هوایی که تنفس می‌کنیم.
+          دوم، خوردنی‌ها و آشامیدنی‌ها؛ انتخاب، مقدار و نظم تغذیه.
+          سوم، حرکت و سکون؛ تعادل میان فعالیت بدنی و استراحت.
+          چهارم، خواب و بیداری؛ خواب کافی و نظم شبانه‌روزی.
+          پنجم، استفراغ و احتباس؛ یعنی دفع مواد زائد و نگهداشت مواد ضروری.
+          و ششم، اعراض نفسانی؛ حالت‌هایی مانند شادی، اندوه، خشم و آرامش.
+          پیام این شش اصل ساده است: تندرستی فقط به یک عامل وابسته نیست؛ مجموعه‌ای از عادت‌های روزانه ما در آن نقش دارند.
+          عطاری بهشت؛ همراه شما در مسیر سبک زندگی سالم.
+          TEXT
+          python -m pip install --disable-pip-version-check edge-tts==7.4.2
+          python - <<'PY'
+          import asyncio
+          from pathlib import Path
+          import edge_tts
+          text=Path("work/sette/assets/narration.txt").read_text(encoding="utf-8").strip()
+          async def main():
+              await edge_tts.Communicate(text,voice="fa-IR-FaridNeural",rate="-5%",volume="+0%").save("work/sette/assets/voiceover.mp3")
+          asyncio.run(main())
+          PY
+      - name: Render vertical reel
+        run: python scripts/render_sette_zaruriye_full.py
+      - name: Technical quality gate and contact sheet
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate -of json work/sette/attari-behesht-sette-zaruriye-review.mp4 > work/sette/probe.json
+          python - <<'PY'
+          import json
+          d=json.load(open("work/sette/probe.json"))
+          v=next(x for x in d["streams"] if x["codec_type"]=="video")
+          a=next(x for x in d["streams"] if x["codec_type"]=="audio")
+          assert (v["width"],v["height"])==(1080,1920),v
+          assert v["codec_name"]=="h264" and a["codec_name"]=="aac"
+          assert 55 <= float(d["format"]["duration"]) <= 57,d
+          print("PASS",d["format"]["duration"],"seconds")
+          PY
+          ffmpeg -hide_banner -loglevel error -y -i work/sette/attari-behesht-sette-zaruriye-review.mp4 -vf "fps=1/7,scale=270:480,tile=2x4" -frames:v 1 work/sette/contact-sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-sette-zaruriye-full-review
+          path: |
+            work/sette/attari-behesht-sette-zaruriye-review.mp4
+            work/sette/probe.json
+            work/sette/contact-sheet.jpg
+            work/sette/assets/narration.txt
+          if-no-files-found: error
+          retention-days: 14
