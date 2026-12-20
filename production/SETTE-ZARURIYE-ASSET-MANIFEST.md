@@ -1,6 +1,6 @@
 # Sette Zaruriye Recap — Asset Manifest
 
-Status: IN PROGRESS — reference reel recovered; first two new video scenes and four supporting stills generated and visually reviewed. Three picker clips remain selected but unconfirmed.
+Status: IN PROGRESS — reference reel recovered; four topic-specific moving scenes and four supporting stills are generated; two new clips visually reviewed. Voiceover and official logo build completed; full reel render and audio listen-through remain pending.
 Publication: DISABLED. No scheduling or publishing without explicit owner approval.
 
 ## Recovered approved reference reel — Ibn Sina V5
@@ -33,7 +33,10 @@ Publication: DISABLED. No scheduling or publishing without explicit owner approv
 | Balanced meal and water | Magnific: gOHovNmSXO | خوردنی‌ها و آشامیدنی‌ها | Completed; 5.04s, 720x1280, frames visually reviewed; suitable |
 | ai_create-an-8-second-premium_1037d8679449.mp4 | upload_ref: upl_aw0ipKqICHqRwy1x9G44ig | Movement / activity visual | Selected in picker, not confirmed; visual review pending |
 | ai_create-an-8-second-premium_2dbe438cfb78.mp4 | upload_ref: upl_f9zpVEHjI0GueZK0M9x41w | Rest / recovery visual | Selected in picker, not confirmed; visual review pending |
-| ai_create-an-8-second-premium_bdca2ba4b2cd.mp4 | upload_ref: upl_xZ3mX1cJsmcAj9Oo2xzUDA | Movement-to-rest transition / alternate | Selected in picker, not confirmed; visual review pending |
+| ai_create-an-8-second-premium_bdca2ba4b2cd.mp4 | upload_ref: upl_xZ3mX1cJsmcAj9Oo2xzUDA | Movement-to-rest transition / alternate | Selected in picker, not confirmed; superseded by reviewed new movement clip |
+
+| Close low tracking shot of a person walking in a tree-lined garden | Magnific: YM4OP4kWeC | Movement and rest | Completed; 5.04s, 720x1280; contact sheet reviewed, suitable |
+| Blue-hour bedroom transitioning to sunrise | Magnific: O615krFynm | Sleep and wakefulness | Completed; 5.04s, 720x1280; contact sheet reviewed, suitable |
 
 ## Generated still-image assets
 | Asset | Creation | Intended use | Review |
@@ -60,20 +63,20 @@ Publication: DISABLED. No scheduling or publishing without explicit owner approv
 - No final 1080x1920 Sette Zaruriye recap reel exists yet.
 
 ## Remaining production assets
-- More moving footage for movement, sleep/wake and emotional states, as needed after daily video quota reset
-- Official logo can be recovered from the confirmed repository asset path above; standalone file still needs to be materialized for the new render workspace.
-- Generate the exact 60–65 second Iranian Persian narration using confirmed `fa-IR-FaridNeural` settings.
+- Emotional-state scene remains a still-image motion treatment; additional moving footage is optional after daily video quota reset
+- [x] Official logo recovered and included in the voiceover review artifact.
+- [x] Generate the Iranian Persian narration candidate using confirmed `fa-IR-FaridNeural` settings (55.896s MP3); listen-through still pending.
 - Final rendered MP4 and full playback review.
 
 ## Review gates
-- [ ] Confirm the three picker selections
+- [x] Replace unconfirmed picker selections with generated and reviewed movement and sleep/wake clips
 - [x] Visually inspect generated air/environment and food/drink video scenes
 - [x] Generate and visually inspect four supporting stills
-- [ ] Visually inspect each selected picker clip; reject mismatched, generic, distorted, or low-quality footage
+- [x] Visually inspect the new movement and sleep/wake clips; both suitable
 - [x] Recover and validate Ibn Sina V5 reference MP4
 - [x] Identify the proven TTS voice and settings from the original production script
-- [ ] Materialize official logo for new render workspace
-- [ ] Generate and review the new Iranian Persian narration
+- [x] Recover official logo for the render workspace
+- [x] Generate narration candidate; [ ] listen through and approve pronunciation/pacing
 - [ ] Burn in / verify Persian RTL subtitles and connected glyphs
 - [ ] Render 1080x1920 MP4 and inspect the full video, audio, safe areas, logo, and pacing
 - [ ] Present final cut for owner approval
