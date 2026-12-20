@@ -24,7 +24,7 @@ def still_segment(src,dst,duration):
 def main():
     a=ROOT/"assets"; seg=ROOT/"segments"; seg.mkdir(parents=True,exist_ok=True)
     plan=[
-      ("air.mp4","video",4.0),("air.mp4","video",6.5),("food.mp4","video",6.5),
+      ("movement.mp4","video",4.0),("air.mp4","video",6.5),("food.mp4","video",6.5),
       ("movement.mp4","video",6.5),("sleep.mp4","video",6.5),
       ("stream.png","still",8.0),("emotion.png","still",7.0),("emotion.png","still",11.0)]
     paths=[]
@@ -63,7 +63,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       (30.4,38.2,"۵. استفراغ و احتباس\\Nدفع و نگهداشت؛ یک مفهوم تاریخی"),
       (38.5,45.1,"۶. اعراض نفسانی\\Nشادی، اندوه، خشم و آرامش"),
       (45.4,52.4,"تندرستی، حاصل توجه به مجموعه‌ای از عادت‌های روزانه است"),
-      (52.5,55.8,"عطاری بهشت؛ همراه شما در مسیر سبک زندگی سالم")
+      (52.5,55.8,"{\\\\pos(540,1420)}عطاری بهشت؛ همراه شما در مسیر سبک زندگی سالم")
     ]
     def ts(s):
         h=int(s//3600); m=int((s%3600)//60); sec=s%60
