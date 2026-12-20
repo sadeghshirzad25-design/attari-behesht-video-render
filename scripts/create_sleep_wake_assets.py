@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path("projects/sleep-wake")
 ASSETS = ROOT / "assets"
 ATTRIBUTIONS = []
+USED_SOURCES = set()
 # Six original, text-free editorial illustrations are generated locally.
 # This removes the unreliable external image-search dependency and keeps the reel reproducible.
 SCENES = [
@@ -97,31 +98,38 @@ def make_scene(kind: str, dest: Path):
         info = (page.get("imageinfo") or [{}])[0]
         url = info.get("thumburl") or info.get("url")
         width, height = info.get("width", 0), info.get("height", 0)
-        if url and width >= 500 and height >= 500:
+        title = page.get("title", "")
+        # Reject PDF/document previews even when Commons exposes a thumbnail URL.
+        suffix = Path(title).suffix.lower()
+        if url and width >= 500 and height >= 500 and suffix in {".jpg", ".jpeg", ".png", ".webp"}:
             meta = info.get("extmetadata", {})
-            candidates.append((width * height, url, page.get("title", ""), meta))
+            candidates.append((width * height, url, title, meta))
     # Accept only semantically verified photographs. Generic Commons search
     # results can be badly mismatched (e.g. Saturn for day/night or animals for dawn).
+    # Require the subject in the actual file title, not incidental description prose.
     required = {
-        "dawn": ("sunrise", "sun rise", "sunset", "dawn", "sunlight", "morning sky", "sun"),
-        "cycle": ("day and night", "day-night", "sunrise", "sunset", "dusk", "dawn", "twilight", "day night"),
-        "clock": ("bedside alarm clock", "alarm clock", "nightstand clock", "bedroom clock"),
-        "light": ("bedside lamp", "table lamp", "nightstand lamp", "bedroom lamp"),
+        "dawn": ("sunrise", "sun rise", "dawn"),
+        "cycle": ("sunrise", "sunset", "twilight", "dusk", "day and night"),
+        "clock": ("alarm clock", "bedside clock", "nightstand clock", "bedroom clock", "timepiece"),
+        "light": ("bedside lamp", "table lamp", "nightstand lamp", "bedroom lamp", "lamp"),
         "phone": ("smartphone", "mobile phone", "cell phone", "cellphone"),
-        "leaf": ("leaf", "leaves", "foliage", "plant", "dew")
+        "leaf": ("leaf", "leaves", "foliage")
     }
     forbidden = ("saturn", "ring system", "horse", "horses", "animal", "antique", "museum", "pendulum", "lock screen", "before pin", "before PIN", "notification", "notifications", "blackview", "montage", "photo group", "earthrise", "lunar", "moon", "space", "nasa", "newspaper",
                  "magazine", "book cover", "book page", "journal", "catalogue",
-                 "catalog", "poster", "map", "diagram", "screenshot", "logo")
+                 "catalog", "poster", "map", "diagram", "screenshot", "logo",
+                 ".pdf", "thesis", "dissertation", "document", "webpage", "website")
     ranked = []
     for area, url, title, meta in candidates:
         description = meta.get("ImageDescription", {}).get("value", "")
         import re
         haystack = re.sub(r"<[^>]+>", " ", title + " " + description).lower()
+        title_text = re.sub(r"<[^>]+>", " ", title).lower()
         if any(word in haystack for word in forbidden):
             continue
-        hits = sum(word in haystack for word in required[kind])
-        # Require a clear subject match in the file title or description.
+        if title in USED_SOURCES:
+            continue
+        hits = sum(word in title_text for word in required[kind])
         if hits:
             ranked.append((hits, area, url, title, meta))
     if not ranked:
@@ -156,6 +164,7 @@ def make_scene(kind: str, dest: Path):
                 value = meta.get(key, {}).get("value", "")
                 import re
                 return re.sub(r"<[^>]+>", "", value).strip()
+            USED_SOURCES.add(title)
             ATTRIBUTIONS.append({"scene": kind, "file": dest.name, "commons_title": title,
                 "artist": plain("Artist"), "credit": plain("Credit"),
                 "license": plain("LicenseShortName"), "license_url": plain("LicenseUrl"),
