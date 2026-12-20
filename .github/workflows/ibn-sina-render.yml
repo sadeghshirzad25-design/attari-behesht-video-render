@@ -38,8 +38,13 @@ jobs:
           base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
       - name: Install Remotion dependencies
         run: npm install
+      - name: Verify isolated Ibn Sina entrypoint
+        run: |
+          test -f src/ibn-sina-index.tsx
+          test -f src/IbnSinaReel.tsx
+          test -f src/air-health-timing.ts
       - name: Render dedicated Ibn Sina vertical reel
-        run: npx remotion render src/index.tsx IbnSinaReel work/ibn-sina/attari-behesht-ibn-sina.mp4 --codec=h264 --crf=18
+        run: npx remotion render src/ibn-sina-index.tsx IbnSinaReel work/ibn-sina/attari-behesht-ibn-sina.mp4 --codec=h264 --crf=18
       - name: Validate video and audio
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json work/ibn-sina/attari-behesht-ibn-sina.mp4 > work/ibn-sina/probe.json
