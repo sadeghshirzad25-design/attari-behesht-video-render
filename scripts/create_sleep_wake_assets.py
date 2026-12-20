@@ -75,22 +75,32 @@ def make_scene(kind: str, dest: Path):
                 search_errors.append(f"{query}: API error {payload['error']}")
                 continue
             titles = [item["title"] for item in payload.get("query", {}).get("search", [])]
-            if not titles:
-                search_errors.append(f"{query}: zero Commons search results; status={response.status_code}")
+            # Filter non-raster files BEFORE imageinfo. A single PDF title can make
+            # Commons reject an entire batched imageinfo request with urlparamnormal.
+            raster_titles = [t for t in titles if Path(t).suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}]
+            if not raster_titles:
+                search_errors.append(f"{query}: no raster photo titles among {len(titles)} search results")
                 continue
-            info_params = {
-                "action": "query", "format": "json", "titles": "|".join(titles),
-                "prop": "imageinfo", "iiprop": "url|size|extmetadata",
-                "iiurlwidth": 1600
-            }
-            info_response, info_payload = commons_get(info_params, timeout=30)
-            if info_payload.get("error"):
-                search_errors.append(f"{query}: imageinfo API error {info_payload['error']}")
-                continue
-            found = info_payload.get("query", {}).get("pages", {})
+            found = {}
+            # Small batches isolate malformed/unsupported Commons entries.
+            for offset in range(0, len(raster_titles), 10):
+                batch = raster_titles[offset:offset + 10]
+                info_params = {
+                    "action": "query", "format": "json", "titles": "|".join(batch),
+                    "prop": "imageinfo", "iiprop": "url|size|extmetadata",
+                    "iiurlwidth": 1600
+                }
+                try:
+                    _, info_payload = commons_get(info_params, timeout=30)
+                    if info_payload.get("error"):
+                        search_errors.append(f"{query}: imageinfo batch error {info_payload['error']}")
+                        continue
+                    found.update(info_payload.get("query", {}).get("pages", {}))
+                except Exception as exc:
+                    search_errors.append(f"{query}: imageinfo batch {offset // 10 + 1}: {type(exc).__name__}: {exc}")
             for page_id, page in found.items():
                 pages.setdefault(page_id, page)
-            print(f"Commons list search for {kind}: '{query}' returned {len(found)} pages")
+            print(f"Commons list search for {kind}: '{query}' returned {len(found)} raster pages from {len(titles)} titles")
         except Exception as exc:
             search_errors.append(f"{query}: {type(exc).__name__}: {exc}")
     candidates = []
@@ -110,7 +120,7 @@ def make_scene(kind: str, dest: Path):
     required = {
         "dawn": ("sunrise", "sun rise", "dawn"),
         "cycle": ("sunrise", "sunset", "twilight", "dusk", "day and night"),
-        "clock": ("alarm clock", "bedside clock", "nightstand clock", "bedroom clock", "timepiece"),
+        "clock": ("alarm clock", "bedside clock", "nightstand clock", "bedroom clock", "timepiece", "clock"),
         "light": ("bedside lamp", "table lamp", "nightstand lamp", "bedroom lamp", "lamp"),
         "phone": ("smartphone", "mobile phone", "cell phone", "cellphone"),
         "leaf": ("leaf", "leaves", "foliage")
