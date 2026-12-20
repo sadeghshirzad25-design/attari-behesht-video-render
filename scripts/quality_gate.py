@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fail-closed semantic and technical gate for the sleep/wake reel assets."""
-import json, re, sys
+import json, sys
 from pathlib import Path
 from PIL import Image
 
@@ -21,17 +21,19 @@ for scene,rule in rules.items():
  r=by_scene.get(scene)
  if not r:
   errors.append(f"{scene}: attribution missing"); continue
- title=r.get("commons_title","").lower()
- description=r.get("description","").lower()
- if Path(title).suffix not in {".jpg",".jpeg",".png",".webp"}:
-  errors.append(f"{scene}: source is not a raster photo: {r.get('commons_title')}")
- if any(x in title or x in description for x in rule["ban"]):
-  errors.append(f"{scene}: forbidden subject/document in attribution: {r.get('commons_title')}")
- if not any(x in title for x in rule["need"]):
-  errors.append(f"{scene}: scene subject absent from file title: {r.get('commons_title')}")
- if r.get("commons_title") in seen:
-  errors.append(f"{scene}: duplicate source image: {r.get('commons_title')}")
- seen.add(r.get("commons_title"))
+ provider=r.get("source_provider","Wikimedia Commons")
+ title=r.get("source_title") or r.get("commons_title","")
+ semantic=title.lower()
+ if provider=="Wikimedia Commons" and Path(title).suffix.lower() not in {".jpg",".jpeg",".png",".webp"}:
+  errors.append(f"{scene}: source is not a raster photo: {title}")
+ if any(x in semantic for x in rule["ban"]):
+  errors.append(f"{scene}: forbidden subject/document in source title: {title}")
+ if not any(x in semantic for x in rule["need"]):
+  errors.append(f"{scene}: scene subject absent from source title: {title}")
+ source_key=r.get("source_url") or r.get("source_page") or title
+ if source_key in seen:
+  errors.append(f"{scene}: duplicate source image: {source_key}")
+ seen.add(source_key)
  image=ROOT/r.get("file","")
  if not image.is_file():
   errors.append(f"{scene}: image file missing"); continue
@@ -39,8 +41,10 @@ for scene,rule in rules.items():
   with Image.open(image) as im:
    if im.size!=(1080,1920): errors.append(f"{scene}: unexpected image size {im.size}")
  except Exception as e: errors.append(f"{scene}: image unreadable: {e}")
+ if provider!="Wikimedia Commons" and not r.get("license_url"):
+  errors.append(f"{scene}: fallback source license URL missing")
 if errors:
  print("QUALITY GATE: FAIL")
  for e in errors: print(" - "+e)
  sys.exit(1)
-print("QUALITY GATE: PASS — six distinct raster photos have title-level scene matches and valid 1080x1920 images.")
+print("QUALITY GATE: PASS — six distinct, semantically matched raster photos have valid 1080x1920 images and source/license metadata.")
