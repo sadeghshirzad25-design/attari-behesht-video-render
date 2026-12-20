@@ -36,39 +36,43 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes ffmpeg
 
-      - name: Create synthetic test assets
+      - name: Create synthetic mixed-media test assets
         run: |
           mkdir -p /tmp/attari-render-fixture/assets
           ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=0x557744:s=640x640:d=1" -frames:v 1 /tmp/attari-render-fixture/assets/scene-01.png
           ffmpeg -hide_banner -loglevel error -f lavfi -i "color=c=0x887755:s=640x640:d=1" -frames:v 1 /tmp/attari-render-fixture/assets/scene-02.png
-          ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=frequency=440:duration=2" -c:a pcm_s16le /tmp/attari-render-fixture/assets/voiceover.wav
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "testsrc2=size=640x360:rate=30:duration=1" -c:v libx264 -pix_fmt yuv420p /tmp/attari-render-fixture/assets/scene-03.mp4
+          ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=frequency=440:duration=3" -c:a pcm_s16le /tmp/attari-render-fixture/assets/voiceover.wav
           cat > /tmp/attari-render-fixture/job.json <<'JSON'
           {
-            "images": [
-              {"path": "assets/scene-01.png", "duration": 1},
-              {"path": "assets/scene-02.png", "duration": 1}
+            "scenes": [
+              {"path": "assets/scene-01.png", "duration": 1, "motion": "push_in"},
+              {"path": "assets/scene-03.mp4", "duration": 1},
+              {"path": "assets/scene-02.png", "duration": 1, "motion": "pull_out"}
             ],
             "audio": "assets/voiceover.wav"
           }
           JSON
 
-      - name: Render a real MP4 with FFmpeg
+      - name: Render mixed still and video scenes
         run: |
           python render.py --manifest /tmp/attari-render-fixture/job.json --output /tmp/attari-render-fixture/output/reel.mp4
           test -s /tmp/attari-render-fixture/output/reel.mp4
 
-      - name: Verify MP4 streams and dimensions
+      - name: Verify MP4 streams, dimensions and duration
         run: |
-          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -of json /tmp/attari-render-fixture/output/reel.mp4 > /tmp/attari-render-fixture/probe.json
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -show_entries format=duration -of json /tmp/attari-render-fixture/output/reel.mp4 > /tmp/attari-render-fixture/probe.json
           python - <<'PY'
           import json
           from pathlib import Path
 
-          streams = json.loads(Path("/tmp/attari-render-fixture/probe.json").read_text())["streams"]
+          probe = json.loads(Path("/tmp/attari-render-fixture/probe.json").read_text())
+          streams = probe["streams"]
           video = next(s for s in streams if s["codec_type"] == "video")
           audio = next(s for s in streams if s["codec_type"] == "audio")
           assert video["codec_name"] == "h264", video
           assert (video["width"], video["height"]) == (1080, 1920), video
           assert audio["codec_name"] == "aac", audio
-          print("Verified H.264 1080x1920 video and AAC audio.")
+          assert 2.8 <= float(probe["format"]["duration"]) <= 3.2, probe["format"]
+          print("Verified mixed-media H.264 1080x1920 MP4 with AAC audio.")
           PY
