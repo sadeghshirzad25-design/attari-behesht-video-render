@@ -12,6 +12,7 @@ class ManifestTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / "scene.jpg").write_bytes(b"test image")
         (self.root / "scene-2.jpg").write_bytes(b"test image 2")
+        (self.root / "clip.mp4").write_bytes(b"test video")
 
     def tearDown(self):
         self.temp.cleanup()
@@ -28,6 +29,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(len(job["images"]), 1)
         self.assertEqual(job["images"][0]["duration"], 3)
         self.assertEqual(job["images"][0]["motion"], "push_in")
+        self.assertEqual(job["images"][0]["type"], "image")
         self.assertIsNone(job["audio"])
 
     def test_accepts_per_scene_motion_overrides(self):
@@ -40,13 +42,30 @@ class ManifestTests(unittest.TestCase):
         }))
         self.assertEqual([x["motion"] for x in job["images"]], ["push_in", "pull_out"])
 
+    def test_accepts_mixed_video_and_still_scenes(self):
+        job = load_manifest(self.write_manifest({
+            "scenes": [
+                {"path": "clip.mp4", "duration": 5},
+                {"path": "scene.jpg", "duration": 3, "motion": "push_in"}
+            ]
+        }))
+        self.assertEqual([x["type"] for x in job["images"]], ["video", "image"])
+        self.assertEqual(job["images"][0]["motion"], "static")
+        self.assertEqual(job["images"][1]["motion"], "push_in")
+
+    def test_rejects_declared_type_mismatch(self):
+        with self.assertRaises(ManifestError):
+            load_manifest(self.write_manifest({
+                "scenes": [{"path": "clip.mp4", "type": "image"}]
+            }))
+
     def test_rejects_invalid_scene_motion(self):
         with self.assertRaises(ManifestError):
             load_manifest(self.write_manifest({
                 "images": [{"path": "scene.jpg", "motion": "shake"}]
             }))
 
-    def test_rejects_empty_image_list(self):
+    def test_rejects_empty_scene_list(self):
         with self.assertRaises(ManifestError):
             load_manifest(self.write_manifest({"images": []}))
 
