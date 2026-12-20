@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch distinct Wikimedia Commons photo plates and create Persian narration."""
 from __future__ import annotations
-import asyncio, json, subprocess, math
+import asyncio, json, subprocess, math, time
 from pathlib import Path
 
 ROOT = Path("projects/sleep-wake")
@@ -36,6 +36,31 @@ def make_scene(kind: str, dest: Path):
     }
     api = "https://commons.wikimedia.org/w/api.php"
     headers = {"User-Agent": "AttariBeheshtReelRenderer/1.0 (editorial video project)"}
+    def commons_get(params, timeout=30):
+        """Retry transient Wikimedia throttling/search-busy responses with bounded backoff."""
+        last = None
+        for attempt in range(5):
+            try:
+                response = requests.get(api, params=params, headers=headers, timeout=timeout)
+                response.raise_for_status()
+                payload = response.json()
+                error = payload.get("error", {})
+                transient = response.status_code in (429, 500, 502, 503, 504) or error.get("code") in (
+                    "cirrussearch-too-busy-error", "maxlag", "ratelimited", "readonly"
+                )
+                if transient:
+                    last = RuntimeError(f"Wikimedia transient response: {error or response.status_code}")
+                    if attempt < 4:
+                        time.sleep(min(2 ** attempt * 2, 20))
+                        continue
+                    raise last
+                return response, payload
+            except (requests.RequestException, ValueError) as exc:
+                last = exc
+                if attempt >= 4:
+                    raise
+                time.sleep(min(2 ** attempt * 2, 20))
+        raise RuntimeError(f"Wikimedia request failed after retries: {last}")
     pages = {}
     search_errors = []
     for query in queries[kind]:
@@ -44,9 +69,7 @@ def make_scene(kind: str, dest: Path):
                 "action": "query", "format": "json", "list": "search",
                 "srsearch": query, "srnamespace": 6, "srlimit": 50
             }
-            response = requests.get(api, params=search_params, headers=headers, timeout=30)
-            response.raise_for_status()
-            payload = response.json()
+            response, payload = commons_get(search_params, timeout=30)
             if payload.get("error"):
                 search_errors.append(f"{query}: API error {payload['error']}")
                 continue
@@ -59,9 +82,7 @@ def make_scene(kind: str, dest: Path):
                 "prop": "imageinfo", "iiprop": "url|size|extmetadata",
                 "iiurlwidth": 1600
             }
-            info_response = requests.get(api, params=info_params, headers=headers, timeout=30)
-            info_response.raise_for_status()
-            info_payload = info_response.json()
+            info_response, info_payload = commons_get(info_params, timeout=30)
             if info_payload.get("error"):
                 search_errors.append(f"{query}: imageinfo API error {info_payload['error']}")
                 continue
