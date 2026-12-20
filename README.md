@@ -1,6 +1,6 @@
 # Attari Behesht Video Render
 
-A small FFmpeg rendering engine for assembling approved image and audio assets into vertical MP4 videos, governed by the Attari Behesht creative-production standard.
+A scene-based FFmpeg rendering engine for mixed still-image and live-video assets, audio, Persian ASS captions and the Attari Behesht brand mark.
 
 ## Creative production system
 The brand's base visual grammar is **hybrid**, with mandatory topic-specific style variation. The production contract defines the fixed brand identity, style library, topic-to-style routing, anti-repetition check, health-content safeguards, QA gates, delivery package and publication lock.
@@ -14,33 +14,28 @@ Choose a creative direction from the topic and the last five dominant styles (ne
 
 The selector returns a JSON creative brief with a dominant style, up to two supporting techniques, a hook direction, visual rules and production constraints. It does not generate media or publish content.
 
-## Current technical status
-- Generic rendering code assembles local images, audio and ASS captions into MP4.
-- The topic-aware selector routes a subject to a visual style and avoids recent dominant-style repetition.
-- Persian subtitle generation validates cue order/timing and relies on FFmpeg/libass plus an installed Persian-capable font for shaping.
-- GitHub Actions validates Python tests and renders a synthetic MP4 fixture.
-- The current FFmpeg renderer is not a full motion-graphics, 3D or live-footage editing suite; those creative elements must be produced as approved assets/clips and then assembled, or implemented in a later renderer upgrade.
-- No API keys, credentials, or external storage integration are included in this repository.
-- Rendering is separate from publishing. No social account is connected here.
-
-## Local usage
-Requirements: Python 3.11+ and FFmpeg available on PATH.
-
-Create a JSON manifest with image paths relative to the manifest directory:
+## Mixed-media rendering
+Use `scenes` to combine still images and video clips in one reel. Legacy `images` manifests remain supported.
 
     {
-      "images": [
-        {"path": "assets/scene-01.jpg", "duration": 4},
-        {"path": "assets/scene-02.jpg", "duration": 4}
+      "scenes": [
+        {"path": "assets/botanical-macro.jpg", "duration": 4, "motion": "push_in"},
+        {"path": "assets/real-footage.mp4", "duration": 5},
+        {"path": "assets/diagram.png", "duration": 4, "motion": "pull_out"}
       ],
-      "audio": "assets/voiceover.mp3"
+      "audio": "assets/voiceover.mp3",
+      "subtitles": "captions.ass",
+      "fonts_dir": "assets/fonts",
+      "logo": "assets/attari-behesht-logo.png"
     }
+
+Supported still-image motion: `push_in`, `pull_out`, `static`. Video clips are looped or trimmed to their requested scene duration and default to static framing. Each scene is center-cropped to a vertical 9:16 frame. Scene boundaries currently use hard cuts; transitions, generated 3D assets, motion-graphics authoring and media acquisition are not yet automated by this renderer.
 
 Run:
 
     python render.py --manifest job.json --output output/reel.mp4
 
-The renderer normalizes video to 1080x1920, 30 FPS, H.264/AAC, and writes MP4 fast-start metadata. Audio is optional. Remote URLs are not downloaded. Image and audio paths are restricted to files inside the manifest directory.
+Requirements: Python 3.11+ and FFmpeg available on PATH. The renderer outputs 1080x1920, 30 FPS, H.264/AAC MP4 with fast-start metadata. Audio is optional. Remote URLs are not downloaded. Asset paths are restricted to files inside the manifest directory.
 
 ## Persian subtitle preparation
 Create a manifest containing the full reel duration and ordered subtitle cues:
@@ -55,16 +50,18 @@ Create a manifest containing the full reel duration and ordered subtitle cues:
 
 Generate an ASS subtitle track:
 
-    python persian_subtitles.py --manifest job.json --output output/captions.ass --font Vazirmatn --font-size 58
-
-Burn it into an FFmpeg render with the subtitles filter, for example:
-
-    -vf "subtitles=output/captions.ass:fontsdir=assets/fonts"
+    python persian_subtitles.py --manifest captions.json --output captions.ass --font Vazirmatn --font-size 58
 
 Install a Persian-capable font (Vazirmatn or Estedad) in `assets/fonts`. Inspect the actual rendered frames at phone size; passing timing validation does not prove that the visual layout is correct.
 
-## GitHub Actions
-The workflow runs tests on pushes and pull requests to main, and manual dispatch. It validates the renderer; it does not generate creative assets, store finished media externally, schedule, or publish.
+## Validation
+GitHub Actions runs unit tests and creates a synthetic mixed-media reel containing still images, a video clip and an audio track. It verifies MP4 streams, vertical dimensions and duration. CI validates the renderer, not the editorial quality of a real reel.
+
+## Current technical limits
+- The renderer assembles locally supplied assets; it does not yet search for trends, acquire licensed footage, generate voice, create 3D scenes or author motion graphics.
+- The topic-aware selector chooses a creative brief; it does not generate media.
+- No API keys, credentials, or external storage integration are included in this repository.
+- Rendering is separate from publishing. No social account is connected here.
 
 ## Safety and publication
 - Health claims require editorial review and clear separation between traditional perspectives and modern clinical evidence.
