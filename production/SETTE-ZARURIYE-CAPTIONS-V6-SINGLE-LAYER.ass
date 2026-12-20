@@ -1,5 +1,5 @@
 [Script Info]
-Title: Attari Behesht - Sette Zaruriyeh V7 Unified Persian Caption
+Title: Attari Behesht - Sette Zaruriyeh V8 No Box Caption
 ScriptType: v4.00+
 WrapStyle: 2
 ScaledBorderAndShadow: yes
@@ -9,7 +9,7 @@ YCbCr Matrix: TV.709
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Unified,Vazirmatn,58,&H00F7F1E5,&H000000FF,&HDD17130D,&H00000000,0,0,0,0,100,100,0,0,1,3,1,2,100,100,260,1
+Style: Unified,Vazirmatn,60,&H00F7F1E5,&H000000FF,&HFF17130D,&HFF000000,0,0,0,0,100,100,0,0,1,0,0,2,100,100,260,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
