@@ -7,8 +7,16 @@ The brand's base visual grammar is **hybrid**, with mandatory topic-specific sty
 
 Read [docs/PRODUCTION_STANDARD.md](docs/PRODUCTION_STANDARD.md) before producing any new reel or story.
 
+### Topic-aware style selector
+Choose a creative direction from the topic and the last five dominant styles (newest first):
+
+    python creative_selector.py --topic "سته ضروریه" --history-json '["documentary","macro_botanical"]'
+
+The selector returns a JSON creative brief with a dominant style, up to two supporting techniques, a hook direction, visual rules and production constraints. It does not generate media or publish content.
+
 ## Current technical status
 - Generic rendering code assembles local images, audio and ASS captions into MP4.
+- The topic-aware selector routes a subject to a visual style and avoids recent dominant-style repetition.
 - Persian subtitle generation validates cue order/timing and relies on FFmpeg/libass plus an installed Persian-capable font for shaping.
 - GitHub Actions validates Python tests and renders a synthetic MP4 fixture.
 - The current FFmpeg renderer is not a full motion-graphics, 3D or live-footage editing suite; those creative elements must be produced as approved assets/clips and then assembled, or implemented in a later renderer upgrade.
