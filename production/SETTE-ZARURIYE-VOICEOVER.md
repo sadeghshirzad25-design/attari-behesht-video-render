@@ -38,6 +38,9 @@ Delivery: Natural Iranian Persian; warm, calm, confident, documentary narration.
 
 عطاری بهشت؛ همراه شما در مسیر سبک زندگی سالم.
 
+## Review requirement
+- Treat the generated MP3 as a candidate only. Listen to the complete file before mixing; confirm natural Iranian pronunciation, pacing, pauses, and that no words are clipped. Do not mark the voice stage approved from a successful build alone.
+
 ## Confirmed voice synthesis profile
 - Microsoft Edge TTS
 - Voice: `fa-IR-FaridNeural`
