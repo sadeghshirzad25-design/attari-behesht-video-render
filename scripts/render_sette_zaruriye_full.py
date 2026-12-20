@@ -28,20 +28,20 @@ def end_card(dst,duration):
 
 def main():
     a=ROOT/"assets"; seg=ROOT/"segments"; seg.mkdir(parents=True,exist_ok=True)
-    # A four-beat hook uses brief flashes; each of the six teaching sections below
-    # then receives its own distinct scene and is never duplicated as a main scene.
+    # Independent branded opening replaces the former repeated-scene montage.
+    paths=[]
+    intro=seg/"00-intro.mp4"
+    end_card(intro,4.0)
+    paths.append(intro)
     plan=[
-      ("air.mp4","video",1.0),("food.mp4","video",1.0),
-      ("movement.mp4","video",1.0),("sleep.mp4","video",1.0),
       ("air.mp4","video",7.0),("food.mp4","video",7.0),
       ("movement.mp4","video",7.0),("sleep.mp4","video",7.0),
       ("stream.png","still",8.0),("emotion.png","still",8.0)]
-    paths=[]
-    for i,(name,kind,dur) in enumerate(plan):
+    for i,(name,kind,dur) in enumerate(plan, start=1):
         p=seg/f"{i:02d}.mp4"
         (video_segment if kind=="video" else still_segment)(a/name,p,dur)
         paths.append(p)
-    outro=seg/"10-end-card.mp4"
+    outro=seg/"07-end-card.mp4"
     end_card(outro,8.0)
     paths.append(outro)
     listing=seg/"concat.txt"
@@ -90,5 +90,5 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
          "-i",str(a/"voiceover.mp3"),"-filter_complex",filt,"-map","[v]","-map","2:a:0","-t","56",
          "-af","loudnorm=I=-16:TP=-1.5:LRA=11,apad","-c:v","libx264","-preset","veryfast","-crf","19",
          "-r",str(FPS),"-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-ar","48000","-movflags","+faststart",str(OUT)])
-    print(json.dumps({"output":str(OUT),"bytes":OUT.stat().st_size,"duration":56,"resolution":"1080x1920","unique_principle_scenes":6}))
+    print(json.dumps({"output":str(OUT),"bytes":OUT.stat().st_size,"duration":56,"resolution":"1080x1920","unique_principle_scenes":6,"repeated_hook_scenes":0}))
 if __name__=="__main__": main()
