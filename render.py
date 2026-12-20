@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a scene-based vertical MP4 from local images, audio and ASS captions."""
+"""Render mixed still/video scenes with audio and ASS captions into a vertical MP4."""
 from __future__ import annotations
 import argparse, json, shutil, subprocess, sys
 from pathlib import Path
@@ -7,6 +7,7 @@ from typing import Any
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
 MOTIONS = {"push_in", "pull_out", "static"}
+VIDEO_EXTS = {".mp4", ".mov", ".m4v", ".mkv", ".webm"}
 
 class ManifestError(ValueError):
     """Invalid manifest or unsafe asset path."""
@@ -25,27 +26,31 @@ def load_manifest(manifest_path: Path) -> dict[str, Any]:
         raise ManifestError(f"Cannot read manifest: {exc}") from exc
     if not isinstance(data, dict):
         raise ManifestError("Manifest must be a JSON object.")
-    images = data.get("images")
-    if not isinstance(images, list) or not images:
-        raise ManifestError("'images' must be a non-empty array.")
+    scenes = data.get("scenes", data.get("images"))
+    if not isinstance(scenes, list) or not scenes:
+        raise ManifestError("'scenes' (or legacy 'images') must be a non-empty array.")
     default_motion = data.get("motion", "push_in")
     if default_motion not in MOTIONS:
         raise ManifestError("'motion' must be push_in, pull_out, or static.")
     root, validated = manifest_path.parent, []
-    for index, item in enumerate(images):
+    for index, item in enumerate(scenes):
         if not isinstance(item, dict) or not isinstance(item.get("path"), str):
-            raise ManifestError(f"images[{index}].path must be a string.")
+            raise ManifestError(f"scenes[{index}].path must be a string.")
         try:
             duration = float(item.get("duration", 4))
         except (TypeError, ValueError) as exc:
-            raise ManifestError(f"images[{index}].duration must be numeric.") from exc
+            raise ManifestError(f"scenes[{index}].duration must be numeric.") from exc
         if not 0.5 <= duration <= 30:
-            raise ManifestError(f"images[{index}].duration must be between 0.5 and 30 seconds.")
-        motion = item.get("motion", default_motion)
+            raise ManifestError(f"scenes[{index}].duration must be between 0.5 and 30 seconds.")
+        path = _local_file(root, item["path"], f"scenes[{index}]")
+        media_type = "video" if path.suffix.lower() in VIDEO_EXTS else "image"
+        declared_type = item.get("type", media_type)
+        if declared_type not in {"image", "video"} or declared_type != media_type:
+            raise ManifestError(f"scenes[{index}].type does not match the file extension.")
+        motion = item.get("motion", "static" if media_type == "video" else default_motion)
         if motion not in MOTIONS:
-            raise ManifestError(f"images[{index}].motion must be one of {', '.join(sorted(MOTIONS))}.")
-        validated.append({"path": _local_file(root, item["path"], f"images[{index}]"),
-                          "duration": duration, "motion": motion})
+            raise ManifestError(f"scenes[{index}].motion must be one of {', '.join(sorted(MOTIONS))}.")
+        validated.append({"path": path, "duration": duration, "motion": motion, "type": media_type})
     audio_value = data.get("audio")
     if audio_value is not None and not isinstance(audio_value, str):
         raise ManifestError("'audio' must be a relative path string.")
@@ -77,10 +82,11 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
     output_path = output_path.resolve()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     command = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y"]
-    # Feed each still image exactly once. zoompan expands that frame to the
-    # requested scene length; looping the input here would multiply frames.
     for scene in job["images"]:
-        command += ["-i", str(scene["path"])];
+        if scene["type"] == "video":
+            command += ["-stream_loop", "-1", "-i", str(scene["path"])]
+        else:
+            command += ["-loop", "1", "-framerate", str(FPS), "-i", str(scene["path"])]
     audio_index = len(job["images"])
     if job["audio"] is not None:
         command += ["-i", str(job["audio"])]
@@ -88,23 +94,26 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
     if job["logo"] is not None:
         logo_index = len(job["images"]) + (1 if job["audio"] is not None else 0)
         command += ["-loop", "1", "-framerate", str(FPS), "-i", str(job["logo"])]
-    filters = []
-    labels = []
+    filters, labels = [], []
     for index, scene in enumerate(job["images"]):
         frames = max(1, round(scene["duration"] * FPS))
-        chain = (f"[{index}:v]scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
-                 f"crop={WIDTH}:{HEIGHT},setsar=1")
-        motion = scene["motion"]
-        if motion == "push_in":
-            chain += f",zoompan=z='min(zoom+0.0008,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
-        elif motion == "pull_out":
-            chain += f",zoompan=z='if(eq(on,0),1.08,max(zoom-0.0008,1.0))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
-        else:
-            # Static scenes need a full-duration stream from the still-image input.
-            chain += (f",loop=loop={frames - 1}:size=1:start=0,fps={FPS},"
-                      f"trim=duration={scene['duration']:.3f},setpts=PTS-STARTPTS")
         label = f"scene{index}"
-        chain += f",setsar=1,format=yuv420p[{label}]"
+        if scene["type"] == "video":
+            chain = (f"[{index}:v]fps={FPS},trim=duration={scene['duration']:.3f},"
+                     f"setpts=PTS-STARTPTS,scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
+                     f"crop={WIDTH}:{HEIGHT},setsar=1")
+        else:
+            chain = (f"[{index}:v]scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
+                     f"crop={WIDTH}:{HEIGHT},setsar=1")
+            motion = scene["motion"]
+            if motion == "push_in":
+                chain += f",zoompan=z='min(zoom+0.0008,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
+            elif motion == "pull_out":
+                chain += f",zoompan=z='if(eq(on,0),1.08,max(zoom-0.0008,1.0))':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
+            else:
+                chain += (f",loop=loop={frames - 1}:size=1:start=0,fps={FPS},"
+                          f"trim=duration={scene['duration']:.3f},setpts=PTS-STARTPTS")
+        chain += f",trim=duration={scene['duration']:.3f},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[{label}]"
         filters.append(chain)
         labels.append(f"[{label}]")
     if len(labels) == 1:
