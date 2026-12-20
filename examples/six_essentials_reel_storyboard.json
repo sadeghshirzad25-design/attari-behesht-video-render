@@ -1,0 +1,133 @@
+{
+  "project": "Attari Behesht — Six Essentials",
+  "language": "fa-IR",
+  "format": {
+    "type": "reel",
+    "aspect_ratio": "9:16",
+    "target_resolution": "1080x1920",
+    "target_duration_seconds": 56
+  },
+  "creative_direction": {
+    "base_visual_grammar": "hybrid",
+    "dominant_style": "documentary",
+    "supporting_techniques": [
+      "motion_graphics",
+      "3d_visualization"
+    ],
+    "tone": "premium, modern-minimal, educational, calm but visually dynamic",
+    "opening_device": "A cinematic sequence of six distinct visual fragments that converge into one coherent system.",
+    "anti_repetition_note": "Do not reuse the previous sage/history reel template or repeat a static background with changing captions."
+  },
+  "editorial_guardrails": [
+    "Present the six essentials as a framework in the tradition of classical Persian medicine, not as a modern clinical guideline.",
+    "Do not imply that this framework diagnoses, prevents, or treats disease.",
+    "Distinguish historical framing from contemporary scientific evidence.",
+    "Use fresh, topic-specific visual assets for every scene.",
+    "Use the official Attari Behesht logo asset only; do not generate or approximate the logo."
+  ],
+  "scenes": [
+    {
+      "id": "intro",
+      "duration_seconds": 4,
+      "visual_type": "video_or_3d",
+      "subject": "Six distinct natural elements and daily-life details assembling into one elegant circular composition",
+      "camera": "slow controlled orbit, macro-to-wide reveal",
+      "motion": "cinematic opening",
+      "on_screen_text": "شش اصل؛ یک نگاه جامع به زندگی روزمره",
+      "voiceover": "در نگاه حکمای ایرانی، تندرستی فقط به یک عامل وابسته نیست.",
+      "asset_brief": "Premium cinematic editorial montage, natural textures, realistic lighting, no text, no logo."
+    },
+    {
+      "id": "air",
+      "duration_seconds": 7,
+      "visual_type": "real_video_plus_motion_graphics",
+      "subject": "Air, breeze moving a sheer curtain, tree leaves, open window and sky",
+      "camera": "slow lateral movement",
+      "motion": "subtle atmospheric movement",
+      "on_screen_text": "۱. هوا و محیط",
+      "voiceover": "نخست، هوا و محیطی که هر روز در آن زندگی می‌کنیم.",
+      "asset_brief": "Authentic real-world footage, morning breeze through leaves and a bright open window; overlay only subtle animated airflow lines."
+    },
+    {
+      "id": "food",
+      "duration_seconds": 7,
+      "visual_type": "macro_video",
+      "subject": "Fresh food, grains, herbs, water and careful preparation",
+      "camera": "macro tracking shot",
+      "motion": "texture-led cuts",
+      "on_screen_text": "۲. خوردن و آشامیدن",
+      "voiceover": "دوم، خوردن و آشامیدن؛ بخشی از عادت‌های هر روز ما.",
+      "asset_brief": "High-end macro food cinematography, realistic ingredients and hands, no health-benefit claims or fake product packaging."
+    },
+    {
+      "id": "movement",
+      "duration_seconds": 7,
+      "visual_type": "real_video_plus_motion_graphics",
+      "subject": "Walking, gentle stretching, then a moment of rest",
+      "camera": "tracking shot with a smooth match cut",
+      "motion": "movement-to-stillness transition",
+      "on_screen_text": "۳. حرکت و سکون",
+      "voiceover": "سوم، حرکت و سکون؛ یعنی تعادل میان فعالیت و استراحت.",
+      "asset_brief": "Natural everyday movement, tasteful documentary footage, clean graphic line indicating rhythm; avoid fitness-ad imagery."
+    },
+    {
+      "id": "sleep",
+      "duration_seconds": 7,
+      "visual_type": "cinematic_video",
+      "subject": "Daylight fading into a quiet, restful bedroom and sunrise",
+      "camera": "slow push from window to calm room",
+      "motion": "day-to-night-to-day transition",
+      "on_screen_text": "۴. خواب و بیداری",
+      "voiceover": "چهارم، خواب و بیداری و نظمی که در شبانه‌روز تجربه می‌کنیم.",
+      "asset_brief": "Cinematic realistic time transition, restrained warm light, no people required, no text."
+    },
+    {
+      "id": "retention",
+      "duration_seconds": 8,
+      "visual_type": "abstract_3d_visualization",
+      "subject": "A clear, non-anatomical flow metaphor: water entering, circulating, and leaving a vessel",
+      "camera": "slow 3D rotation",
+      "motion": "flow visualization",
+      "on_screen_text": "۵. نگهداشت و دفع",
+      "voiceover": "پنجم، نگهداشت و دفع؛ مفهومی در چارچوب طب سنتی که باید با زبان دقیق و بدون توصیه درمانی توضیح داده شود.",
+      "asset_brief": "Elegant abstract 3D glass vessel and flowing water, non-medical and non-anatomical, no organs, no clinical claims."
+    },
+    {
+      "id": "emotions",
+      "duration_seconds": 8,
+      "visual_type": "documentary_video_plus_motion_graphics",
+      "subject": "Human expressions, a quiet conversation, sunlight and changing natural light",
+      "camera": "intimate close-ups, gentle rack focus",
+      "motion": "subtle graphic pulses responding to scene rhythm",
+      "on_screen_text": "۶. حالات روانی",
+      "voiceover": "ششم، حالات روانی؛ مانند شادی، اندوه، آرامش و هیجان.",
+      "asset_brief": "Respectful documentary close-ups of everyday expressions and a calm conversation, natural authentic people, tasteful lighting."
+    },
+    {
+      "id": "outro",
+      "duration_seconds": 8,
+      "visual_type": "hybrid_brand_endcard",
+      "subject": "Six motifs return briefly and resolve into a quiet brand signature",
+      "camera": "slow pull back",
+      "motion": "clean typographic reveal",
+      "on_screen_text": "شناخت این شش اصل، دریچه‌ای به نگاه حکمای ایرانی است.",
+      "voiceover": "این شش مورد، بخشی از نگاه تاریخی حکمای ایرانی به زندگی روزمره‌اند؛ برای شناخت بهتر، نه جایگزین دانش پزشکی امروز.",
+      "asset_brief": "Minimal premium brand finish, restrained cream/olive/gold accents, official logo inserted as a supplied asset, no decorative frame around captions."
+    }
+  ],
+  "typography": {
+    "font_preference": "Vazirmatn",
+    "direction": "RTL",
+    "captions": "unboxed by default",
+    "max_lines": 2,
+    "placement": "lower-middle safe zone; never cover faces or key objects",
+    "qa": "Inspect actual rendered frames for shaping, line breaks, clipping, overlap and phone-size legibility."
+  },
+  "audio": {
+    "voice": "natural Iranian Persian",
+    "delivery": "warm, measured, clear pronunciation",
+    "music": "subtle instrumental bed only if properly licensed",
+    "mix": "voice intelligibility takes priority; verify clipping and sync"
+  },
+  "status": "storyboard_ready_assets_not_yet_produced"
+}
