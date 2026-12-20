@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch distinct Wikimedia Commons photo plates and create Persian narration."""
+"""Fetch semantically matched editorial photos with a licensed fallback and create Persian narration."""
 from __future__ import annotations
 import asyncio, json, subprocess, math, time
 from pathlib import Path
@@ -256,7 +256,7 @@ def main():
     (ASSETS/"fonts").mkdir(exist_ok=True)
     for filename, scene in SCENES:
         make_scene(scene, ASSETS/filename)
-        print("Generated original scene", filename, scene)
+        print("Prepared editorial photo plate", filename, scene)
     (ASSETS/"ATTRIBUTION.json").write_text(json.dumps(ATTRIBUTIONS, ensure_ascii=False, indent=2), encoding="utf-8")
     asyncio.run(make_voice())
     manifest = {
