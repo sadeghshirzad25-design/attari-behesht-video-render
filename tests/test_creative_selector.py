@@ -22,7 +22,7 @@ class CreativeSelectorTests(unittest.TestCase):
         self.assertIn(result["dominant_style"], {"macro_botanical", "documentary", "3d_visualization"})
 
     def test_myth_busting_routes_to_dialogue_comparison_or_type(self):
-        result = select_style("باور غلط درباره دمنوش")
+        result = select_style("باور غلط درباره شایعه")
         self.assertEqual(result["category"], "myth_busting")
         self.assertIn(result["dominant_style"], {"dialogue", "comparison", "kinetic_type"})
 
