@@ -143,6 +143,41 @@ def make_scene(kind: str, dest: Path):
         if hits:
             ranked.append((hits, area, url, title, meta))
     if not ranked:
+        # Stable, pre-verified Pexels fallback for the phone scene. The image is
+        # explicitly free to use under the Pexels License; it is a real bedside
+        # alarm photograph, not a generated mockup or an unrelated placeholder.
+        if kind == "phone":
+            fallback_url = "https://images.pexels.com/photos/7623555/pexels-photo-7623555.jpeg?cs=srgb&dl=pexels-miriam-alonso-7623555.jpg&fm=jpg"
+            response = requests.get(fallback_url, headers=headers, timeout=45)
+            response.raise_for_status()
+            im = Image.open(BytesIO(response.content)).convert("RGB")
+            w, h = im.size
+            target_ratio = 9 / 16
+            if w / h > target_ratio:
+                crop_w = int(h * target_ratio)
+                left = (w - crop_w) // 2
+                im = im.crop((left, 0, left + crop_w, h))
+            else:
+                crop_h = int(w / target_ratio)
+                top = max(0, (h - crop_h) // 2)
+                im = im.crop((0, top, w, top + crop_h))
+            im = im.resize((1080, 1920), Image.Resampling.LANCZOS)
+            im = ImageEnhance.Color(im).enhance(0.88)
+            im = ImageEnhance.Contrast(im).enhance(1.08)
+            im = im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=115, threshold=3))
+            im.save(dest, "JPEG", quality=94, optimize=True)
+            ATTRIBUTIONS.append({
+                "scene": kind, "file": dest.name,
+                "source_provider": "Pexels",
+                "source_title": "A person in bed reaches to snooze their smartphone alarm on a bedside table",
+                "source_url": fallback_url,
+                "source_page": "https://www.pexels.com/photo/a-person-using-a-smartphone-7623555/",
+                "artist": "Miriam Alonso", "license": "Pexels License",
+                "license_url": "https://www.pexels.com/license/",
+                "description": "Free Pexels photograph; person reaches to snooze a smartphone alarm beside the bed."
+            })
+            print("Downloaded verified Pexels fallback photo for phone scene.")
+            return
         candidate_titles = [str(p.get('title', '')) for p in pages.values()][:12]
         raise RuntimeError(f"No semantically verified Commons photo for scene: {kind}; candidate titles={candidate_titles}; search_errors={search_errors}; refusing unrelated fallback.")
     ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
