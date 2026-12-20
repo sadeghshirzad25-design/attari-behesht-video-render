@@ -35,6 +35,7 @@ def validate_cues(cues: Any, total_duration: float) -> list[dict[str, Any]]:
         raise ValueError("manifest must contain a non-empty 'subtitles' list")
     clean = []
     previous_start = -1.0
+    previous_end = -1.0
     for index, cue in enumerate(cues, 1):
         if not isinstance(cue, dict):
             raise ValueError(f"subtitle #{index} must be an object")
@@ -47,10 +48,13 @@ def validate_cues(cues: Any, total_duration: float) -> list[dict[str, Any]]:
             raise ValueError(f"subtitle #{index}: invalid timing ({start}, {end})")
         if start < previous_start:
             raise ValueError(f"subtitle #{index}: cues must be ordered by start time")
+        if start < previous_end:
+            raise ValueError(f"subtitle #{index}: overlaps previous cue")
         if len(text) > 110:
             raise ValueError(f"subtitle #{index}: keep each cue at 110 characters or fewer")
         clean.append({"start": float(start), "end": float(end), "text": text.strip()})
         previous_start = float(start)
+        previous_end = float(end)
     return clean
 
 
@@ -69,7 +73,7 @@ YCbCr Matrix: TV.709
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Persian,{font},{font_size},&H00FFFFFF,&H000000FF,&HCC17130D,&H88000000,0,0,0,0,100,100,0,0,1,3,1,2,90,90,250,1
+Style: Persian,{font},{font_size},&H00FFFFFF,&H000000FF,&HCC17130D,&H88000000,0,0,0,0,100,100,0,0,1,2,0,2,90,90,250,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
