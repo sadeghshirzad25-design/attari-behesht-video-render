@@ -1,6 +1,11 @@
 name: Cloud Remotion Editorial Review
 
 on:
+  push:
+    branches:
+      - automation/cloud-reel-pipeline-proposal
+    paths:
+      - .github/workflows/cloud-remotion-review.yml
   workflow_dispatch:
     inputs:
       project_id:
@@ -20,8 +25,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloud-remotion-review-${{ inputs.project_id }}
+  group: cloud-remotion-review-${{ inputs.project_id || format('gut-brain-review-{0}', github.run_id) }}
   cancel-in-progress: false
+
+env:
+  PROJECT_ID: ${{ inputs.project_id || format('gut-brain-review-{0}', github.run_id) }}
+  EDITORIAL_PROFILE: ${{ inputs.editorial_profile || 'gut-brain' }}
 
 jobs:
   render-editorial-review:
@@ -41,8 +50,8 @@ jobs:
       - name: Validate review inputs and select composition
         id: profile
         env:
-          PROJECT_ID: ${{ inputs.project_id }}
-          PROFILE: ${{ inputs.editorial_profile }}
+          PROJECT_ID: ${{ env.PROJECT_ID }}
+          PROFILE: ${{ env.EDITORIAL_PROFILE }}
         run: |
           set -euo pipefail
           if [[ ! "$PROJECT_ID" =~ ^[A-Za-z0-9._-]{3,80}$ ]]; then
@@ -101,7 +110,7 @@ jobs:
       - name: Stage assets and official logo
         working-directory: renderer
         env:
-          PROFILE: ${{ inputs.editorial_profile }}
+          PROFILE: ${{ env.EDITORIAL_PROFILE }}
         run: |
           set -euo pipefail
           mkdir -p public/assets
@@ -130,7 +139,7 @@ jobs:
       - name: Validate video, audio, dimensions, and duration
         working-directory: renderer
         env:
-          PROJECT_ID: ${{ inputs.project_id }}
+          PROJECT_ID: ${{ env.PROJECT_ID }}
           OUTPUT: ${{ steps.profile.outputs.output }}
         run: |
           set -euo pipefail
@@ -165,8 +174,8 @@ jobs:
       - name: Collect script and media attribution
         working-directory: renderer
         env:
-          PROJECT_ID: ${{ inputs.project_id }}
-          PROFILE: ${{ inputs.editorial_profile }}
+          PROJECT_ID: ${{ env.PROJECT_ID }}
+          PROFILE: ${{ env.EDITORIAL_PROFILE }}
         run: |
           set -euo pipefail
           DEST="work/review/$PROJECT_ID"
@@ -182,12 +191,12 @@ jobs:
             cp work/free-stock-reel/ATTRIBUTION.json "$DEST/"
             cp work/free-stock-reel/job.json "$DEST/"
           fi
-          printf '%s\n' "profile=$PROFILE" "review_only=true" "publishing_enabled=false" > "$DEST/REVIEW_STATUS.txt"
+          printf '%s\\n' "profile=$PROFILE" "review_only=true" "publishing_enabled=false" > "$DEST/REVIEW_STATUS.txt"
 
       - name: Upload review package
         uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-${{ inputs.project_id }}-remotion-review
-          path: renderer/work/review/${{ inputs.project_id }}/
+          name: attari-behesht-${{ env.PROJECT_ID }}-remotion-review
+          path: renderer/work/review/${{ env.PROJECT_ID }}/
           if-no-files-found: error
           retention-days: 14
