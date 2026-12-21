@@ -74,6 +74,16 @@ jobs:
               ;;
           esac
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Install FFmpeg, Persian fonts, and Python voice dependency
         run: |
           sudo apt-get update
