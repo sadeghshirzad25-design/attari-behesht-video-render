@@ -9,12 +9,12 @@ OUT=ROOT/"work"/"gut-brain"
 ASSETS.mkdir(parents=True,exist_ok=True); OUT.mkdir(parents=True,exist_ok=True)
 
 CLIPS=[
- {"id":6756335,"file":"gut-brain-stress.mp4","creator":"cottonbro studio","page":"https://www.pexels.com/video/man-standing-on-the-corner-of-the-room-6756335/"},
+ {"id":8558453,"file":"gut-brain-stress.mp4","creator":"Timur Weber","page":"https://www.pexels.com/video/man-resting-his-head-on-his-hand-8558453/"},
  {"id":18388881,"file":"gut-brain-brain.mp4","creator":"deconjpa","page":"https://www.pexels.com/video/a-brain-with-a-pink-glow-in-the-dark-background-18388881/"},
  {"id":5809662,"file":"gut-brain-body.mp4","creator":"Monstera Production","page":"https://www.pexels.com/video/illustration-of-a-person-with-virus-in-his-body-5809662/"},
- {"id":5839080,"file":"gut-brain-microbiome.mp4","creator":"Monstera Production","page":"https://www.pexels.com/video/cutout-a-man-have-bacteria-in-the-stomach-5839080/"},
+ {"id":5839063,"file":"gut-brain-microbiome.mp4","creator":"Monstera Production","page":"https://www.pexels.com/video/illustration-of-different-types-of-bacteria-5839063/"},
  {"id":7298379,"file":"gut-brain-digestion.mp4","creator":"Kindel Media","page":"https://www.pexels.com/video/video-of-a-person-s-stomach-7298379/"},
- {"id":5865598,"file":"gut-brain-food.mp4","creator":"Vanessa Loring","page":"https://www.pexels.com/video/violet-fruits-and-vegetables-5865598/"}
+ {"id":5866263,"file":"gut-brain-food.mp4","creator":"Vanessa Loring","page":"https://www.pexels.com/video/high-angle-shot-of-healthy-foods-5866263/"}
 ]
 LINES=[
 ("farid","وقتی نگران می‌شوی، چرا شکمت واکنش نشان می‌دهد؟ این اتفاق تصادفی نیست."),
