@@ -69,3 +69,5 @@ jobs:
             work/gut-brain/timing.json
           if-no-files-found: error
           retention-days: 7
+
+# Re-run after correcting timing source generation.
