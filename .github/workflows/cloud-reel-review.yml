@@ -45,6 +45,26 @@ jobs:
           test -s "$MANIFEST_PATH"
           python -m json.tool "$MANIFEST_PATH" >/dev/null
 
+      - name: Validate Attari Behesht reel requirements
+        env:
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+        run: |
+          python - "$MANIFEST_PATH" <<'PY'
+          import json, sys
+          from pathlib import Path
+          manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          scenes = manifest.get("scenes", manifest.get("images"))
+          if not isinstance(scenes, list) or not 3 <= len(scenes) <= 24:
+              raise SystemExit("A branded reel must contain between 3 and 24 scenes.")
+          for key in ("audio", "subtitles", "logo"):
+              value = manifest.get(key)
+              if not isinstance(value, str) or not value.strip():
+                  raise SystemExit(f"Branded review render requires a non-empty '{key}' path.")
+          if not manifest["subtitles"].lower().endswith(".ass"):
+              raise SystemExit("Persian captions must be an .ass file.")
+          print("Manifest includes scenes, narration audio, Persian ASS captions, and official logo path.")
+          PY
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
