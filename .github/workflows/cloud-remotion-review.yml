@@ -143,6 +143,23 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Refine gut-brain editorial motion
+        if: env.EDITORIAL_PROFILE == 'gut-brain'
+        working-directory: renderer
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("src/GutBrainReel.tsx")
+          s = p.read_text()
+          old = '<Signal frame={frame} kind={item.kind}/>'
+          assert old in s
+          s = s.replace(old, '<div style={{position:"absolute",inset:0,opacity:.16,pointerEvents:"none"}}><Signal frame={frame} kind={item.kind}/></div>')
+          s = s.replace('item.kind===4?"rgba(3,10,7,.35)":"rgba(3,10,7,.25)"', 'item.kind===4?"rgba(3,10,7,.12)":"rgba(3,10,7,.08)"')
+          s = s.replace('fontWeight:900}}>عطاری بهشت', 'fontWeight:900,fontSize:38}}>عطاری بهشت')
+          s = s.replace('width:index===5?220:160,height:index===5?220:160', 'width:index===5?250:185,height:index===5?250:185')
+          p.write_text(s)
+          PY
+
       - name: Install pinned Remotion dependencies
         working-directory: renderer
         run: npm install --no-audit --no-fund
