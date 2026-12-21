@@ -23,8 +23,10 @@ const Signal:React.FC<{frame:number;kind:number}>=({frame,kind})=>{
   {Array.from({length:9},(_,i)=><circle key={i} cx={130+i*80} cy={260+Math.sin(frame/18+i)*65} r={5+(i%3)*2} fill={gold} opacity={.35+.65*pulse}/>)}
   <path d="M110 260 Q450 20 790 260 Q450 500 110 260Z" fill="none" stroke={gold} strokeWidth="2" strokeDasharray="5 12" strokeDashoffset={-frame}/>
  </svg>;
- if(kind===3) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"90%",height:"42%",top:"20%",left:"5%",opacity:.62}}>
-  {Array.from({length:24},(_,i)=><circle key={i} cx={90+(i*137)%720} cy={80+(i*83+frame*1.4)%400} r={4+(i%4)*2} fill={i%2?gold:"#B5C7A4"} opacity={.25+.65*pulse}/>)}
+ if(kind===3) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"90%",height:"44%",top:"18%",left:"5%",opacity:.82}}>
+  <ellipse cx="450" cy="280" rx="330" ry="190" fill="none" stroke={gold} strokeWidth="2" strokeDasharray="7 13" opacity=".65"/>
+  {Array.from({length:18},(_,i)=>{const x=90+(i*173)%720,y=90+(i*97+frame*1.1)%380,a=(i*41+frame*1.7)%360;return <g key={i} transform={`translate(${x} ${y}) rotate(${a})`} opacity={.45+.5*pulse}><rect x="-18" y="-7" width="36" height="14" rx="7" fill={i%2?gold:"#B5C7A4"}/><path d="M-18 0l-12 -8m48 8l12 8" stroke={i%2?gold:"#B5C7A4"} strokeWidth="2" fill="none"/><circle r="2.5" fill={deep}/></g>})}
+  <circle cx="450" cy="280" r="72" fill="rgba(216,182,106,.10)" stroke={gold} strokeWidth="2" opacity={pulse}/>
  </svg>;
  return <></>;
 };
@@ -44,10 +46,10 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
   <div style={{position:"absolute",top:62,right:68,opacity:.98}}>
    <Img src={staticFile("assets/logo.webp")} style={{width:index===5?142:94,height:index===5?142:94,objectFit:"contain",filter:"drop-shadow(0 8px 24px rgba(0,0,0,.45))"}}/>
   </div>
-  <div style={{position:"absolute",left:72,right:72,bottom:280,direction:"rtl",textAlign:"right",opacity,transform:"translateY("+rise+"px)",fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
+  <div style={{position:"absolute",left:72,right:72,bottom:300,direction:"rtl",textAlign:"right",opacity,transform:"translateY("+rise+"px)",fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
    <div style={{fontSize:23,color:gold,fontWeight:900,marginBottom:18,letterSpacing:.2}}>{item.tag}</div>
-   <div style={{fontSize:index===0?66:76,lineHeight:1.48,color:ivory,fontWeight:900,maxWidth:920,textShadow:"0 6px 28px rgba(0,0,0,.72)"}}>{item.title}</div>
-   <div style={{fontSize:29,lineHeight:1.85,color:"#FFF9EE",fontWeight:600,marginTop:18,maxWidth:900,textShadow:"0 4px 22px rgba(0,0,0,.8)"}}>{item.sub}</div>
+   <div style={{fontSize: index===0?58: index===2?62:64,lineHeight:1.42,color:ivory,fontWeight:900,maxWidth:850,wordBreak:"normal",textShadow:"0 6px 28px rgba(0,0,0,.72)"}}>{item.title}</div>
+   <div style={{fontSize:26,lineHeight:1.72,color:"#FFF9EE",fontWeight:600,marginTop:18,maxWidth:900,textShadow:"0 4px 22px rgba(0,0,0,.8)"}}>{item.sub}</div>
    <div style={{height:3,width:line,background:"linear-gradient(90deg,transparent,"+gold+")",marginTop:24,marginLeft:"auto"}}/>
   </div>
   <div style={{position:"absolute",bottom:104,left:72,right:72,display:"flex",justifyContent:"space-between",alignItems:"center",color:ivory,fontSize:20,direction:"rtl",fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
