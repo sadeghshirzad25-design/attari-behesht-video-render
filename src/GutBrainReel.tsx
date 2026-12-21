@@ -14,7 +14,7 @@ const scenes=[
 
 const Signal:React.FC<{frame:number;kind:number}>=({frame,kind})=>{
  const pulse=0.35+0.65*(0.5+0.5*Math.sin(frame/13));
- if(kind===0||kind===2||kind===4) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"88%",height:"42%",top:"22%",left:"6%",opacity:.78}}>
+ if(kind===0||kind===4) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"88%",height:"42%",top:"22%",left:"6%",opacity:.78}}>
   <path d="M130 350 C240 80 420 80 500 260 S700 470 790 160" fill="none" stroke={gold} strokeWidth="3" strokeDasharray="10 13" strokeDashoffset={-frame*2.2}/>
   <circle cx={130+frame%560} cy={260+Math.sin(frame/10)*90} r="12" fill={gold} opacity={pulse}/>
   <circle cx="500" cy="260" r="62" fill="none" stroke={gold} strokeWidth="2" opacity={pulse}/>
@@ -52,7 +52,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  return <AbsoluteFill style={{background:deep,overflow:"hidden"}}>
   <OffthreadVideo src={staticFile("assets/"+item.file)} muted startFrom={0} style={{width:"100%",height:"100%",objectFit:"cover",transform:"scale("+zoom+")",filter:"saturate(1.08) contrast(1.08)"}}/>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(3,10,7,.42),rgba(3,10,7,.08) 34%,rgba(3,10,7,.92) 100%)"}}/>
-  <AbsoluteFill style={{background:"radial-gradient(ellipse at 52% 42%,rgba(216,182,106,.16),transparent 58%)"}}/>
+  {([1,2,3].includes(item.kind))&&<AbsoluteFill style={{background:"rgba(3,10,7,.76)"}}/>}\n  <AbsoluteFill style={{background:"radial-gradient(ellipse at 52% 42%,rgba(216,182,106,.16),transparent 58%)"}}/>
   <Signal frame={frame} kind={item.kind}/>
   <div style={{position:"absolute",top:62,right:68,opacity:.98}}>
    <Img src={staticFile("assets/logo.webp")} style={{width:index===5?142:94,height:index===5?142:94,objectFit:"contain",filter:"drop-shadow(0 8px 24px rgba(0,0,0,.45))"}}/>
