@@ -55,7 +55,7 @@ async def main():
   run(["ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(raw),"-af","loudnorm=I=-16:TP=-1.5:LRA=11","-codec:a","libmp3lame","-q:a","2",str(final)])
   seconds=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(final)],text=True).strip())
   durations.append(round((seconds+0.7)*30))
- (ROOT/"src"/"gut-brain-timing.ts").write_text("export const GUT_BRAIN_DURATIONS = ["+", ".join(map(str,durations))+"] as const;\\n",encoding="utf-8")
+ (ROOT/"src"/"gut-brain-timing.ts").write_text("export const GUT_BRAIN_DURATIONS = ["+", ".join(map(str,durations))+"] as const;\n",encoding="utf-8")
  total=sum(durations)
  (OUT/"timing.json").write_text(json.dumps({"scene_frames":durations,"fps":30,"duration_seconds":round(total/30,3)},indent=2),encoding="utf-8")
  (OUT/"SCRIPT-fa.json").write_text(json.dumps([{"speaker":s,"voice_id":"fa-IR-FaridNeural" if s=="farid" else "fa-IR-DilaraNeural","text":t} for s,t in LINES],ensure_ascii=False,indent=2),encoding="utf-8")
