@@ -19,9 +19,20 @@ const Signal:React.FC<{frame:number;kind:number}>=({frame,kind})=>{
   <circle cx={130+frame%560} cy={260+Math.sin(frame/10)*90} r="12" fill={gold} opacity={pulse}/>
   <circle cx="500" cy="260" r="62" fill="none" stroke={gold} strokeWidth="2" opacity={pulse}/>
  </svg>;
- if(kind===1) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"84%",height:"40%",top:"21%",left:"8%",opacity:.72}}>
-  {Array.from({length:9},(_,i)=><circle key={i} cx={130+i*80} cy={260+Math.sin(frame/18+i)*65} r={5+(i%3)*2} fill={gold} opacity={.35+.65*pulse}/>)}
-  <path d="M110 260 Q450 20 790 260 Q450 500 110 260Z" fill="none" stroke={gold} strokeWidth="2" strokeDasharray="5 12" strokeDashoffset={-frame}/>
+ if(kind===1||kind===2) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"88%",height:"46%",top:"18%",left:"6%",opacity:.94}}>
+  <defs><linearGradient id="nerve" x1="0" x2="1"><stop offset="0%" stopColor="#D8B66A"/><stop offset="100%" stopColor="#C4D9B8"/></linearGradient></defs>
+  <path d="M450 60 C350 60 300 125 320 205 C335 260 365 270 375 310 L375 475 M450 60 C550 60 600 125 580 205 C565 260 535 270 525 310 L525 475" fill="none" stroke="#F5F0E5" strokeWidth="3" opacity=".48"/>
+  <path d="M450 125 C420 150 420 190 450 215 C480 190 480 150 450 125Z" fill="rgba(216,182,106,.18)" stroke={gold} strokeWidth="3"/>
+  <path d="M450 215 C405 260 405 310 450 340 C495 310 495 260 450 215Z" fill="none" stroke="#C4D9B8" strokeWidth="3" opacity=".7"/>
+  <path d="M450 218 C425 260 425 290 450 320 C475 290 475 260 450 218" fill="none" stroke={gold} strokeWidth="5" strokeLinecap="round"/>
+  <path d="M450 338 C405 350 395 390 420 420 C445 450 485 450 510 420 C535 390 525 350 480 338" fill="none" stroke={gold} strokeWidth="5"/>
+  <path d="M420 365 C455 345 495 365 480 390 C465 415 425 390 440 375 C455 360 485 380 465 400" fill="none" stroke="#C4D9B8" strokeWidth="4"/>
+  <path d="M450 215 C410 250 395 300 420 350 M450 215 C490 250 505 300 480 350" fill="none" stroke="url(#nerve)" strokeWidth="4" strokeDasharray="8 10" strokeDashoffset={-frame*2}/>
+  <circle cx="450" cy="215" r="10" fill={gold} opacity={pulse}/><circle cx="450" cy="350" r="10" fill="#C4D9B8" opacity={pulse}/>
+  <path d="M395 245 L330 245 M505 245 L570 245" stroke={gold} strokeWidth="2" opacity=".65"/>
+  <text x="450" y="95" fill={ivory} fontSize="23" textAnchor="middle" fontFamily="sans-serif">{kind===1?"مغز":"پیام‌رسانی دوطرفه"}</text>
+  <text x="450" y="500" fill={ivory} fontSize="23" textAnchor="middle" fontFamily="sans-serif">{kind===1?"شبکه عصبی روده":"روده"}</text>
+  {Array.from({length:7},(_,i)=><circle key={i} cx={450+Math.sin(frame/10+i)*28} cy={230+i*22} r="4" fill={gold} opacity={pulse}/>)}
  </svg>;
  if(kind===3) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"90%",height:"44%",top:"18%",left:"5%",opacity:.82}}>
   <ellipse cx="450" cy="280" rx="330" ry="190" fill="none" stroke={gold} strokeWidth="2" strokeDasharray="7 13" opacity=".65"/>
