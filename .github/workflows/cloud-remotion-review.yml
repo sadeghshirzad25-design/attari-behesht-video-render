@@ -1,0 +1,183 @@
+name: Cloud Remotion Editorial Review
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: "Unique review ID (letters, numbers, dots, underscores, hyphens)"
+        required: true
+        type: string
+      editorial_profile:
+        description: "Existing editorial composition to render"
+        required: true
+        type: choice
+        options:
+          - general-stock
+          - skincare
+          - gut-brain
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-remotion-review-${{ inputs.project_id }}
+  cancel-in-progress: false
+
+jobs:
+  render-editorial-review:
+    name: Build, render, and validate an editorial reel
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out proposal branch
+        uses: actions/checkout@v4
+
+      - name: Check out pinned Remotion editorial renderer
+        uses: actions/checkout@v4
+        with:
+          ref: be5b0f189b6ddbcd4964e95c7cc2145ae65cec1b
+          path: renderer
+
+      - name: Validate review inputs and select composition
+        id: profile
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+          PROFILE: ${{ inputs.editorial_profile }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$PROJECT_ID" =~ ^[A-Za-z0-9._-]{3,80}$ ]]; then
+            echo "project_id must be 3-80 safe characters."
+            exit 1
+          fi
+          case "$PROFILE" in
+            general-stock)
+              echo "script=create_free_stock_reel.py" >> "$GITHUB_OUTPUT"
+              echo "entry=src/index.tsx" >> "$GITHUB_OUTPUT"
+              echo "composition=AttariReel" >> "$GITHUB_OUTPUT"
+              echo "output=work/free-stock-reel/attari-behesht-remotion.mp4" >> "$GITHUB_OUTPUT"
+              ;;
+            skincare)
+              echo "script=scripts/create_skincare_assets.py" >> "$GITHUB_OUTPUT"
+              echo "entry=src/SkincareRoot.tsx" >> "$GITHUB_OUTPUT"
+              echo "composition=SkincareReel" >> "$GITHUB_OUTPUT"
+              echo "output=work/skincare/attari-behesht-skincare.mp4" >> "$GITHUB_OUTPUT"
+              ;;
+            gut-brain)
+              echo "script=scripts/create_gut_brain_assets.py" >> "$GITHUB_OUTPUT"
+              echo "entry=src/GutBrainRoot.tsx" >> "$GITHUB_OUTPUT"
+              echo "composition=GutBrainReel" >> "$GITHUB_OUTPUT"
+              echo "output=work/gut-brain/attari-behesht-gut-brain.mp4" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Unsupported editorial profile."
+              exit 1
+              ;;
+          esac
+
+      - name: Install FFmpeg, Persian fonts, and Python voice dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install --disable-pip-version-check edge-tts
+
+      - name: Prepare topic footage and Persian narration
+        working-directory: renderer
+        env:
+          SCRIPT: ${{ steps.profile.outputs.script }}
+        run: |
+          set -euo pipefail
+          python "$SCRIPT"
+
+      - name: Stage assets and official logo
+        working-directory: renderer
+        env:
+          PROFILE: ${{ inputs.editorial_profile }}
+        run: |
+          set -euo pipefail
+          mkdir -p public/assets
+          if [[ "$PROFILE" == "general-stock" ]]; then
+            cp work/free-stock-reel/assets/* public/assets/
+          fi
+          test -s public/assets/logo.webp.b64
+          base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
+          test -s public/assets/logo.webp
+
+      - name: Install pinned Remotion dependencies
+        working-directory: renderer
+        run: npm install --no-audit --no-fund
+
+      - name: Render editorial composition
+        working-directory: renderer
+        env:
+          ENTRY: ${{ steps.profile.outputs.entry }}
+          COMPOSITION: ${{ steps.profile.outputs.composition }}
+          OUTPUT: ${{ steps.profile.outputs.output }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$OUTPUT")"
+          npx remotion render "$ENTRY" "$COMPOSITION" "$OUTPUT" --codec=h264 --crf=18
+
+      - name: Validate video, audio, dimensions, and duration
+        working-directory: renderer
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+          OUTPUT: ${{ steps.profile.outputs.output }}
+        run: |
+          set -euo pipefail
+          test -s "$OUTPUT"
+          mkdir -p "work/review/$PROJECT_ID"
+          ffprobe -v error \
+            -show_entries stream=codec_type,codec_name,width,height \
+            -show_entries format=duration \
+            -of json "$OUTPUT" > "work/review/$PROJECT_ID/probe.json"
+          python - "$OUTPUT" "work/review/$PROJECT_ID/probe.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          media, probe = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
+          streams = probe.get("streams", [])
+          video = next((s for s in streams if s.get("codec_type") == "video"), None)
+          audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+          assert video and video.get("codec_name") == "h264", "Expected H.264 video"
+          assert (video.get("width"), video.get("height")) == (1080, 1920), "Expected 1080x1920"
+          assert audio and audio.get("codec_name") == "aac", "Expected AAC narration/audio"
+          duration = float(probe.get("format", {}).get("duration", 0))
+          assert 5 <= duration <= 180, f"Unexpected duration: {duration}"
+          assert media.stat().st_size > 100_000, "Rendered file is unexpectedly small"
+          print(f"PASS: H.264/AAC, 1080x1920, {duration:.2f}s, {media.stat().st_size} bytes")
+          PY
+          cp "$OUTPUT" "work/review/$PROJECT_ID/review.mp4"
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "work/review/$PROJECT_ID/review.mp4" \
+            -vf "fps=1/5,scale=270:480,tile=2x4" \
+            -frames:v 1 "work/review/$PROJECT_ID/contact-sheet.jpg"
+          test -s "work/review/$PROJECT_ID/contact-sheet.jpg"
+
+      - name: Collect script and media attribution
+        working-directory: renderer
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+          PROFILE: ${{ inputs.editorial_profile }}
+        run: |
+          set -euo pipefail
+          DEST="work/review/$PROJECT_ID"
+          if [[ "$PROFILE" == "skincare" ]]; then
+            cp work/skincare/ATTRIBUTION.json "$DEST/"
+            cp work/skincare/SCRIPT-fa.json "$DEST/"
+            cp work/skincare/timing.json "$DEST/"
+          elif [[ "$PROFILE" == "gut-brain" ]]; then
+            cp work/gut-brain/ATTRIBUTION.json "$DEST/"
+            cp work/gut-brain/SCRIPT-fa.json "$DEST/"
+            cp work/gut-brain/timing.json "$DEST/"
+          else
+            cp work/free-stock-reel/ATTRIBUTION.json "$DEST/"
+            cp work/free-stock-reel/job.json "$DEST/"
+          fi
+          printf '%s\n' "profile=$PROFILE" "review_only=true" "publishing_enabled=false" > "$DEST/REVIEW_STATUS.txt"
+
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-${{ inputs.project_id }}-remotion-review
+          path: renderer/work/review/${{ inputs.project_id }}/
+          if-no-files-found: error
+          retention-days: 14
