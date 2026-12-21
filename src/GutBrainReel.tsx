@@ -14,10 +14,23 @@ const scenes=[
 
 const Signal:React.FC<{frame:number;kind:number}>=({frame,kind})=>{
  const pulse=0.35+0.65*(0.5+0.5*Math.sin(frame/13));
- if(kind===0||kind===4) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"88%",height:"42%",top:"22%",left:"6%",opacity:.78}}>
+ if(kind===0) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"88%",height:"42%",top:"22%",left:"6%",opacity:.78}}>
   <path d="M130 350 C240 80 420 80 500 260 S700 470 790 160" fill="none" stroke={gold} strokeWidth="3" strokeDasharray="10 13" strokeDashoffset={-frame*2.2}/>
   <circle cx={130+frame%560} cy={260+Math.sin(frame/10)*90} r="12" fill={gold} opacity={pulse}/>
   <circle cx="500" cy="260" r="62" fill="none" stroke={gold} strokeWidth="2" opacity={pulse}/>
+ </svg>;
+ if(kind===4) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"92%",height:"48%",top:"18%",left:"4%",opacity:.98}}>
+  <defs><radialGradient id="stressGlow"><stop offset="0%" stopColor="#D8B66A" stopOpacity=".24"/><stop offset="100%" stopColor="#D8B66A" stopOpacity="0"/></radialGradient></defs>
+  <ellipse cx="450" cy="280" rx="350" ry="220" fill="url(#stressGlow)"/>
+  <path d="M205 205 C175 155 210 95 275 105 C300 55 390 75 395 140 C435 185 390 245 330 240 C285 270 225 250 205 205Z" fill="rgba(216,182,106,.16)" stroke={gold} strokeWidth="4"/>
+  <path d="M250 155 Q280 115 315 155 Q350 115 375 165 M250 195 Q310 165 370 195" fill="none" stroke={ivory} strokeWidth="4" strokeLinecap="round"/>
+  <path d="M530 320 C520 270 570 245 610 270 C650 245 700 270 690 325 C680 390 620 425 610 430 C595 420 540 385 530 320Z" fill="rgba(196,217,184,.12)" stroke="#C4D9B8" strokeWidth="4"/>
+  <path d="M555 315 Q610 285 665 315 M555 345 Q610 315 665 345 M570 375 Q610 350 650 375" fill="none" stroke={gold} strokeWidth="4" strokeLinecap="round"/>
+  <path d="M400 180 C470 150 500 210 535 265 M535 265 C505 315 475 360 410 365" fill="none" stroke={gold} strokeWidth="5" strokeDasharray="11 12" strokeDashoffset={-frame*2}/>
+  <path d="M520 245 l20 20 -28 3 M425 340 l-18 25 29 1" fill="none" stroke={ivory} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+  <circle cx="450" cy="220" r="10" fill={gold} opacity={pulse}/><circle cx="470" cy="330" r="10" fill="#C4D9B8" opacity={pulse}/>
+  <text x="300" y="300" fill={ivory} fontSize="27" textAnchor="middle" fontFamily="sans-serif">مغز</text>
+  <text x="610" y="485" fill={ivory} fontSize="27" textAnchor="middle" fontFamily="sans-serif">گوارش</text>
  </svg>;
  if(kind===1) return <svg viewBox="0 0 900 560" style={{position:"absolute",width:"92%",height:"46%",top:"18%",left:"4%",opacity:.98}}>
   <defs><radialGradient id="plexusGlow"><stop offset="0%" stopColor="#D8B66A" stopOpacity=".25"/><stop offset="100%" stopColor="#D8B66A" stopOpacity="0"/></radialGradient></defs>
@@ -60,7 +73,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  return <AbsoluteFill style={{background:deep,overflow:"hidden"}}>
   <OffthreadVideo src={staticFile("assets/"+item.file)} muted startFrom={0} style={{width:"100%",height:"100%",objectFit:"cover",transform:"scale("+zoom+")",filter:"saturate(1.08) contrast(1.08)"}}/>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(3,10,7,.42),rgba(3,10,7,.08) 34%,rgba(3,10,7,.92) 100%)"}}/>
-  {([1,2,3].includes(item.kind))&&<AbsoluteFill style={{background:"rgba(3,10,7,.76)"}}/>}\n  <AbsoluteFill style={{background:"radial-gradient(ellipse at 52% 42%,rgba(216,182,106,.16),transparent 58%)"}}/>
+  {([1,2,3,4].includes(item.kind))&&<AbsoluteFill style={{background:item.kind===4?"rgba(3,10,7,.94)":"rgba(3,10,7,.76)"}}/>}\n  <AbsoluteFill style={{background:"radial-gradient(ellipse at 52% 42%,rgba(216,182,106,.16),transparent 58%)"}}/>
   <Signal frame={frame} kind={item.kind}/>
   <div style={{position:"absolute",top:62,right:68,opacity:.98}}>
    <Img src={staticFile("assets/logo.webp")} style={{width:index===5?142:94,height:index===5?142:94,objectFit:"contain",filter:"drop-shadow(0 8px 24px rgba(0,0,0,.45))"}}/>
