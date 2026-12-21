@@ -112,3 +112,18 @@ The first implementation should only accept a prepared manifest and render it. R
 - Google Drive upload and Zernio handoff are not yet part of the inspected workflows.
 - Existing workflow-specific asset scripts need review before extracting shared components.
 - A cloud workflow can remove local rendering work, but cannot guarantee fully autonomous media generation until provider access, quotas, licensing, and API reliability are confirmed.
+
+
+## Phase A implementation status
+
+A first manual-only workflow has been added at `.github/workflows/cloud-reel-review.yml` on the proposal branch.
+
+It:
+- Accepts a project ID and repository-relative manifest path.
+- Rejects unsafe IDs and path traversal.
+- Requires 3–24 scenes, narration audio, Persian ASS captions, and a logo path.
+- Uses the existing `render.py` renderer on a GitHub-hosted runner.
+- Validates H.264/AAC, 1080x1920, duration, and non-empty output.
+- Creates a contact sheet and uploads a 14-day review artifact.
+
+This workflow is intentionally not auto-triggered and has not been run against a real project manifest yet. It requires the manifest and all referenced assets to exist in the repository checkout. Drive and Zernio are not connected in this phase.
