@@ -130,9 +130,9 @@ jobs:
           import urllib.request, subprocess, json
           assets = Path("public/assets")
           replacements = [
-              ("gut-brain-brain.mp4", 34913063, "https://www.pexels.com/video/glowing-abstract-neural-network-animation-34913063/"),
+              ("gut-brain-brain.mp4", 18388881, "https://www.pexels.com/video/a-brain-with-a-pink-glow-in-the-dark-background-18388881/"),
               ("gut-brain-body.mp4", 5839080, "https://www.pexels.com/video/video-of-cutout-a-man-have-bacteria-in-the-stomach-5839080/"),
-              ("gut-brain-microbiome.mp4", 5839007, "https://www.pexels.com/video/animation-of-microorganisms-5839007/")
+              ("gut-brain-microbiome.mp4", 34912747, "https://www.pexels.com/video/glowing-green-microorganisms-in-motion-34912747/")
           ]
           for filename, ident, page in replacements:
               raw = Path("/tmp") / (str(ident)+".mp4")
