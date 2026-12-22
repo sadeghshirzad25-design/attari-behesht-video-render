@@ -131,7 +131,8 @@ jobs:
           assets = Path("public/assets")
           replacements = [
               ("gut-brain-brain.mp4", 41749516, "https://www.pexels.com/video/futuristic-digital-brain-visualization-loop-41749516/"),
-              ("gut-brain-body.mp4", 5575580, "https://www.pexels.com/video/video-of-a-human-anatomy-model-5575580/")
+              ("gut-brain-body.mp4", 5575580, "https://www.pexels.com/video/video-of-a-human-anatomy-model-5575580/"),
+              ("gut-brain-microbiome.mp4", 5839080, "https://www.pexels.com/video/video-of-cutout-a-man-have-bacteria-in-the-stomach-5839080/")
           ]
           for filename, ident, page in replacements:
               raw = Path("/tmp") / (str(ident)+".mp4")
@@ -143,7 +144,7 @@ jobs:
               subprocess.run(["ffmpeg","-y","-loglevel","error","-stream_loop","-1","-i",str(raw),"-t","16","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p","-an","-c:v","libx264","-preset","veryfast","-crf","19",str(assets/filename)],check=True)
           p=Path("work/gut-brain/ATTRIBUTION.json")
           data=json.loads(p.read_text())
-          for i,(_,ident,page) in zip([1,2],replacements):
+          for i,(_,ident,page) in zip([1,2,3],replacements):
               data["footage"][i]={"source":"Pexels","source_page":page,"license":"Pexels License; source retained for project records"}
           p.write_text(json.dumps(data,ensure_ascii=False,indent=2))
           PY
@@ -157,7 +158,7 @@ jobs:
           p = Path("src/GutBrainReel.tsx")
           s = p.read_text()
           replacements = [
-              ('"rgba(3,10,7,.94)":"rgba(3,10,7,.76)"', '"rgba(3,10,7,.35)":"rgba(3,10,7,.25)"'),
+              ('"rgba(3,10,7,.94)":"rgba(3,10,7,.76)"', '"rgba(3,10,7,.10)":"rgba(3,10,7,.06)"'),
               ('width:index===5?142:94,height:index===5?142:94', 'width:index===5?220:160,height:index===5?220:160'),
               ('fontSize:26,lineHeight:1.72', 'fontSize:34,lineHeight:1.6'),
               ('fontSize:20,direction:', 'fontSize:28,direction:'),
@@ -180,8 +181,8 @@ jobs:
           s = p.read_text()
           old = '<Signal frame={frame} kind={item.kind}/>'
           assert old in s
-          s = s.replace(old, '<div style={{position:"absolute",inset:0,opacity:.16,pointerEvents:"none"}}><Signal frame={frame} kind={item.kind}/></div>')
-          s = s.replace('item.kind===4?"rgba(3,10,7,.35)":"rgba(3,10,7,.25)"', 'item.kind===4?"rgba(3,10,7,.12)":"rgba(3,10,7,.08)"')
+          s = s.replace(old, '<div style={{position:"absolute",inset:0,opacity:.055,pointerEvents:"none"}}><Signal frame={frame} kind={item.kind}/></div>')
+          s = s.replace('item.kind===4?"rgba(3,10,7,.06)":"rgba(3,10,7,.03)"', 'item.kind===4?"rgba(3,10,7,.12)":"rgba(3,10,7,.08)"')
           s = s.replace('fontWeight:900}}>عطاری بهشت', 'fontWeight:900,fontSize:38}}>عطاری بهشت')
           s = s.replace('width:index===5?220:160,height:index===5?220:160', 'width:index===5?250:185,height:index===5?250:185')
           p.write_text(s)
