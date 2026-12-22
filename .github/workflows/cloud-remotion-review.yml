@@ -40,7 +40,7 @@ jobs:
       - name: Check out pinned Remotion editorial renderer
         uses: actions/checkout@v4
         with:
-          ref: 96b56c05c38463581beb682ebd6595ce8a9c3b45
+          ref: df995560cf89631b48318824e3a7f435c1194903
           path: renderer
 
       - name: Validate review inputs and select composition
