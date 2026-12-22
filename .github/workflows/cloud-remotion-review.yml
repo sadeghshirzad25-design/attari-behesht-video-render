@@ -130,9 +130,9 @@ jobs:
           import urllib.request, subprocess, json
           assets = Path("public/assets")
           replacements = [
-              ("gut-brain-brain.mp4", 18388881, "https://www.pexels.com/video/a-brain-with-a-pink-glow-in-the-dark-background-18388881/"),
-              ("gut-brain-body.mp4", 5575580, "https://www.pexels.com/video/video-of-a-human-anatomy-model-5575580/"),
-              ("gut-brain-microbiome.mp4", 8739082, "https://www.pexels.com/video/footage-of-microscopic-organisms-8739082/")
+              ("gut-brain-brain.mp4", 41749516, "https://www.pexels.com/video/futuristic-digital-brain-visualization-loop-41749516/"),
+              ("gut-brain-body.mp4", 8108920, "https://www.pexels.com/video/an-anatomical-model-of-the-human-torso-8108920/"),
+              ("gut-brain-microbiome.mp4", 5838993, "https://www.pexels.com/video/an-animation-of-microscopic-organisms-5838993/")
           ]
           for filename, ident, page in replacements:
               raw = Path("/tmp") / (str(ident)+".mp4")
@@ -141,7 +141,7 @@ jobs:
                   import shutil
                   shutil.copyfileobj(res,out)
               assert raw.stat().st_size > 80000
-              subprocess.run(["ffmpeg","-y","-loglevel","error","-stream_loop","-1","-i",str(raw),"-t","16","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p","-an","-c:v","libx264","-preset","veryfast","-crf","19",str(assets/filename)],check=True)
+              subprocess.run(["ffmpeg","-y","-loglevel","error","-stream_loop","-1","-i",str(raw),"-t","16","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,eq=brightness=0.055:contrast=1.06:saturation=1.12,format=yuv420p","-an","-c:v","libx264","-preset","veryfast","-crf","19",str(assets/filename)],check=True)
           p=Path("work/gut-brain/ATTRIBUTION.json")
           data=json.loads(p.read_text())
           for i,(_,ident,page) in zip([1,2,3],replacements):
@@ -163,7 +163,7 @@ jobs:
               ('width:index===5?142:94,height:index===5?142:94', 'width:index===5?250:190,height:index===5?250:190'),
               ('fontSize:26,lineHeight:1.72', 'fontSize:34,lineHeight:1.6'),
               ('fontSize:20,direction:', 'fontSize:28,direction:'),
-              ('fontSize:18}}>@attaribehesht.ir', 'fontSize:23}}>@attaribehesht.ir'),
+              ('fontSize:18}}>@attaribehesht.ir', 'fontSize:26}}>@attaribehesht.ir'),
           ]
           for old, new in replacements:
               if old not in s:
@@ -184,7 +184,7 @@ jobs:
           assert old in s
           s = s.replace(old, '<div style={{position:"absolute",inset:0,opacity:.055,pointerEvents:"none"}}><Signal frame={frame} kind={item.kind}/></div>')
           s = s.replace('item.kind===4?"rgba(3,10,7,.06)":"rgba(3,10,7,.03)"', 'item.kind===4?"rgba(3,10,7,.12)":"rgba(3,10,7,.08)"')
-          s = s.replace('fontWeight:900}}>عطاری بهشت', 'fontWeight:900,fontSize:38}}>عطاری بهشت')
+          s = s.replace('fontWeight:900}}>عطاری بهشت', 'fontWeight:900,fontSize:44}}>عطاری بهشت')
           s = s.replace('width:index===5?220:160,height:index===5?220:160', 'width:index===5?250:185,height:index===5?250:185')
           p.write_text(s)
           PY
