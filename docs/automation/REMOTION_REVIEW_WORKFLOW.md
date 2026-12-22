@@ -28,4 +28,4 @@ This workflow is the higher-fidelity editorial route alongside the generic manif
 - `project_id`: unique safe ID for the review artifact.
 - `editorial_profile`: one of the three existing compositions.
 
-The renderer revision is pinned to the `liver-editorial-pipeline` commit `96b56c05c38463581beb682ebd6595ce8a9c3b45` for reproducibility. Updating the Remotion renderer requires a deliberate review and a corresponding pin update here.
+The renderer revision is pinned to the `liver-editorial-pipeline` commit `df995560cf89631b48318824e3a7f435c1194903` for reproducibility. Updating the Remotion renderer requires a deliberate review and a corresponding pin update here.
