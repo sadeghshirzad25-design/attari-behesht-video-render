@@ -239,6 +239,51 @@ jobs:
             -frames:v 1 "work/review/$PROJECT_ID/contact-sheet.jpg"
           test -s "work/review/$PROJECT_ID/contact-sheet.jpg"
 
+      - name: Create branded Persian reel cover
+        if: env.EDITORIAL_PROFILE == 'gut-brain'
+        working-directory: renderer
+        env:
+          PROJECT_ID: ${{ env.PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+          from pathlib import Path
+          import subprocess
+          dest=Path("work/review")/__import__("os").environ["PROJECT_ID"]
+          dest.mkdir(parents=True,exist_ok=True)
+          frame=dest/"cover-frame.jpg"
+          subprocess.run(["ffmpeg","-y","-loglevel","error","-ss","12","-i",str(dest/"review.mp4"),"-frames:v","1",str(frame)],check=True)
+          im=Image.open(frame).convert("RGB").resize((1080,1920),Image.Resampling.LANCZOS)
+          overlay=Image.new("RGBA",im.size,(0,0,0,0))
+          pix=overlay.load()
+          for y in range(1920):
+              a=int(30+190*(y/1919)**1.7)
+              for x in range(1080): pix[x,y]=(7,19,13,a)
+          im=Image.alpha_composite(im.convert("RGBA"),overlay).convert("RGB")
+          draw=ImageDraw.Draw(im)
+          font_path="/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf"
+          regular_path="/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf"
+          title=ImageFont.truetype(font_path,78)
+          sub=ImageFont.truetype(regular_path,40)
+          brand=ImageFont.truetype(font_path,46)
+          gold=(216,182,106); cream=(245,240,229)
+          logo=Image.open("public/assets/logo.webp").convert("RGBA")
+          logo.thumbnail((230,230),Image.Resampling.LANCZOS)
+          im.paste(logo,(1080-76-logo.width,92),logo)
+          draw=ImageDraw.Draw(im)
+          draw.rounded_rectangle((76,1130,1004,1645),radius=34,fill=(7,19,13,170),outline=(216,182,106,120),width=2)
+          draw.text((950,1210),"ارتباط روده و مغز",font=title,fill=cream,anchor="ra",direction="rtl",language="fa",stroke_width=1,stroke_fill=(0,0,0))
+          draw.line((480,1345,950,1345),fill=gold,width=5)
+          draw.text((950,1405),"چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟",font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
+          draw.text((950,1555),"عطاری بهشت",font=brand,fill=gold,anchor="ra",direction="rtl",language="fa")
+          draw.text((950,1620),"@attaribehesht.ir",font=ImageFont.truetype(regular_path,27),fill=cream,anchor="ra")
+          im.save(dest/"cover.jpg",quality=95,optimize=True)
+          frame.unlink(missing_ok=True)
+          PY
+          test -s "work/review/$PROJECT_ID/cover.jpg"
+
       - name: Collect script and media attribution
         working-directory: renderer
         env:
