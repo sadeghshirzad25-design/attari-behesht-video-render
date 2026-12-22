@@ -1,11 +1,6 @@
 name: Cloud Remotion Editorial Review
 
 on:
-  push:
-    branches:
-      - automation/cloud-reel-pipeline-proposal
-    paths:
-      - .github/workflows/cloud-remotion-review.yml
   workflow_dispatch:
     inputs:
       project_id:
