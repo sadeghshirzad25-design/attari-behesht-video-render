@@ -279,6 +279,12 @@ jobs:
           draw.text((950,1405),"چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟",font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
           draw.text((950,1555),"عطاری بهشت",font=brand,fill=gold,anchor="ra",direction="rtl",language="fa")
           draw.text((950,1620),"@attaribehesht.ir",font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",29),fill=cream,anchor="ra")
+          draw=ImageDraw.Draw(im)
+          draw.rectangle((0,1660,1080,1920),fill=(7,19,13))
+          footer_brand=ImageFont.truetype(font_path,40)
+          footer_handle=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",27)
+          draw.text((540,1750),"عطاری بهشت",font=footer_brand,fill=gold,anchor="mm",direction="rtl",language="fa")
+          draw.text((540,1825),"@attaribehesht.ir",font=footer_handle,fill=cream,anchor="mm")
           im.save(dest/"cover.jpg",quality=95,optimize=True)
           frame.unlink(missing_ok=True)
           PY
