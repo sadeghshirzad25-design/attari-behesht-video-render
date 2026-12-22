@@ -132,7 +132,7 @@ jobs:
           replacements = [
               ("gut-brain-brain.mp4", 41749516, "https://www.pexels.com/video/futuristic-digital-brain-visualization-loop-41749516/"),
               ("gut-brain-body.mp4", 8108920, "https://www.pexels.com/video/an-anatomical-model-of-the-human-torso-8108920/"),
-              ("gut-brain-microbiome.mp4", 5838993, "https://www.pexels.com/video/an-animation-of-microscopic-organisms-5838993/")
+              ("gut-brain-microbiome.mp4", 35421222, "https://www.pexels.com/video/vibrant-pink-bacteria-animation-in-petri-dish-35421222/")
           ]
           for filename, ident, page in replacements:
               raw = Path("/tmp") / (str(ident)+".mp4")
@@ -254,7 +254,7 @@ jobs:
           dest=Path("work/review")/__import__("os").environ["PROJECT_ID"]
           dest.mkdir(parents=True,exist_ok=True)
           frame=dest/"cover-frame.jpg"
-          subprocess.run(["ffmpeg","-y","-loglevel","error","-ss","12","-i",str(dest/"review.mp4"),"-frames:v","1",str(frame)],check=True)
+          subprocess.run(["ffmpeg","-y","-loglevel","error","-ss","3","-i",str(dest/"review.mp4"),"-frames:v","1",str(frame)],check=True)
           im=Image.open(frame).convert("RGB").resize((1080,1920),Image.Resampling.LANCZOS)
           overlay=Image.new("RGBA",im.size,(0,0,0,0))
           pix=overlay.load()
@@ -278,7 +278,7 @@ jobs:
           draw.line((480,1345,950,1345),fill=gold,width=5)
           draw.text((950,1405),"چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟",font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
           draw.text((950,1555),"عطاری بهشت",font=brand,fill=gold,anchor="ra",direction="rtl",language="fa")
-          draw.text((950,1620),"@attaribehesht.ir",font=ImageFont.truetype(regular_path,27),fill=cream,anchor="ra")
+          draw.text((950,1620),"@attaribehesht.ir",font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",29),fill=cream,anchor="ra")
           im.save(dest/"cover.jpg",quality=95,optimize=True)
           frame.unlink(missing_ok=True)
           PY
