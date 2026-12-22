@@ -123,12 +123,20 @@ jobs:
           base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
           test -s public/assets/logo.webp
 
+      - name: Check out liver composition source
+        if: env.EDITORIAL_PROFILE == 'liver'
+        uses: actions/checkout@v4
+        with:
+          repository: sadeghshirzad25-design/attari-behesht-video-render
+          ref: liver-editorial-pipeline
+          path: liver-src
+
       - name: Stage dedicated liver Remotion composition
         if: env.EDITORIAL_PROFILE == 'liver'
         working-directory: renderer
         run: |
           set -euo pipefail
-          cp ../src/LiverReel.tsx src/LiverReel.tsx
+          cp ../liver-src/src/LiverReel.tsx src/LiverReel.tsx
           cp ../src/LiverRoot.tsx src/LiverRoot.tsx
           test -s src/LiverReel.tsx
           test -s src/LiverRoot.tsx
