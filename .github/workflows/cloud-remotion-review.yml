@@ -75,7 +75,7 @@ jobs:
               ;;
             liver)
               echo "script=scripts/create_liver_assets.py" >> "$GITHUB_OUTPUT"
-              echo "entry=src/index.tsx" >> "$GITHUB_OUTPUT"
+              echo "entry=src/LiverRoot.tsx" >> "$GITHUB_OUTPUT"
               echo "composition=LiverReel" >> "$GITHUB_OUTPUT"
               echo "output=work/liver/attari-behesht-liver.mp4" >> "$GITHUB_OUTPUT"
               ;;
@@ -122,6 +122,16 @@ jobs:
           test -s public/assets/logo.webp.b64
           base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
           test -s public/assets/logo.webp
+
+      - name: Stage dedicated liver Remotion composition
+        if: env.EDITORIAL_PROFILE == 'liver'
+        working-directory: renderer
+        run: |
+          set -euo pipefail
+          cp ../src/LiverReel.tsx src/LiverReel.tsx
+          cp ../src/LiverRoot.tsx src/LiverRoot.tsx
+          test -s src/LiverReel.tsx
+          test -s src/LiverRoot.tsx
 
       - name: Replace weak editorial footage for review
         if: env.EDITORIAL_PROFILE == 'gut-brain'
