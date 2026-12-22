@@ -130,9 +130,9 @@ jobs:
           import urllib.request, subprocess, json
           assets = Path("public/assets")
           replacements = [
-              ("gut-brain-brain.mp4", 41749516, "https://www.pexels.com/video/futuristic-digital-brain-visualization-loop-41749516/"),
-              ("gut-brain-body.mp4", 8108920, "https://www.pexels.com/video/an-anatomical-model-of-the-human-torso-8108920/"),
-              ("gut-brain-microbiome.mp4", 35421222, "https://www.pexels.com/video/vibrant-pink-bacteria-animation-in-petri-dish-35421222/")
+              ("gut-brain-brain.mp4", 34913063, "https://www.pexels.com/video/glowing-abstract-neural-network-animation-34913063/"),
+              ("gut-brain-body.mp4", 5839080, "https://www.pexels.com/video/video-of-cutout-a-man-have-bacteria-in-the-stomach-5839080/"),
+              ("gut-brain-microbiome.mp4", 5839007, "https://www.pexels.com/video/animation-of-microorganisms-5839007/")
           ]
           for filename, ident, page in replacements:
               raw = Path("/tmp") / (str(ident)+".mp4")
@@ -273,14 +273,14 @@ jobs:
           logo.thumbnail((230,230),Image.Resampling.LANCZOS)
           im.paste(logo,(1080-76-logo.width,92),logo)
           draw=ImageDraw.Draw(im)
-          draw.rounded_rectangle((76,1130,1004,1645),radius=34,fill=(7,19,13),outline=(216,182,106),width=2)
+          draw.rounded_rectangle((76,1130,1004,1515),radius=34,fill=(7,19,13),outline=(216,182,106),width=2)
           draw.text((950,1210),"ارتباط روده و مغز",font=title,fill=cream,anchor="ra",direction="rtl",language="fa",stroke_width=1,stroke_fill=(0,0,0))
           draw.line((480,1345,950,1345),fill=gold,width=5)
           draw.text((950,1405),"چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟",font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
           draw.text((950,1555),"عطاری بهشت",font=brand,fill=gold,anchor="ra",direction="rtl",language="fa")
           draw.text((950,1620),"@attaribehesht.ir",font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",29),fill=cream,anchor="ra")
           draw=ImageDraw.Draw(im)
-          draw.rectangle((0,1660,1080,1920),fill=(7,19,13))
+          draw.rectangle((0,1535,1080,1920),fill=(7,19,13))
           footer_brand=ImageFont.truetype(font_path,40)
           footer_handle=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",27)
           draw.text((540,1750),"عطاری بهشت",font=footer_brand,fill=gold,anchor="mm",direction="rtl",language="fa")
