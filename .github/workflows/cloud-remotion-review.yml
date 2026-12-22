@@ -121,6 +121,33 @@ jobs:
           base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
           test -s public/assets/logo.webp
 
+      - name: Replace weak editorial footage for review
+        if: env.EDITORIAL_PROFILE == 'gut-brain'
+        working-directory: renderer
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import urllib.request, subprocess, json
+          assets = Path("public/assets")
+          replacements = [
+              ("gut-brain-brain.mp4", 41749516, "https://www.pexels.com/video/futuristic-digital-brain-visualization-loop-41749516/"),
+              ("gut-brain-body.mp4", 5575580, "https://www.pexels.com/video/video-of-a-human-anatomy-model-5575580/")
+          ]
+          for filename, ident, page in replacements:
+              raw = Path("/tmp") / (str(ident)+".mp4")
+              req = urllib.request.Request(f"https://www.pexels.com/download/video/{ident}/", headers={"User-Agent":"Mozilla/5.0","Referer":page})
+              with urllib.request.urlopen(req,timeout=120) as res, raw.open("wb") as out:
+                  import shutil
+                  shutil.copyfileobj(res,out)
+              assert raw.stat().st_size > 80000
+              subprocess.run(["ffmpeg","-y","-loglevel","error","-stream_loop","-1","-i",str(raw),"-t","16","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,format=yuv420p","-an","-c:v","libx264","-preset","veryfast","-crf","19",str(assets/filename)],check=True)
+          p=Path("work/gut-brain/ATTRIBUTION.json")
+          data=json.loads(p.read_text())
+          for i,(_,ident,page) in zip([1,2],replacements):
+              data["footage"][i]={"source":"Pexels","source_page":page,"license":"Pexels License; source retained for project records"}
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2))
+          PY
+
       - name: Improve gut-brain visual review
         if: env.EDITORIAL_PROFILE == 'gut-brain'
         working-directory: renderer
