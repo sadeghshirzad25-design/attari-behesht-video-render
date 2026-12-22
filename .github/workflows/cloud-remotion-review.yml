@@ -20,6 +20,7 @@ on:
           - general-stock
           - skincare
           - gut-brain
+          - liver
 
 permissions:
   contents: read
@@ -44,7 +45,7 @@ jobs:
       - name: Check out pinned Remotion editorial renderer
         uses: actions/checkout@v4
         with:
-          ref: be5b0f189b6ddbcd4964e95c7cc2145ae65cec1b
+          ref: 96b56c05c38463581beb682ebd6595ce8a9c3b45
           path: renderer
 
       - name: Validate review inputs and select composition
@@ -76,6 +77,12 @@ jobs:
               echo "entry=src/GutBrainRoot.tsx" >> "$GITHUB_OUTPUT"
               echo "composition=GutBrainReel" >> "$GITHUB_OUTPUT"
               echo "output=work/gut-brain/attari-behesht-gut-brain.mp4" >> "$GITHUB_OUTPUT"
+              ;;
+            liver)
+              echo "script=scripts/create_liver_assets.py" >> "$GITHUB_OUTPUT"
+              echo "entry=src/index.tsx" >> "$GITHUB_OUTPUT"
+              echo "composition=LiverReel" >> "$GITHUB_OUTPUT"
+              echo "output=work/liver/attari-behesht-liver.mp4" >> "$GITHUB_OUTPUT"
               ;;
             *)
               echo "Unsupported editorial profile."
@@ -240,10 +247,11 @@ jobs:
           test -s "work/review/$PROJECT_ID/contact-sheet.jpg"
 
       - name: Create branded Persian reel cover
-        if: env.EDITORIAL_PROFILE == 'gut-brain'
+        if: env.EDITORIAL_PROFILE == 'gut-brain' || env.EDITORIAL_PROFILE == 'liver'
         working-directory: renderer
         env:
           PROJECT_ID: ${{ env.PROJECT_ID }}
+          PROFILE: ${{ env.EDITORIAL_PROFILE }}
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check pillow
@@ -273,9 +281,12 @@ jobs:
           im.paste(logo,(1080-76-logo.width,92),logo)
           draw=ImageDraw.Draw(im)
           draw.rounded_rectangle((76,1130,1004,1515),radius=34,fill=(7,19,13),outline=(216,182,106),width=2)
-          draw.text((950,1210),"ارتباط روده و مغز",font=title,fill=cream,anchor="ra",direction="rtl",language="fa",stroke_width=1,stroke_fill=(0,0,0))
+          profile=__import__("os").environ.get("PROFILE","")
+          cover_title="کبد؛ پالایشگاه شگفت‌انگیز بدن" if profile=="liver" else "ارتباط روده و مغز"
+          cover_sub="چطور کبد مواد را پردازش می‌کند؟" if profile=="liver" else "چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟"
+          draw.text((950,1210),cover_title,font=title,fill=cream,anchor="ra",direction="rtl",language="fa",stroke_width=1,stroke_fill=(0,0,0))
           draw.line((480,1345,950,1345),fill=gold,width=5)
-          draw.text((950,1405),"چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟",font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
+          draw.text((950,1405),cover_sub,font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
           draw=ImageDraw.Draw(im)
           draw.rectangle((0,1535,1080,1920),fill=(7,19,13))
           footer_brand=ImageFont.truetype(font_path,40)
@@ -303,6 +314,10 @@ jobs:
             cp work/gut-brain/ATTRIBUTION.json "$DEST/"
             cp work/gut-brain/SCRIPT-fa.json "$DEST/"
             cp work/gut-brain/timing.json "$DEST/"
+          elif [[ "$PROFILE" == "liver" ]]; then
+            cp work/liver/ATTRIBUTION.json "$DEST/"
+            cp work/liver/SCRIPT-fa.json "$DEST/"
+            cp work/liver/timing.json "$DEST/"
           else
             cp work/free-stock-reel/ATTRIBUTION.json "$DEST/"
             cp work/free-stock-reel/job.json "$DEST/"
