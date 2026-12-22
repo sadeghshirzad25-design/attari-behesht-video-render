@@ -17,7 +17,7 @@ import {SleepWakefulnessReel} from "./SleepWakefulnessReel";
 import {NutritionReel} from "./NutritionReel";
 import {NUTRITION_DURATIONS} from "./nutrition-timing";
 import {SLEEP_WAKE_DURATIONS} from "./sleep-wakefulness-timing";
-import {LiverReel,LIVER_TOTAL_FRAMES} from "./LiverReel";
+import {LiverReel} from "./LiverReel";
 import {LIVER_DURATIONS} from "./liver-timing";
 const RemotionRoot:React.FC=()=> <>
   <Composition id="AttariReel" component={AttariReel} durationInFrames={720} fps={30} width={1080} height={1920}/>
