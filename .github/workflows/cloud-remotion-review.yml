@@ -267,7 +267,6 @@ jobs:
           regular_path="/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf"
           title=ImageFont.truetype(font_path,78)
           sub=ImageFont.truetype(regular_path,40)
-          brand=ImageFont.truetype(font_path,46)
           gold=(216,182,106); cream=(245,240,229)
           logo=Image.open("public/assets/logo.webp").convert("RGBA")
           logo.thumbnail((230,230),Image.Resampling.LANCZOS)
@@ -277,8 +276,6 @@ jobs:
           draw.text((950,1210),"ارتباط روده و مغز",font=title,fill=cream,anchor="ra",direction="rtl",language="fa",stroke_width=1,stroke_fill=(0,0,0))
           draw.line((480,1345,950,1345),fill=gold,width=5)
           draw.text((950,1405),"چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟",font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
-          draw.text((950,1555),"عطاری بهشت",font=brand,fill=gold,anchor="ra",direction="rtl",language="fa")
-          draw.text((950,1620),"@attaribehesht.ir",font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",29),fill=cream,anchor="ra")
           draw=ImageDraw.Draw(im)
           draw.rectangle((0,1535,1080,1920),fill=(7,19,13))
           footer_brand=ImageFont.truetype(font_path,40)
