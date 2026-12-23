@@ -99,7 +99,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}>=({item,index})=>
   <div style={{position:"absolute",inset:0,transform:`scale(${zoom})`}}><Art kind={item.kind} f={f}/></div>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,13,8,.24),rgba(4,13,8,0) 34%,rgba(4,13,8,.15) 57%,rgba(4,13,8,.94) 100%)"}}/>
   <div style={{position:"absolute",top:70,right:70,zIndex:4}}><img src={staticFile("assets/logo.webp")} style={{width:96,height:96,objectFit:"contain",filter:"drop-shadow(0 5px 20px rgba(0,0,0,.4))"}}/></div>
-  <div style={{position:"absolute",left:82,right:82,bottom:260,...rtl,opacity,transform:`translateY(${drift}px)`}}>
+  <div style={{position:"absolute",left:82,right:82,bottom:465,...rtl,opacity,transform:`translateY(${drift}px)`}}>
    <div style={{color:C.gold,fontSize:21,fontWeight:800,marginBottom:20}}>{item.tag}</div>
    <div style={{fontSize:item.kind===0?68:76,lineHeight:1.48,fontWeight:900,color:C.cream,textShadow:"0 5px 24px rgba(0,0,0,.5)"}}>{item.title}</div>
    <div style={{marginTop:16,fontSize:30,lineHeight:1.8,color:"rgba(247,241,229,.94)",fontWeight:500}}>{item.sub}</div>
