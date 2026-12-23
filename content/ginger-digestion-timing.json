@@ -1,0 +1,71 @@
+{
+  "id": "GINGER-DIGESTION-231226-01",
+  "title": "زنجبیل؛ از تهوع تا گوارش",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "target_duration_seconds": 62,
+  "scenes": [
+    {
+      "id": "hook",
+      "start": 0,
+      "end": 7,
+      "speaker": "Farid",
+      "visual": "ginger_macro_matchcut_stomach",
+      "on_screen": "زنجبیل؛ واقعاً چه کمکی به معده می‌کند؟"
+    },
+    {
+      "id": "traditional_use",
+      "start": 7,
+      "end": 15,
+      "speaker": "Dilara",
+      "visual": "botanical_heritage_table",
+      "on_screen": "کاربرد سنتی در ناراحتی‌های گوارشی"
+    },
+    {
+      "id": "actives",
+      "start": 15,
+      "end": 24,
+      "speaker": "Farid",
+      "visual": "gingerol_shogaol_molecular_motion",
+      "on_screen": "جینجرول • شوگاول"
+    },
+    {
+      "id": "nausea",
+      "start": 24,
+      "end": 36,
+      "speaker": "Dilara",
+      "visual": "stomach_neural_pathways",
+      "on_screen": "شواهد امیدوارکننده‌تر برای برخی انواع تهوع"
+    },
+    {
+      "id": "evidence",
+      "start": 36,
+      "end": 46,
+      "speaker": "Farid",
+      "visual": "evidence_comparison_motion",
+      "on_screen": "تهوع: امیدوارکننده | سوءهاضمه: محدود"
+    },
+    {
+      "id": "safety",
+      "start": 46,
+      "end": 55,
+      "speaker": "Dilara",
+      "visual": "ginger_safety_icons",
+      "on_screen": "مصرف زیاد ممکن است عارضه داشته باشد"
+    },
+    {
+      "id": "brand_end",
+      "start": 55,
+      "end": 62,
+      "speaker": "Farid+Dilara",
+      "visual": "premium_brand_endcard",
+      "on_screen": "عطاری بهشت فسا"
+    }
+  ],
+  "voices": {
+    "Farid": "fa-IR-FaridNeural",
+    "Dilara": "fa-IR-DilaraNeural"
+  },
+  "publish_enabled": false
+}
