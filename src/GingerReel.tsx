@@ -4,14 +4,14 @@ import {GINGER_DURATIONS} from "./ginger-timing";
 
 const C={gold:"#D8B66A",cream:"#F7F1E5",sage:"#AFC6A7",deep:"#07130F",deep2:"#13271E",ginger:"#C77A35",ginger2:"#F0B66A",rose:"#B96F62",blue:"#83B6C2"};
 const scenes=[
- {tag:"یک ریشهٔ آشنا",title:"زنجبیل؛ واقعاً چه کمکی به معده می‌کند؟",sub:"از کاربرد سنتی تا شواهد پژوهش‌های امروز",kind:0,voice:"ginger-voice-01.mp3"},
- {tag:"از دل طبیعت",title:"ریشه‌ای با پیشینهٔ طولانی",sub:"در طب سنتی برای تهوع و ناراحتی‌های گوارشی به کار می‌رفته است.",kind:1,voice:"ginger-voice-02.mp3"},
- {tag:"ترکیبات فعال",title:"جینجرول و شوگاول",sub:"دو گروه از ترکیبات شناخته‌شدهٔ زنجبیل",kind:2,voice:"ginger-voice-03.mp3"},
- {tag:"بیشتر دربارهٔ تهوع",title:"شواهد امیدوارکننده‌تر",sub:"زنجبیل ممکن است به کاهش برخی انواع تهوع کمک کند.",kind:3,voice:"ginger-voice-04.mp3"},
- {tag:"مرز دانسته‌ها",title:"همهٔ مشکلات معده؟ نه دقیقاً",sub:"برای سوءهاضمه و نفخ، شواهد هنوز محدودتر است.",kind:4,voice:"ginger-voice-05.mp3"},
- {tag:"مصرف آگاهانه",title:"زیاده‌روی بی‌عارضه نیست",sub:"سوزش معده، ناراحتی شکمی یا اسهال ممکن است رخ دهد.",kind:5,voice:"ginger-voice-06.mp3"},
- {tag:"دانش طبیعت، با آگاهی",title:"یک ریشه؛ داستانی بزرگ",sub:"انتخاب آگاهانه، مهم‌تر از وعده‌های قطعی است.",kind:6,voice:"ginger-voice-07.mp3"},
- {tag:"سبک زندگی سالم",title:"عطاری بهشت فسا",sub:"آشنایی با طبیعت، همراه با آگاهی",kind:7,voice:"ginger-voice-08.mp3"}
+ {tag:"یک ریشهٔ آشنا",title:"زنجبیل؛ واقعاً چه کمکی به معده می‌کند؟",sub:"از کاربرد سنتی تا شواهد پژوهش‌های امروز",kind:0,caption:"چرا زنجبیل قرن‌هاست در نسخه‌های گوارشی حضور دارد؟ آیا واقعاً می‌تواند به آرام‌شدن معده کمک کند؟",voice:"ginger-voice-01.mp3"},
+ {tag:"از دل طبیعت",title:"ریشه‌ای با پیشینهٔ طولانی",sub:"در طب سنتی برای تهوع و ناراحتی‌های گوارشی به کار می‌رفته است.",kind:1,caption:"زنجبیل فقط یک ادویهٔ خوش‌عطر نیست؛ ریشه‌ای است که در طب سنتی برای ناراحتی‌های گوارشی و تهوع به کار می‌رفته است.",voice:"ginger-voice-02.mp3"},
+ {tag:"ترکیبات فعال",title:"جینجرول و شوگاول",sub:"دو گروه از ترکیبات شناخته‌شدهٔ زنجبیل",kind:2,caption:"ترکیباتی مثل جینجرول و شوگاول، از مواد فعال شناخته‌شدهٔ زنجبیل هستند. پژوهش‌ها نشان می‌دهند این ترکیبات می‌توانند بر برخی سازوکارهای دستگاه گوارش اثر بگذارند.",voice:"ginger-voice-03.mp3"},
+ {tag:"بیشتر دربارهٔ تهوع",title:"شواهد امیدوارکننده‌تر",sub:"زنجبیل ممکن است به کاهش برخی انواع تهوع کمک کند.",kind:3,caption:"اما جالب‌ترین بخش ماجرا، تهوع است. مطالعات انسانی نشان داده‌اند زنجبیل ممکن است به کاهش تهوع دوران بارداری کمک کند؛ البته مصرف مکمل آن در این دوران باید با نظر متخصص باشد.",voice:"ginger-voice-04.mp3"},
+ {tag:"مرز دانسته‌ها",title:"همهٔ مشکلات معده؟ نه دقیقاً",sub:"برای سوءهاضمه و نفخ، شواهد هنوز محدودتر است.",kind:4,caption:"اما آیا برای نفخ و سوءهاضمه هم درمان قطعی است؟ نه. شواهد فعلی برای این کاربردها هنوز محدود است و نباید از زنجبیل انتظار درمان همهٔ مشکلات معده را داشت.",voice:"ginger-voice-05.mp3"},
+ {tag:"مصرف آگاهانه",title:"زیاده‌روی بی‌عارضه نیست",sub:"سوزش معده، ناراحتی شکمی یا اسهال ممکن است رخ دهد.",kind:5,caption:"مصرف زیاد زنجبیل ممکن است باعث سوزش معده، ناراحتی شکمی یا اسهال شود. افرادی که داروهای رقیق‌کنندهٔ خون مصرف می‌کنند یا سنگ صفرا دارند، دربارهٔ مکمل‌های زنجبیل احتیاط کنند و نظر متخصص را بپرسند.",voice:"ginger-voice-06.mp3"},
+ {tag:"دانش طبیعت، با آگاهی",title:"یک ریشه؛ داستانی بزرگ",sub:"انتخاب آگاهانه، مهم‌تر از وعده‌های قطعی است.",kind:6,caption:"گاهی یک ریشهٔ کوچک، داستان بزرگی از دانش طبیعت و پژوهش علمی را در خود دارد.",voice:"ginger-voice-07.mp3"},
+ {tag:"سبک زندگی سالم",title:"عطاری بهشت فسا",sub:"آشنایی با طبیعت، همراه با آگاهی",kind:7,caption:"عطاری بهشت فسا؛ آشنایی با طبیعت، همراه با آگاهی.",voice:"ginger-voice-08.mp3"}
 ] as const;
 const rtl:React.CSSProperties={fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",textAlign:"right"};
 const Dot:React.FC<{x:number;y:number;r?:number;f:number;color?:string;d?:number}>=({x,y,r=8,f,color=C.gold,d=0})=><circle cx={x} cy={y} r={r*(.78+.22*Math.sin((f+d)/9))} fill={color} opacity={.65+.3*Math.sin((f+d)/13)}/>;
@@ -105,6 +105,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}>=({item,index})=>
    <div style={{marginTop:16,fontSize:30,lineHeight:1.8,color:"rgba(247,241,229,.94)",fontWeight:500}}>{item.sub}</div>
    <div style={{height:3,width:interpolate(f,[0,45,90],[0,260,340],{extrapolateRight:"clamp"}),background:C.gold,marginTop:26,marginLeft:"auto"}}/>
   </div>
+  <div style={{position:"absolute",bottom:205,left:72,right:72,zIndex:5,...rtl,opacity,display:"flex",justifyContent:"center"}}><div style={{maxWidth:920,width:"100%",padding:"14px 22px",borderRadius:18,background:"rgba(4,13,8,.78)",border:"1px solid rgba(216,182,106,.42)",color:C.cream,fontSize:25,lineHeight:1.65,fontWeight:600,textAlign:"center",textShadow:"0 2px 8px rgba(0,0,0,.7)"}}>{item.caption}</div></div>
   <div style={{position:"absolute",bottom:145,left:72,right:72,textAlign:"center",fontSize:17,color:"rgba(247,241,229,.78)",...rtl}}>
    <span>فسا · بلوار صاحب‌الزمان</span><span style={{margin:"0 20px",color:C.gold}}>•</span><span style={{direction:"ltr",display:"inline-block"}}> @attaribehesht.ir </span>
   </div>
