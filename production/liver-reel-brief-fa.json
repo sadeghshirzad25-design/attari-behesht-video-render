@@ -1,0 +1,128 @@
+{
+  "job_id": "LIVER-ATTARI-221226-01",
+  "brand": "عطاری بهشت",
+  "instagram": "@attaribehesht.ir",
+  "topic": "کبد؛ پالایشگاه شگفت‌انگیز بدن",
+  "format": {
+    "type": "reel",
+    "aspect_ratio": "9:16",
+    "target_resolution": "1080x1920",
+    "target_duration_seconds": 58
+  },
+  "hook": "اگر کبد نبود، بدن ما چطور مواد زائد رو مدیریت می‌کرد؟",
+  "creative_direction": {
+    "dominant_style": "motion_graphics",
+    "supporting_styles": [
+      "3d_visualization",
+      "short_documentary"
+    ],
+    "visual_grammar": "premium hybrid editorial",
+    "palette": [
+      "olive green",
+      "warm cream",
+      "restrained gold"
+    ],
+    "typography": "Persian RTL, unboxed captions by default",
+    "camera": "controlled macro push-ins, anatomically grounded 3D orbital move, clean match cuts",
+    "sound": "two approved Iranian-Persian voices Farid and Dilara; restrained organic sound design; no unapproved voice replacement"
+  },
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 7,
+      "voice": "Farid",
+      "purpose": "hook",
+      "visual": "Cinematic anatomical human torso in dark olive environment; camera glides toward anatomically accurate liver; subtle gold edge light; no labels until organ is clearly visible.",
+      "onscreen": "اگر کبد نبود…؟",
+      "motion": "slow push-in"
+    },
+    {
+      "id": 2,
+      "start": 7,
+      "end": 16,
+      "voice": "Dilara",
+      "purpose": "metabolism",
+      "visual": "Clean 3D liver with portal and hepatic vessels; nutrient particles arrive from digestive tract; restrained labels for nutrient processing and storage.",
+      "onscreen": "پردازش مواد غذایی | ذخیره انرژی",
+      "motion": "layered parallax and particle flow"
+    },
+    {
+      "id": 3,
+      "start": 16,
+      "end": 27,
+      "voice": "Farid",
+      "purpose": "urea_cycle",
+      "visual": "Scientific explainer: ammonia molecules enter liver cell pathway and become urea; transition to kidneys and urinary excretion. Avoid implying liver alone removes all waste.",
+      "onscreen": "آمونیاک ← کبد → اوره → کلیه",
+      "motion": "molecule transformation and directional flow"
+    },
+    {
+      "id": 4,
+      "start": 27,
+      "end": 38,
+      "voice": "Dilara",
+      "purpose": "bile",
+      "visual": "Anatomically accurate liver, gallbladder, bile duct and small intestine; amber bile flow, then simple fat-droplet emulsification animation.",
+      "onscreen": "تولید صفرا؛ کمک به هضم چربی",
+      "motion": "camera follow along bile duct"
+    },
+    {
+      "id": 5,
+      "start": 38,
+      "end": 47,
+      "voice": "Farid",
+      "purpose": "myth_correction",
+      "visual": "Realistic medicine blister and supplement bottles as generic unbranded props; dissolve to liver silhouette with clear neutral caution typography.",
+      "onscreen": "«سم‌زدایی تضمینی»؟ ادعای قابل اتکا نیست.",
+      "motion": "gentle rack focus and typography reveal"
+    },
+    {
+      "id": 6,
+      "start": 47,
+      "end": 56,
+      "voice": "Dilara",
+      "purpose": "takeaway",
+      "visual": "Documentary lifestyle inserts: balanced meal, walking outdoors, person reading medicine label; warm natural light.",
+      "onscreen": "تغذیه متعادل | تحرک | مصرف مسئولانه دارو",
+      "motion": "three clean match cuts"
+    },
+    {
+      "id": 7,
+      "start": 56,
+      "end": 58,
+      "voice": "Both",
+      "purpose": "brand_end",
+      "visual": "Approved official logo asset only, centered with generous negative space; brand name clearly legible.",
+      "onscreen": "عطاری بهشت؛ همراه سبک زندگی سالم",
+      "motion": "quiet fade"
+    }
+  ],
+  "health_safety": [
+    "Do not call the liver a literal filter that independently removes every waste product.",
+    "Explain ammonia conversion to urea; kidneys excrete urea.",
+    "Explain bile's role in fat digestion and absorption.",
+    "Do not claim herbs, teas, supplements or detox products cleanse, repair or regenerate the liver.",
+    "Do not advise stopping prescribed medicines; mention clinician review for medication and supplement use.",
+    "Use medically accurate anatomy and label the urea pathway clearly."
+  ],
+  "asset_requirements": [
+    "Use topic-specific, licensed or original footage/animation; no reuse of gut-brain assets.",
+    "Official logo from the approved brand asset library; never redraw or substitute.",
+    "No generic herb icons, fake labels, distorted anatomy or stock-looking AI composites.",
+    "Retain source and license attribution for every external asset."
+  ],
+  "qa_gates": [
+    "Check exact Persian text shaping and line breaks at phone size.",
+    "Verify two distinct approved voices and Iranian-Persian pronunciation.",
+    "Check voice synchronization, loudness, clipping and background mix.",
+    "Inspect complete rendered video and representative frames.",
+    "Verify 1080x1920, 30 fps, H.264/AAC, duration and file integrity.",
+    "Verify official logo and no text collision with platform UI safe zones."
+  ],
+  "publication": {
+    "enabled": false,
+    "requires_explicit_owner_authorization": true
+  },
+  "status": "creative_brief_and_storyboard_ready; assets_voice_render_and_visual_qa_pending"
+}

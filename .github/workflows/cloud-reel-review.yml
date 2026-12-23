@@ -1,0 +1,138 @@
+name: Cloud Reel Review Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: "Unique reel ID (letters, numbers, dots, underscores, hyphens)"
+        required: true
+        type: string
+      manifest_path:
+        description: "Repository-relative path to the reel JSON manifest and its assets"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-reel-review-${{ github.workflow }}-${{ inputs.project_id }}
+  cancel-in-progress: false
+
+jobs:
+  render-review:
+    name: Render and validate review MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate workflow inputs
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$PROJECT_ID" =~ ^[A-Za-z0-9._-]{3,80}$ ]]; then
+            echo "project_id must be 3-80 characters: letters, numbers, dot, underscore, hyphen."
+            exit 1
+          fi
+          if [[ "$MANIFEST_PATH" = /* || "$MANIFEST_PATH" == *".."* || "$MANIFEST_PATH" != *.json ]]; then
+            echo "manifest_path must be a repository-relative .json path without traversal."
+            exit 1
+          fi
+          test -s "$MANIFEST_PATH"
+          python -m json.tool "$MANIFEST_PATH" >/dev/null
+
+      - name: Validate Attari Behesht reel requirements
+        env:
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+        run: |
+          python - "$MANIFEST_PATH" <<'PY'
+          import json, sys
+          from pathlib import Path
+          manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          scenes = manifest.get("scenes", manifest.get("images"))
+          if not isinstance(scenes, list) or not 3 <= len(scenes) <= 24:
+              raise SystemExit("A branded reel must contain between 3 and 24 scenes.")
+          for key in ("audio", "subtitles", "logo"):
+              value = manifest.get(key)
+              if not isinstance(value, str) or not value.strip():
+                  raise SystemExit(f"Branded review render requires a non-empty '{key}' path.")
+          if not manifest["subtitles"].lower().endswith(".ass"):
+              raise SystemExit("Persian captions must be an .ass file.")
+          print("Manifest includes scenes, narration audio, Persian ASS captions, and official logo path.")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+
+      - name: Render review MP4
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+        run: |
+          set -euo pipefail
+          mkdir -p "work/review/$PROJECT_ID"
+          python render.py --manifest "$MANIFEST_PATH" --output "work/review/$PROJECT_ID/review.mp4"
+
+      - name: Validate MP4 streams and duration
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+        run: |
+          set -euo pipefail
+          OUTPUT="work/review/$PROJECT_ID/review.mp4"
+          test -s "$OUTPUT"
+          ffprobe -v error \
+            -show_entries stream=codec_type,codec_name,width,height \
+            -show_entries format=duration \
+            -of json "$OUTPUT" > "work/review/$PROJECT_ID/probe.json"
+          python - "$OUTPUT" "work/review/$PROJECT_ID/probe.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          video_path, probe_path = map(Path, sys.argv[1:])
+          data = json.loads(probe_path.read_text(encoding="utf-8"))
+          streams = data.get("streams", [])
+          video = next((s for s in streams if s.get("codec_type") == "video"), None)
+          audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+          assert video is not None, "No video stream found"
+          assert video.get("codec_name") == "h264", f"Expected H.264, got {video.get('codec_name')}"
+          assert (video.get("width"), video.get("height")) == (1080, 1920), f"Expected 1080x1920, got {video.get('width')}x{video.get('height')}"
+          assert audio is not None, "Review reel must include an audio stream"
+          assert audio.get("codec_name") == "aac", f"Expected AAC, got {audio.get('codec_name')}"
+          duration = float(data.get("format", {}).get("duration", 0))
+          assert 5 <= duration <= 180, f"Unexpected reel duration: {duration}"
+          assert video_path.stat().st_size > 100_000, "Output file is unexpectedly small"
+          print(f"PASS: H.264/AAC 1080x1920, {duration:.2f}s, {video_path.stat().st_size} bytes")
+          PY
+
+      - name: Create review contact sheet
+        env:
+          PROJECT_ID: ${{ inputs.project_id }}
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "work/review/$PROJECT_ID/review.mp4" \
+            -vf "fps=1/5,scale=270:480,tile=2x4" \
+            -frames:v 1 "work/review/$PROJECT_ID/contact-sheet.jpg"
+          test -s "work/review/$PROJECT_ID/contact-sheet.jpg"
+
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-${{ inputs.project_id }}-review
+          path: |
+            work/review/${{ inputs.project_id }}/review.mp4
+            work/review/${{ inputs.project_id }}/contact-sheet.jpg
+            work/review/${{ inputs.project_id }}/probe.json
+            ${{ inputs.manifest_path }}
+          if-no-files-found: error
+          retention-days: 14

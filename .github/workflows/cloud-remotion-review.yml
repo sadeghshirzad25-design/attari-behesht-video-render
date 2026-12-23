@@ -1,0 +1,333 @@
+name: Cloud Remotion Editorial Review
+
+on:
+  push:
+    branches:
+      - automation/cloud-reel-pipeline-proposal
+    paths:
+      - src/LiverReel.tsx
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: "Unique review ID (letters, numbers, dots, underscores, hyphens)"
+        required: true
+        type: string
+      editorial_profile:
+        description: "Existing editorial composition to render"
+        required: true
+        type: choice
+        options:
+          - general-stock
+          - skincare
+          - gut-brain
+          - liver
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-remotion-review-${{ inputs.project_id || format('liver-review-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: ${{ inputs.project_id || format('gut-brain-review-{0}', github.run_id) }}
+  EDITORIAL_PROFILE: ${{ inputs.editorial_profile || 'liver' }}
+
+jobs:
+  render-editorial-review:
+    name: Build, render, and validate an editorial reel
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out proposal branch
+        uses: actions/checkout@v4
+
+      - name: Check out pinned Remotion editorial renderer
+        uses: actions/checkout@v4
+        with:
+          ref: df995560cf89631b48318824e3a7f435c1194903
+          path: renderer
+
+      - name: Validate review inputs and select composition
+        id: profile
+        env:
+          PROJECT_ID: ${{ env.PROJECT_ID }}
+          PROFILE: ${{ env.EDITORIAL_PROFILE }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$PROJECT_ID" =~ ^[A-Za-z0-9._-]{3,80}$ ]]; then
+            echo "project_id must be 3-80 safe characters."
+            exit 1
+          fi
+          case "$PROFILE" in
+            general-stock)
+              echo "script=create_free_stock_reel.py" >> "$GITHUB_OUTPUT"
+              echo "entry=src/index.tsx" >> "$GITHUB_OUTPUT"
+              echo "composition=AttariReel" >> "$GITHUB_OUTPUT"
+              echo "output=work/free-stock-reel/attari-behesht-remotion.mp4" >> "$GITHUB_OUTPUT"
+              ;;
+            skincare)
+              echo "script=scripts/create_skincare_assets.py" >> "$GITHUB_OUTPUT"
+              echo "entry=src/SkincareRoot.tsx" >> "$GITHUB_OUTPUT"
+              echo "composition=SkincareReel" >> "$GITHUB_OUTPUT"
+              echo "output=work/skincare/attari-behesht-skincare.mp4" >> "$GITHUB_OUTPUT"
+              ;;
+            gut-brain)
+              echo "script=scripts/create_gut_brain_assets.py" >> "$GITHUB_OUTPUT"
+              echo "entry=src/GutBrainRoot.tsx" >> "$GITHUB_OUTPUT"
+              echo "composition=GutBrainReel" >> "$GITHUB_OUTPUT"
+              echo "output=work/gut-brain/attari-behesht-gut-brain.mp4" >> "$GITHUB_OUTPUT"
+              ;;
+            liver)
+              echo "script=scripts/create_liver_assets.py" >> "$GITHUB_OUTPUT"
+              echo "entry=src/LiverRoot.tsx" >> "$GITHUB_OUTPUT"
+              echo "composition=LiverReel" >> "$GITHUB_OUTPUT"
+              echo "output=work/liver/attari-behesht-liver.mp4" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Unsupported editorial profile."
+              exit 1
+              ;;
+          esac
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg, Persian fonts, and Python voice dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install --disable-pip-version-check edge-tts
+
+      - name: Prepare topic footage and Persian narration
+        working-directory: renderer
+        env:
+          SCRIPT: ${{ steps.profile.outputs.script }}
+        run: |
+          set -euo pipefail
+          python "$SCRIPT"
+
+      - name: Stage assets and official logo
+        working-directory: renderer
+        env:
+          PROFILE: ${{ env.EDITORIAL_PROFILE }}
+        run: |
+          set -euo pipefail
+          mkdir -p public/assets
+          if [[ "$PROFILE" == "general-stock" ]]; then
+            cp work/free-stock-reel/assets/* public/assets/
+          fi
+          test -s public/assets/logo.webp.b64
+          base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
+          test -s public/assets/logo.webp
+
+      - name: Replace weak editorial footage for review
+        if: env.EDITORIAL_PROFILE == 'gut-brain'
+        working-directory: renderer
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import urllib.request, subprocess, json
+          assets = Path("public/assets")
+          replacements = [
+              ("gut-brain-brain.mp4", 18388881, "https://www.pexels.com/video/a-brain-with-a-pink-glow-in-the-dark-background-18388881/"),
+              ("gut-brain-body.mp4", 5839080, "https://www.pexels.com/video/video-of-cutout-a-man-have-bacteria-in-the-stomach-5839080/"),
+              ("gut-brain-microbiome.mp4", 34912747, "https://www.pexels.com/video/glowing-green-microorganisms-in-motion-34912747/")
+          ]
+          for filename, ident, page in replacements:
+              raw = Path("/tmp") / (str(ident)+".mp4")
+              req = urllib.request.Request(f"https://www.pexels.com/download/video/{ident}/", headers={"User-Agent":"Mozilla/5.0","Referer":page})
+              with urllib.request.urlopen(req,timeout=120) as res, raw.open("wb") as out:
+                  import shutil
+                  shutil.copyfileobj(res,out)
+              assert raw.stat().st_size > 80000
+              subprocess.run(["ffmpeg","-y","-loglevel","error","-stream_loop","-1","-i",str(raw),"-t","16","-vf","scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,eq=brightness=0.055:contrast=1.06:saturation=1.12,format=yuv420p","-an","-c:v","libx264","-preset","veryfast","-crf","19",str(assets/filename)],check=True)
+          p=Path("work/gut-brain/ATTRIBUTION.json")
+          data=json.loads(p.read_text())
+          for i,(_,ident,page) in zip([1,2,3],replacements):
+              data["footage"][i]={"source":"Pexels","source_page":page,"license":"Pexels License; source retained for project records"}
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Improve gut-brain visual review
+        if: env.EDITORIAL_PROFILE == 'gut-brain'
+        working-directory: renderer
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("src/GutBrainReel.tsx")
+          s = p.read_text()
+          replacements = [
+              ('background:"linear-gradient(180deg,rgba(3,10,7,.42),rgba(3,10,7,.08) 34%,rgba(3,10,7,.92) 100%)"', 'background:"linear-gradient(180deg,rgba(3,10,7,.18),rgba(3,10,7,0) 38%,rgba(3,10,7,.62) 100%)"'),
+              ('{([1,2,3,4].includes(item.kind))&&<AbsoluteFill style={{background:item.kind===4?"rgba(3,10,7,.94)":"rgba(3,10,7,.76)"}}/>}', ''),
+              ('width:index===5?142:94,height:index===5?142:94', 'width:index===5?250:190,height:index===5?250:190'),
+              ('fontSize:26,lineHeight:1.72', 'fontSize:34,lineHeight:1.6'),
+              ('fontSize:20,direction:', 'fontSize:28,direction:'),
+              ('fontSize:18}}>@attaribehesht.ir', 'fontSize:26}}>@attaribehesht.ir'),
+          ]
+          for old, new in replacements:
+              if old not in s:
+                  raise RuntimeError("Expected renderer text not found: " + old)
+              s = s.replace(old, new)
+          p.write_text(s)
+          PY
+
+      - name: Refine gut-brain editorial motion
+        if: env.EDITORIAL_PROFILE == 'gut-brain'
+        working-directory: renderer
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("src/GutBrainReel.tsx")
+          s = p.read_text()
+          old = '<Signal frame={frame} kind={item.kind}/>'
+          assert old in s
+          s = s.replace(old, '<div style={{position:"absolute",inset:0,opacity:.055,pointerEvents:"none"}}><Signal frame={frame} kind={item.kind}/></div>')
+          s = s.replace('item.kind===4?"rgba(3,10,7,.06)":"rgba(3,10,7,.03)"', 'item.kind===4?"rgba(3,10,7,.12)":"rgba(3,10,7,.08)"')
+          s = s.replace('fontWeight:900}}>عطاری بهشت', 'fontWeight:900,fontSize:44}}>عطاری بهشت')
+          s = s.replace('width:index===5?220:160,height:index===5?220:160', 'width:index===5?250:185,height:index===5?250:185')
+          p.write_text(s)
+          PY
+
+      - name: Install pinned Remotion dependencies
+        working-directory: renderer
+        run: npm install --no-audit --no-fund
+
+      - name: Render editorial composition
+        working-directory: renderer
+        env:
+          ENTRY: ${{ steps.profile.outputs.entry }}
+          COMPOSITION: ${{ steps.profile.outputs.composition }}
+          OUTPUT: ${{ steps.profile.outputs.output }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$(dirname "$OUTPUT")"
+          npx remotion render "$ENTRY" "$COMPOSITION" "$OUTPUT" --codec=h264 --crf=18
+
+      - name: Validate video, audio, dimensions, and duration
+        working-directory: renderer
+        env:
+          PROJECT_ID: ${{ env.PROJECT_ID }}
+          OUTPUT: ${{ steps.profile.outputs.output }}
+        run: |
+          set -euo pipefail
+          test -s "$OUTPUT"
+          mkdir -p "work/review/$PROJECT_ID"
+          ffprobe -v error \
+            -show_entries stream=codec_type,codec_name,width,height \
+            -show_entries format=duration \
+            -of json "$OUTPUT" > "work/review/$PROJECT_ID/probe.json"
+          python - "$OUTPUT" "work/review/$PROJECT_ID/probe.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          media, probe = Path(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
+          streams = probe.get("streams", [])
+          video = next((s for s in streams if s.get("codec_type") == "video"), None)
+          audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+          assert video and video.get("codec_name") == "h264", "Expected H.264 video"
+          assert (video.get("width"), video.get("height")) == (1080, 1920), "Expected 1080x1920"
+          assert audio and audio.get("codec_name") == "aac", "Expected AAC narration/audio"
+          duration = float(probe.get("format", {}).get("duration", 0))
+          assert 5 <= duration <= 180, f"Unexpected duration: {duration}"
+          assert media.stat().st_size > 100_000, "Rendered file is unexpectedly small"
+          print(f"PASS: H.264/AAC, 1080x1920, {duration:.2f}s, {media.stat().st_size} bytes")
+          PY
+          cp "$OUTPUT" "work/review/$PROJECT_ID/review.mp4"
+          ffmpeg -hide_banner -loglevel error -y \
+            -i "work/review/$PROJECT_ID/review.mp4" \
+            -vf "fps=1/5,scale=270:480,tile=2x4" \
+            -frames:v 1 "work/review/$PROJECT_ID/contact-sheet.jpg"
+          test -s "work/review/$PROJECT_ID/contact-sheet.jpg"
+
+      - name: Create branded Persian reel cover
+        if: env.EDITORIAL_PROFILE == 'gut-brain' || env.EDITORIAL_PROFILE == 'liver'
+        working-directory: renderer
+        env:
+          PROJECT_ID: ${{ env.PROJECT_ID }}
+          PROFILE: ${{ env.EDITORIAL_PROFILE }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pillow
+          python - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont, ImageFilter
+          from pathlib import Path
+          import subprocess
+          dest=Path("work/review")/__import__("os").environ["PROJECT_ID"]
+          dest.mkdir(parents=True,exist_ok=True)
+          frame=dest/"cover-frame.jpg"
+          subprocess.run(["ffmpeg","-y","-loglevel","error","-ss","3","-i",str(dest/"review.mp4"),"-frames:v","1",str(frame)],check=True)
+          im=Image.open(frame).convert("RGB").resize((1080,1920),Image.Resampling.LANCZOS)
+          overlay=Image.new("RGBA",im.size,(0,0,0,0))
+          pix=overlay.load()
+          for y in range(1920):
+              a=int(30+190*(y/1919)**1.7)
+              for x in range(1080): pix[x,y]=(7,19,13,a)
+          im=Image.alpha_composite(im.convert("RGBA"),overlay).convert("RGB")
+          draw=ImageDraw.Draw(im)
+          font_path="/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf"
+          regular_path="/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf"
+          title=ImageFont.truetype(font_path,78)
+          sub=ImageFont.truetype(regular_path,40)
+          gold=(216,182,106); cream=(245,240,229)
+          logo=Image.open("public/assets/logo.webp").convert("RGBA")
+          logo.thumbnail((230,230),Image.Resampling.LANCZOS)
+          im.paste(logo,(1080-76-logo.width,92),logo)
+          draw=ImageDraw.Draw(im)
+          draw.rounded_rectangle((76,1130,1004,1515),radius=34,fill=(7,19,13),outline=(216,182,106),width=2)
+          profile=__import__("os").environ.get("PROFILE","")
+          cover_title="کبد؛ پالایشگاه شگفت‌انگیز بدن" if profile=="liver" else "ارتباط روده و مغز"
+          cover_sub="چطور کبد مواد را پردازش می‌کند؟" if profile=="liver" else "چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟"
+          draw.text((950,1210),cover_title,font=title,fill=cream,anchor="ra",direction="rtl",language="fa",stroke_width=1,stroke_fill=(0,0,0))
+          draw.line((480,1345,950,1345),fill=gold,width=5)
+          draw.text((950,1405),cover_sub,font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
+          draw=ImageDraw.Draw(im)
+          draw.rectangle((0,1535,1080,1920),fill=(7,19,13))
+          footer_brand=ImageFont.truetype(font_path,40)
+          footer_handle=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",27)
+          draw.text((540,1750),"عطاری بهشت",font=footer_brand,fill=gold,anchor="mm",direction="rtl",language="fa")
+          draw.text((540,1825),"@attaribehesht.ir",font=footer_handle,fill=cream,anchor="mm")
+          im.save(dest/"cover.jpg",quality=95,optimize=True)
+          frame.unlink(missing_ok=True)
+          PY
+          test -s "work/review/$PROJECT_ID/cover.jpg"
+
+      - name: Collect script and media attribution
+        working-directory: renderer
+        env:
+          PROJECT_ID: ${{ env.PROJECT_ID }}
+          PROFILE: ${{ env.EDITORIAL_PROFILE }}
+        run: |
+          set -euo pipefail
+          DEST="work/review/$PROJECT_ID"
+          if [[ "$PROFILE" == "skincare" ]]; then
+            cp work/skincare/ATTRIBUTION.json "$DEST/"
+            cp work/skincare/SCRIPT-fa.json "$DEST/"
+            cp work/skincare/timing.json "$DEST/"
+          elif [[ "$PROFILE" == "gut-brain" ]]; then
+            cp work/gut-brain/ATTRIBUTION.json "$DEST/"
+            cp work/gut-brain/SCRIPT-fa.json "$DEST/"
+            cp work/gut-brain/timing.json "$DEST/"
+          elif [[ "$PROFILE" == "liver" ]]; then
+            cp work/liver/ATTRIBUTION.json "$DEST/"
+            cp work/liver/SCRIPT-fa.json "$DEST/"
+            cp work/liver/timing.json "$DEST/"
+          else
+            cp work/free-stock-reel/ATTRIBUTION.json "$DEST/"
+            cp work/free-stock-reel/job.json "$DEST/"
+          fi
+          printf '%s\\n' "profile=$PROFILE" "review_only=true" "publishing_enabled=false" > "$DEST/REVIEW_STATUS.txt"
+
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-${{ env.PROJECT_ID }}-remotion-review
+          path: renderer/work/review/${{ env.PROJECT_ID }}/
+          if-no-files-found: error
+          retention-days: 14
