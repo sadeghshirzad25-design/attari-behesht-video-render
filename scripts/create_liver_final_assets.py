@@ -28,9 +28,6 @@ async def main():
  if not logo.exists():
   logo.write_bytes(base64.b64decode(logo_b64.read_text(encoding="ascii")))
  if logo.stat().st_size<1000: raise RuntimeError("Official logo asset is missing or invalid.")
- for clip in CLIPS:
-  print("Downloading:",clip["id"],flush=True)
-  download_clip(clip)
  durations=[]; rows=[]
  for index,(speaker,line) in enumerate(LINES,1):
   voice="fa-IR-FaridNeural" if speaker=="farid" else "fa-IR-DilaraNeural"
