@@ -30,11 +30,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install edge-tts
       - name: Install Remotion dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Generate liver footage, Farid/Dilara voiceover and timings
         run: python scripts/create_liver_final_assets.py
       - name: Render final vertical reel
-        run: npx remotion render src/index.tsx LiverReel work/liver/attari-behesht-liver-final.mp4 --codec=h264 --crf=18
+        run: npx remotion render src/liver-index.tsx LiverReel work/liver/attari-behesht-liver-final.mp4 --codec=h264 --crf=18
       - name: Validate video and audio
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels -of json work/liver/attari-behesht-liver-final.mp4 > work/liver/probe.json
