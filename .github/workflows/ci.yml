@@ -2,9 +2,9 @@ name: Renderer checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, remotion-editorial-v1]
   pull_request:
-    branches: [main]
+    branches: [main, remotion-editorial-v1]
   workflow_dispatch:
 
 permissions:

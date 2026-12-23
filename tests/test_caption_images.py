@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from captions import create_caption_png
+from captions import CANVAS_HEIGHT, CANVAS_WIDTH, create_caption_png
 
 
 class PersianCaptionImageTests(unittest.TestCase):
@@ -13,7 +13,7 @@ class PersianCaptionImageTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             from PIL import Image
             image = Image.open(output).convert("RGBA")
-            self.assertEqual(image.size, (960, 240))
+            self.assertEqual(image.size, (CANVAS_WIDTH, CANVAS_HEIGHT))
             self.assertEqual(image.getpixel((0, 0))[3], 0)
             self.assertGreater(image.getbbox()[2], 0)
 
