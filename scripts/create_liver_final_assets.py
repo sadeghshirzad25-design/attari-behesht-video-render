@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the final liver reel assets from one approved Persian script."""
 from pathlib import Path
-import asyncio, base64, json, subprocess, urllib.request
+import asyncio, base64, json, subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/"public"/"assets"
@@ -9,14 +9,6 @@ WORK=ROOT/"work"/"liver"
 ASSETS.mkdir(parents=True,exist_ok=True)
 WORK.mkdir(parents=True,exist_ok=True)
 
-CLIPS=[
- {"id":5809662,"file":"liver-body-organs.mp4","creator":"Monstera Production","page":"https://www.pexels.com/video/illustration-of-a-person-with-virus-in-his-body-5809662/"},
- {"id":35220823,"file":"liver-blood-cells.mp4","creator":"Nicola Narracci","page":"https://www.pexels.com/video/dynamic-animation-of-red-blood-cells-35220823/"},
- {"id":35211221,"file":"liver-blood-vessel.mp4","creator":"Nicola Narracci","page":"https://www.pexels.com/video/dynamic-animation-of-blood-cells-in-vein-35211221/"},
- {"id":6297755,"file":"liver-medicine-caution.mp4","creator":"Klaus Nielsen","page":"https://www.pexels.com/video/a-person-holding-a-handful-of-pills-and-vitamins-6297755/"},
- {"id":6707756,"file":"liver-balanced-food.mp4","creator":"Mikhail Nilov","page":"https://www.pexels.com/video/a-woman-preparing-a-healthy-meal-6707756/"},
- {"id":8795480,"file":"liver-walking.mp4","creator":"Anastasia Shuraeva","page":"https://www.pexels.com/video/a-person-walking-outdoors-8795480/"}
-]
 LINES=[
  ("farid","اگر کبد نبود، بدن ما چطور مواد زائد رو مدیریت می‌کرد؟ کبد یکی از شگفت‌انگیزترین اندام‌های بدنه؛ عضوی که بی‌وقفه، چندین کار حیاتی رو هم‌زمان انجام می‌ده."),
  ("dilara","کبد فقط یک پالایشگاه نیست. مواد غذایی جذب‌شده رو پردازش می‌کنه، بخشی از مواد مغذی رو ذخیره می‌کنه و در تنظیم قند و چربی خون نقش مهمی داره."),
@@ -29,24 +21,6 @@ LINES=[
 
 def run(args):
  subprocess.run(args,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
-
-def download_clip(c):
- target=ASSETS/c["file"]
- req=urllib.request.Request(f'https://www.pexels.com/download/video/{c["id"]}/',
-   headers={"User-Agent":"Mozilla/5.0","Referer":c["page"],"Accept":"video/mp4,*/*"})
- with urllib.request.urlopen(req,timeout=180) as res, target.open("wb") as out:
-  while True:
-   block=res.read(1024*1024)
-   if not block: break
-   out.write(block)
- if target.stat().st_size<80000: raise RuntimeError(f"Footage download failed: Pexels {c['id']}")
- probe=subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","json",str(target)],capture_output=True,text=True,check=True)
- if not json.loads(probe.stdout).get("streams"): raise RuntimeError(f"Invalid video: Pexels {c['id']}")
- tmp=target.with_name(target.stem+"-vertical.mp4")
- run(["ffmpeg","-y","-hide_banner","-loglevel","error","-i",str(target),"-vf",
-  "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,eq=contrast=1.06:saturation=1.08,format=yuv420p",
-  "-an","-c:v","libx264","-preset","veryfast","-crf","19","-movflags","+faststart",str(tmp)])
- tmp.replace(target)
 
 async def main():
  logo_b64=ROOT/"public"/"assets"/"logo.webp.b64"
@@ -71,7 +45,7 @@ async def main():
  (ROOT/"src"/"liver-timing.ts").write_text("export const LIVER_DURATIONS = ["+", ".join(map(str,durations))+"] as const;\n",encoding="utf-8")
  (WORK/"SCRIPT-fa-final.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
  (WORK/"timing.json").write_text(json.dumps({"scene_frames":durations,"fps":30,"total_frames":sum(durations)+60,"duration_seconds":round((sum(durations)+60)/30,2)},ensure_ascii=False,indent=2),encoding="utf-8")
- (WORK/"ATTRIBUTION.json").write_text(json.dumps({"footage":[{"source":"Pexels","creator":c["creator"],"id":c["id"],"source_page":c["page"],"license":"Pexels License"} for c in CLIPS],"voiceover":{"provider":"Microsoft Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],"rate":"+2%"}},ensure_ascii=False,indent=2),encoding="utf-8")
- print("Prepared all six clips, seven Farid/Dilara voice tracks and dynamic timing.",flush=True)
+ (WORK/"ATTRIBUTION.json").write_text(json.dumps({"visuals":{"type":"original animated SVG motion graphics","source":"project-authored vector animation; no stock footage"},"voiceover":{"provider":"Microsoft Edge TTS","voice_ids":["fa-IR-FaridNeural","fa-IR-DilaraNeural"],"rate":"+2%"}},ensure_ascii=False,indent=2),encoding="utf-8")
+ print("Prepared seven Farid/Dilara voice tracks and timing for original animated vector scenes.",flush=True)
 
 if __name__=="__main__": asyncio.run(main())
