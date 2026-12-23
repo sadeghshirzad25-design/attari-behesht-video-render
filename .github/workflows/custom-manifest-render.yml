@@ -1,8 +1,13 @@
 name: Render a custom Attari Behesht reel
+run-name: Attari reel render / ${{ inputs.job_id || 'manual' }}
 
 on:
   workflow_dispatch:
     inputs:
+      job_id:
+        description: "Command API job identifier"
+        required: true
+        type: string
       job_json:
         description: "JSON manifest. Asset paths may be repository-relative or HTTPS URLs from approved stock-media CDNs."
         required: true
