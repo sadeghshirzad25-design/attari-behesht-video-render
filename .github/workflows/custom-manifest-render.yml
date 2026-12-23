@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       job_json:
-        description: "Paste the complete job.json manifest. Assets must already exist under assets/ in this repository."
+        description: "JSON manifest. Asset paths may be repository-relative or HTTPS URLs from approved stock-media CDNs."
         required: true
         type: string
 
@@ -22,8 +22,6 @@ jobs:
     steps:
       - name: Checkout renderer
         uses: actions/checkout@v4
-        with:
-          ref: remotion-editorial-v1
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -33,23 +31,61 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-noto-core
           python -m pip install -r requirements-caption.txt
-      - name: Write manifest
+      - name: Download approved public assets and prepare manifest
         env:
           JOB_JSON: ${{ inputs.job_json }}
         run: |
           python - <<'PY'
-          import json, os
+          import json, os, urllib.request, urllib.parse
           from pathlib import Path
-          value = os.environ["JOB_JSON"]
-          data = json.loads(value)
-          if not isinstance(data, dict):
-              raise SystemExit("Manifest must be a JSON object")
+          data = json.loads(os.environ["JOB_JSON"])
+          if not isinstance(data, dict) or not isinstance(data.get("scenes"), list) or not data["scenes"]:
+              raise SystemExit("Manifest must contain a non-empty scenes array")
+          root = Path("assets")
+          root.mkdir(exist_ok=True)
+          allowed = {"images.unsplash.com", "images.pexels.com", "videos.pexels.com", "cdn.pixabay.com"}
+          counter = 0
+          def resolve(item, key, kind="image"):
+              global counter
+              value = item.get(key)
+              if not isinstance(value, str) or not value:
+                  raise SystemExit(f"Missing asset: {key}")
+              if value.startswith("assets/"):
+                  return
+              parsed = urllib.parse.urlparse(value)
+              host = parsed.hostname or ""
+              if parsed.scheme != "https" or not any(host == h or host.endswith("." + h) for h in allowed):
+                  raise SystemExit("Only HTTPS media from approved Unsplash, Pexels, and Pixabay CDN hosts is accepted.")
+              counter += 1
+              suffix = Path(parsed.path).suffix.lower()
+              if suffix not in {".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mov", ".mp3", ".m4a", ".wav"}:
+                  suffix = ".mp4" if kind == "video" else ".jpg"
+              target = root / f"remote-{counter}{suffix}"
+              request = urllib.request.Request(value, headers={"User-Agent": "AttariBeheshtRenderer/1.0"})
+              total = 0
+              with urllib.request.urlopen(request, timeout=30) as response, target.open("wb") as out:
+                  while True:
+                      chunk = response.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      total += len(chunk)
+                      if total > 100 * 1024 * 1024:
+                          raise SystemExit("Media file exceeds 100 MB.")
+                      out.write(chunk)
+              item[key] = str(target)
+          for scene in data["scenes"]:
+              if not isinstance(scene, dict):
+                  raise SystemExit("Each scene must be an object.")
+              resolve(scene, "path", scene.get("type", "image"))
+          if data.get("audio"):
+              resolve(data, "audio", "audio")
           Path("job.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
           PY
       - name: Render MP4
         run: python render.py --manifest job.json --output output/attari-behesht-reel.mp4
       - name: Validate output
         run: |
+          mkdir -p output
           ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json output/attari-behesht-reel.mp4 > output/probe.json
           python - <<'PY'
           import json
