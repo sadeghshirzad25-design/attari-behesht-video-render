@@ -45,6 +45,12 @@ jobs:
           ref: df995560cf89631b48318824e3a7f435c1194903
           path: renderer
 
+      - name: Check out liver composition
+        uses: actions/checkout@v4
+        with:
+          ref: liver-editorial-pipeline
+          path: liver-src
+
       - name: Validate review inputs and select composition
         id: profile
         env:
@@ -192,6 +198,16 @@ jobs:
           s = s.replace('width:index===5?220:160,height:index===5?220:160', 'width:index===5?250:185,height:index===5?250:185')
           p.write_text(s)
           PY
+
+      - name: Stage liver composition
+        if: env.EDITORIAL_PROFILE == 'liver'
+        run: |
+          set -euo pipefail
+          cp liver-src/src/LiverReel.tsx renderer/src/LiverReel.tsx
+          cp src/LiverRoot.tsx renderer/src/LiverRoot.tsx
+          if test -f liver-src/src/liver-timing.ts; then
+            cp liver-src/src/liver-timing.ts renderer/src/liver-timing.ts
+          fi
 
       - name: Install pinned Remotion dependencies
         working-directory: renderer
