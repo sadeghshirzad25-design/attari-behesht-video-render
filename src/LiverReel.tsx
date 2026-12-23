@@ -8,7 +8,7 @@ const scenes=[
  {file:"liver-blood-cells.mp4",voice:"liver-voice-02.mp3",tag:"فراتر از یک فیلتر",title:"پردازش و ذخیره مواد غذایی",sub:"کبد در تنظیم قند و چربی خون هم نقش دارد.",kind:1},
  {file:"liver-blood-vessel.mp4",voice:"liver-voice-03.mp3",tag:"یک تبدیل حیاتی",title:"آمونیاک به اوره تبدیل می‌شود",sub:"کبد آمونیاک را به اوره تبدیل می‌کند؛ کلیه‌ها اوره را دفع می‌کنند.",kind:2},
  {file:null,voice:"liver-voice-04.mp3",tag:"مسیر طلایی صفرا",title:"صفرا به هضم چربی کمک می‌کند",sub:"از کبد، از راه مجاری صفراوی، به روده باریک.",kind:3},
- {file:"liver-medicine-caution.mp4",voice:"liver-voice-05.mp3",tag:"باور نادرست را بشناسیم",title:"دمنوش، جایگزین کبد نیست",sub:"هیچ محصولی سم‌زدایی تضمینی یا جایگزینی عملکرد کبد را ثابت نمی‌کند.",kind:4},
+ {file:"liver-medicine-caution.mp4",voice:"liver-voice-05.mp3",tag:"دانش گیاهان دارویی",title:"انتخاب آگاهانه، نه وعده سریع",sub:"اثر هر گیاه به ترکیب، مقدار مصرف و شرایط فرد بستگی دارد.",kind:4},
  {file:"liver-balanced-food.mp4",voice:"liver-voice-06.mp3",tag:"مراقبت روزانه",title:"تغذیه متعادل",sub:"انتخاب‌های متنوع و متعادل، بخشی از مراقبت عمومی بدن‌اند.",kind:5},
  {file:"liver-walking.mp4",voice:"liver-voice-07.mp3",tag:"تحرک و آگاهی",title:"فعالیت بدنی؛ مصرف مسئولانه دارو",sub:"از مصرف خودسرانه دارو و مکمل پرهیز کن.",kind:6}
 ] as const;
