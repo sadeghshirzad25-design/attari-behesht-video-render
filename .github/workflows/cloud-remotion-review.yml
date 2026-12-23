@@ -289,18 +289,34 @@ jobs:
           title=ImageFont.truetype(font_path,78)
           sub=ImageFont.truetype(regular_path,40)
           gold=(216,182,106); cream=(245,240,229)
-          logo=Image.open("public/assets/logo.webp").convert("RGBA")
-          logo.thumbnail((230,230),Image.Resampling.LANCZOS)
-          im.paste(logo,(1080-76-logo.width,92),logo)
           draw=ImageDraw.Draw(im)
-          draw.rounded_rectangle((76,1130,1004,1515),radius=34,fill=(7,19,13),outline=(216,182,106),width=2)
+          draw.rounded_rectangle((76,1110,1004,1515),radius=30,fill=(7,19,13),outline=(216,182,106),width=2)
           profile=__import__("os").environ.get("PROFILE","")
           cover_title="کبد؛ پالایشگاه شگفت‌انگیز بدن" if profile=="liver" else "ارتباط روده و مغز"
           cover_sub="چطور کبد مواد را پردازش می‌کند؟" if profile=="liver" else "چرا حالِ شکم می‌تواند روی حالِ ذهن اثر بگذارد؟"
-          draw.text((950,1210),cover_title,font=title,fill=cream,anchor="ra",direction="rtl",language="fa",stroke_width=1,stroke_fill=(0,0,0))
-          draw.line((480,1345,950,1345),fill=gold,width=5)
-          draw.text((950,1405),cover_sub,font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
-          draw=ImageDraw.Draw(im)
+          title_size=66
+          title=ImageFont.truetype(font_path,title_size)
+          words=cover_title.split()
+          lines=[]
+          current=""
+          for word in words:
+              candidate=(current+" "+word).strip()
+              box=draw.textbbox((0,0),candidate,font=title,direction="rtl",language="fa")
+              if box[2]-box[0] > 820 and current:
+                  lines.append(current)
+                  current=word
+              else:
+                  current=candidate
+          if current: lines.append(current)
+          if len(lines)>2:
+              title=ImageFont.truetype(font_path,56)
+          y=1178 if len(lines)==2 else 1230
+          for line in lines:
+              draw.text((950,y),line,font=title,fill=cream,anchor="ra",direction="rtl",language="fa",stroke_width=0)
+              y+=86
+          rule_y=max(1360,y+8)
+          draw.line((480,rule_y,950,rule_y),fill=gold,width=4)
+          draw.text((950,rule_y+48),cover_sub,font=sub,fill=cream,anchor="ra",direction="rtl",language="fa")
           draw.rectangle((0,1535,1080,1920),fill=(7,19,13))
           footer_brand=ImageFont.truetype(font_path,40)
           footer_handle=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",27)
