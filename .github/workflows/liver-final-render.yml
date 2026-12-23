@@ -1,6 +1,9 @@
 name: Liver reel final render (review only)
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - liver-editorial-pipeline
 permissions:
   contents: read
   actions: read
