@@ -110,7 +110,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  const enter=spring({frame,fps,config:{damping:22,stiffness:70,mass:.9}});
  const opacity=interpolate(frame,[0,16,end-15,end],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const artY=interpolate(enter,[0,1],[35,0]);
- const zoom=interpolate(frame,[0,end],[.97,1.025],{extrapolateRight:"clamp"});
+ const zoom=interpolate(frame,[0,end],[1.08,1.17],{extrapolateRight:"clamp"});
  return <AbsoluteFill style={{background:C.deep,overflow:"hidden"}}>
   <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 34%,#183328 0%,#0B1C15 42%,#07130F 78%)"}}/>
   <AbsoluteFill style={{backgroundImage:"linear-gradient(rgba(185,210,181,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(185,210,181,.025) 1px,transparent 1px)",backgroundSize:"72px 72px",opacity:.5}}/>
@@ -118,17 +118,20 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
    <ScientificArt kind={item.kind} frame={frame}/>
   </div>
   <div style={{position:"absolute",top:54,left:64,right:64,display:"flex",alignItems:"center",justifyContent:"space-between",direction:"rtl"}}>
-   <div style={{fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',fontSize:24,color:C.gold,fontWeight:800,letterSpacing:".2px"}}>دانش بدن · عطاری بهشت فسا</div>
-   <Img src={staticFile("assets/logo.webp")} style={{width:112,height:112,objectFit:"contain",filter:"drop-shadow(0 6px 18px rgba(0,0,0,.4))"}}/>
+   <div style={{fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',fontSize:31,color:C.gold,fontWeight:900,letterSpacing:".2px"}}>دانش بدن · عطاری بهشت فسا</div>
+   <Img src={staticFile("assets/logo.webp")} style={{width:154,height:154,objectFit:"contain",filter:"drop-shadow(0 6px 18px rgba(0,0,0,.4))"}}/>
   </div>
   <div style={{position:"absolute",left:76,right:76,bottom:225,direction:"rtl",textAlign:"right",opacity,transform:`translateY(${(1-enter)*24}px)`,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
    <div style={{width:74,height:4,background:C.gold,marginBottom:22,borderRadius:8}}/>
    <div style={{fontSize:27,color:C.gold,fontWeight:900,marginBottom:14}}>{item.tag}</div>
-   <div style={{fontSize:index===0?66:57,lineHeight:1.45,color:C.ivory,fontWeight:900,textShadow:"0 5px 25px rgba(0,0,0,.35)"}}>{item.title}</div>
-   <div style={{fontSize:30,lineHeight:1.75,color:"#E3E9DF",fontWeight:600,marginTop:13}}>{item.sub}</div>
+   <div style={{fontSize:index===0?72:65,lineHeight:1.45,color:C.ivory,fontWeight:900,textShadow:"0 5px 25px rgba(0,0,0,.35)"}}>{item.title}</div>
+   <div style={{fontSize:33,lineHeight:1.8,color:"#E3E9DF",fontWeight:600,marginTop:13}}>{item.sub}</div>
   </div>
-  <div style={{position:"absolute",bottom:78,left:70,right:70,display:"flex",justifyContent:"space-between",alignItems:"center",color:C.ivory,fontSize:23,direction:"rtl",fontWeight:800,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
-   <span>عطاری بهشت فسا</span><span style={{direction:"ltr",fontFamily:"Arial",fontSize:20,fontWeight:500,color:C.sage}}>@attaribehesht.ir</span>
+  <div style={{position:"absolute",bottom:142,left:76,right:76,height:5,borderRadius:8,background:"rgba(185,210,181,.18)",overflow:"hidden"}}>
+   <div style={{height:"100%",width:((index+interpolate(frame,[0,end],[0,1]))/7*100)+"%",background:C.gold,borderRadius:8}}/>
+  </div>
+  <div style={{position:"absolute",bottom:70,left:70,right:70,display:"flex",justifyContent:"space-between",alignItems:"center",color:C.ivory,fontSize:29,direction:"rtl",fontWeight:900,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
+   <span>عطاری بهشت فسا</span><span style={{direction:"ltr",fontFamily:"Arial",fontSize:25,fontWeight:600,color:C.sage}}>@attaribehesht.ir</span>
   </div>
   <Audio src={staticFile("assets/"+item.voice)} volume={1}/>
  </AbsoluteFill>;
