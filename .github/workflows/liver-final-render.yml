@@ -1,0 +1,64 @@
+name: Liver reel final render (review only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: attari-behesht-liver-final
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: liver-editorial-pipeline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install edge-tts
+      - name: Install Remotion dependencies
+        run: npm ci
+      - name: Generate liver footage, Farid/Dilara voiceover and timings
+        run: python scripts/create_liver_final_assets.py
+      - name: Render final vertical reel
+        run: npx remotion render src/index.tsx LiverReel work/liver/attari-behesht-liver-final.mp4 --codec=h264 --crf=18
+      - name: Validate video and audio
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels -of json work/liver/attari-behesht-liver-final.mp4 > work/liver/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path("work/liver/probe.json").read_text())
+          video=next(s for s in data["streams"] if s["codec_type"]=="video")
+          audio=next(s for s in data["streams"] if s["codec_type"]=="audio")
+          duration=float(data["format"]["duration"])
+          assert video["codec_name"]=="h264" and (video["width"],video["height"])==(1080,1920)
+          assert audio["codec_name"]=="aac" and audio.get("sample_rate")=="48000"
+          assert duration>30
+          print(f"PASS: {duration:.1f}s, 1080x1920, H.264/AAC, 48kHz")
+          PY
+      - name: Upload review artifact (no publishing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-liver-final-review
+          path: |
+            work/liver/attari-behesht-liver-final.mp4
+            work/liver/SCRIPT-fa-final.json
+            work/liver/ATTRIBUTION.json
+            work/liver/timing.json
+            work/liver/probe.json
+          if-no-files-found: error
+          retention-days: 7
