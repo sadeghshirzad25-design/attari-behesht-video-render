@@ -121,7 +121,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
    <div style={{fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',fontSize:31,color:C.gold,fontWeight:900,letterSpacing:".2px"}}>دانش بدن · عطاری بهشت فسا</div>
    <Img src={staticFile("assets/logo.webp")} style={{width:154,height:154,objectFit:"contain",filter:"drop-shadow(0 6px 18px rgba(0,0,0,.4))"}}/>
   </div>
-  <div style={{position:"absolute",left:76,right:76,bottom:225,direction:"rtl",textAlign:"right",opacity,transform:`translateY(${(1-enter)*24}px)`,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
+  <div style={{position:"absolute",left:76,right:76,bottom:370,direction:"rtl",textAlign:"right",opacity,transform:`translateY(${(1-enter)*24}px)`,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif'}}>
    <div style={{width:74,height:4,background:C.gold,marginBottom:22,borderRadius:8}}/>
    <div style={{fontSize:27,color:C.gold,fontWeight:900,marginBottom:14}}>{item.tag}</div>
    <div style={{fontSize:index===0?72:65,lineHeight:1.45,color:C.ivory,fontWeight:900,textShadow:"0 5px 25px rgba(0,0,0,.35)"}}>{item.title}</div>
