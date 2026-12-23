@@ -100,7 +100,7 @@ jobs:
       - name: Upload final reel
         uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-custom-reel
+          name: attari-behesht-custom-reel-${{ inputs.job_id }}
           path: |
             output/attari-behesht-reel.mp4
             output/probe.json
