@@ -1,5 +1,5 @@
 import React from "react";
-import {AbsoluteFill,Audio,Img,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
+import {AbsoluteFill,Audio,Sequence,staticFile,interpolate,spring,useCurrentFrame,useVideoConfig} from "remotion";
 import {GINGER_DURATIONS} from "./ginger-timing";
 
 const C={gold:"#D8B66A",cream:"#F7F1E5",sage:"#AFC6A7",deep:"#07130F",deep2:"#13271E",ginger:"#C77A35",ginger2:"#F0B66A",rose:"#B96F62",blue:"#83B6C2"};
@@ -83,7 +83,7 @@ const Art:React.FC<{kind:number;f:number}>=({kind,f})=>{
   <circle cx="500" cy="500" r="260" fill="url(#aura)" stroke={C.gold} strokeOpacity=".5" strokeWidth="3"/>
   <path d="M300 570 Q500 280 700 570 Q500 780 300 570Z" fill="none" stroke={C.sage} strokeWidth="5"/>
   <path d="M500 350V660 M410 480Q500 410 590 480 M410 580Q500 650 590 580" fill="none" stroke={C.gold} strokeWidth="5"/>
-  <Img src={staticFile("assets/logo.webp")} style={{position:"absolute",left:"38%",top:"31%",width:"24%",height:"24%",objectFit:"contain"}}/>
+  <img src={staticFile("assets/logo.webp")} style={{position:"absolute",left:"38%",top:"31%",width:"24%",height:"24%",objectFit:"contain"}}/>
  </g>}
  </svg>;
 };
@@ -98,7 +98,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}>=({item,index})=>
   <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 43%,#1B3427 0%,#0B1A12 50%,#06100B 100%)"}}/>
   <div style={{position:"absolute",inset:0,transform:`scale(${zoom})`}}><Art kind={item.kind} f={f}/></div>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,13,8,.24),rgba(4,13,8,0) 34%,rgba(4,13,8,.15) 57%,rgba(4,13,8,.94) 100%)"}}/>
-  <div style={{position:"absolute",top:70,right:70,zIndex:4}}><Img src={staticFile("assets/logo.webp")} style={{width:96,height:96,objectFit:"contain",filter:"drop-shadow(0 5px 20px rgba(0,0,0,.4))"}}/></div>
+  <div style={{position:"absolute",top:70,right:70,zIndex:4}}><img src={staticFile("assets/logo.webp")} style={{width:96,height:96,objectFit:"contain",filter:"drop-shadow(0 5px 20px rgba(0,0,0,.4))"}}/></div>
   <div style={{position:"absolute",left:82,right:82,bottom:260,...rtl,opacity,transform:`translateY(${drift}px)`}}>
    <div style={{color:C.gold,fontSize:21,fontWeight:800,marginBottom:20}}>{item.tag}</div>
    <div style={{fontSize:item.kind===0?68:76,lineHeight:1.48,fontWeight:900,color:C.cream,textShadow:"0 5px 24px rgba(0,0,0,.5)"}}>{item.title}</div>
