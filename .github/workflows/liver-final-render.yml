@@ -30,7 +30,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install edge-tts
       - name: Install Remotion dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Generate liver footage, Farid/Dilara voiceover and timings
         run: python scripts/create_liver_final_assets.py
       - name: Render final vertical reel
