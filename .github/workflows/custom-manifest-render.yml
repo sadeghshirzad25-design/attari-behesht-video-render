@@ -1,10 +1,16 @@
 name: Render a custom Attari Behesht reel
 
+run-name: Attari reel render / ${{ inputs.job_id }}
+
 on:
   workflow_dispatch:
     inputs:
+      job_id:
+        description: "Command API job UUID used to track this render"
+        required: true
+        type: string
       job_json:
-        description: "Paste the complete job.json manifest. Assets must already exist under assets/ in this repository."
+        description: "Complete render manifest as JSON. Referenced local assets must already exist under assets/ in this repository."
         required: true
         type: string
 
@@ -24,6 +30,16 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: remotion-editorial-v1
+      - name: Validate job ID
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          python - <<'PY'
+          import os, re
+          value = os.environ["JOB_ID"]
+          if not re.fullmatch(r"[0-9a-fA-F-]{36}", value):
+              raise SystemExit("job_id must be a UUID")
+          PY
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -62,7 +78,7 @@ jobs:
       - name: Upload final reel
         uses: actions/upload-artifact@v4
         with:
-          name: attari-behesht-custom-reel
+          name: attari-behesht-custom-reel-${{ inputs.job_id }}
           path: |
             output/attari-behesht-reel.mp4
             output/probe.json
