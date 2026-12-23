@@ -1,0 +1,70 @@
+name: Ginger digestion reel final render (review only)
+on:
+  push:
+    branches: [liver-editorial-pipeline]
+    paths:
+      - "src/GingerReel.tsx"
+      - "src/ginger-index.tsx"
+      - "src/ginger-timing.ts"
+      - "scripts/create_ginger_assets.py"
+      - "content/ginger-digestion-reel-brief-fa.md"
+      - "content/ginger-digestion-voiceover-fa.txt"
+      - ".github/workflows/ginger-final-render.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: attari-behesht-ginger-final
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: liver-editorial-pipeline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install FFmpeg and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fonts-noto-extra
+          python -m pip install edge-tts
+      - name: Generate Farid and Dilara narration
+        run: python scripts/create_ginger_assets.py
+      - name: Install Remotion dependencies
+        run: npm install --no-audit --no-fund
+      - name: Render vertical ginger reel
+        run: npx remotion render src/ginger-index.tsx GingerReel work/ginger/attari-behesht-ginger-final.mp4 --codec=h264 --crf=18
+      - name: Validate video and audio
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels -of json work/ginger/attari-behesht-ginger-final.mp4 > work/ginger/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("work/ginger/probe.json").read_text())
+          v=next(s for s in d["streams"] if s["codec_type"]=="video")
+          a=next(s for s in d["streams"] if s["codec_type"]=="audio")
+          duration=float(d["format"]["duration"])
+          assert v["codec_name"]=="h264" and (v["width"],v["height"])==(1080,1920),v
+          assert a["codec_name"]=="aac" and a.get("sample_rate")=="48000",a
+          assert duration>35,duration
+          print(f"PASS: {duration:.1f}s, 1080x1920, H.264/AAC, 48kHz")
+          PY
+      - name: Upload review artifact (no publishing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-ginger-final-review
+          path: |
+            work/ginger/attari-behesht-ginger-final.mp4
+            work/ginger/SCRIPT-fa.json
+            work/ginger/ATTRIBUTION.json
+            work/ginger/timing.json
+            work/ginger/probe.json
+          if-no-files-found: error
+          retention-days: 7
