@@ -1,6 +1,11 @@
 name: Cloud Remotion Editorial Review
 
 on:
+  push:
+    branches:
+      - automation/cloud-reel-pipeline-proposal
+    paths:
+      - src/LiverReel.tsx
   workflow_dispatch:
     inputs:
       project_id:
@@ -21,12 +26,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloud-remotion-review-${{ inputs.project_id || format('gut-brain-review-{0}', github.run_id) }}
+  group: cloud-remotion-review-${{ inputs.project_id || format('liver-review-{0}', github.run_id) }}
   cancel-in-progress: false
 
 env:
   PROJECT_ID: ${{ inputs.project_id || format('gut-brain-review-{0}', github.run_id) }}
-  EDITORIAL_PROFILE: ${{ inputs.editorial_profile || 'gut-brain' }}
+  EDITORIAL_PROFILE: ${{ inputs.editorial_profile || 'liver' }}
 
 jobs:
   render-editorial-review:
