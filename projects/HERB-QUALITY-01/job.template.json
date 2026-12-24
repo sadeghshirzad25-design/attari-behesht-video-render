@@ -1,0 +1,79 @@
+{
+  "scenes": [
+    {
+      "type": "video",
+      "path": "https://www.pexels.com/download/video/8447564/",
+      "duration": 6,
+      "motion": "push_in"
+    },
+    {
+      "type": "video",
+      "path": "https://www.pexels.com/download/video/6842635/",
+      "duration": 10,
+      "motion": "push_in"
+    },
+    {
+      "type": "video",
+      "path": "https://www.pexels.com/download/video/4909887/",
+      "duration": 9,
+      "motion": "pull_out"
+    },
+    {
+      "type": "video",
+      "path": "https://www.pexels.com/download/video/8580867/",
+      "duration": 10,
+      "motion": "push_in"
+    },
+    {
+      "type": "video",
+      "path": "https://www.pexels.com/download/video/8447564/",
+      "duration": 7,
+      "motion": "pull_out"
+    },
+    {
+      "type": "video",
+      "path": "https://www.pexels.com/download/video/8580867/",
+      "duration": 8,
+      "motion": "static"
+    }
+  ],
+  "transition": "fade",
+  "captions": [
+    {
+      "text": "این دو ظرف، هر دو یک گیاه‌اند؛ اما از کجا بفهمیم کدام‌یک بهتر نگهداری شده؟",
+      "start": 0.4,
+      "duration": 6.3
+    },
+    {
+      "text": "فقط با نگاه‌کردن نمی‌شود قضاوت کرد. هویت گیاه، بخش مورد استفاده و شیوه خشک‌کردن مهم‌اند.",
+      "start": 7,
+      "duration": 8.2
+    },
+    {
+      "text": "پس بعد از برداشت هم ماجرا تمام نمی‌شود؟",
+      "start": 15.5,
+      "duration": 3.3
+    },
+    {
+      "text": "نه. نور، رطوبت، گرما و زمان نگهداری می‌توانند کیفیت گیاه را تغییر بدهند.",
+      "start": 19,
+      "duration": 7.7
+    },
+    {
+      "text": "پس موقع خرید، فقط اسم گیاه را نپرسیم؟",
+      "start": 27,
+      "duration": 3.7
+    },
+    {
+      "text": "درباره نوع گیاه، تازگی و شرایط نگهداری‌اش هم سؤال کن. در عطاری بهشت فسا، شناخت و انتخاب آگاهانه گیاهان را جدی می‌گیریم.",
+      "start": 31,
+      "duration": 9.5
+    },
+    {
+      "text": "عطاری بهشت فسا؛ از شناخت گیاه تا انتخاب آگاهانه.",
+      "start": 41,
+      "duration": 3.8
+    }
+  ],
+  "font": "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf"
+}
