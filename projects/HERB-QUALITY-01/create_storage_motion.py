@@ -4,7 +4,7 @@ from pathlib import Path
 import math, subprocess, tempfile
 from PIL import Image, ImageDraw, ImageFont
 
-W,H,FPS,DURATION=1080,1920,30,9
+W,H,FPS,DURATION=1080,1920,30,8
 BG=(14,29,23); GOLD=(205,177,119); CREAM=(247,243,231); MUTED=(170,181,164)
 FONT="/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"
 LATIN_FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
