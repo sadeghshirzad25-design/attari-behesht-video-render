@@ -18,3 +18,12 @@ All five selected clips were inspected on their Pexels media pages. Each page di
 - The Pexels page displayed a Free license at inspection time. Retain the source page and creator attribution in the project archive, and re-check the license page before public release.
 - The renderer's downloader accepts only the allowlisted Pexels CDN host and limits each file to 100 MB. Actual CDN availability and successful download still need to be tested by a workflow run.
 - No footage has been downloaded or rendered by this commit.
+
+
+### Scene 3 source correction
+The brain animation was replaced because the dialogue asks how to assess a medicine's effect. The selected laboratory clip is:
+- Creator: Artem Podrez
+- Pexels page: https://www.pexels.com/video/a-scientist-looking-at-test-tubes-in-a-lab-8533503/
+- License shown on page: Free
+- Page-reported format: 2160×3840, 9:16, 9 seconds, 30fps
+- Direct CDN file: https://videos.pexels.com/video-files/8533503/8533503-uhd_1440_2560_30fps.mp4
