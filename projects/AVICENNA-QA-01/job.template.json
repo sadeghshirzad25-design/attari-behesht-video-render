@@ -2,31 +2,31 @@
   "scenes": [
     {
       "type": "video",
-      "path": "assets/avicenna/scene-01-library.mp4",
+      "path": "https://videos.pexels.com/video-files/10425839/10425839-hd_2560_1440_25fps.mp4",
       "duration": 7,
       "motion": "static"
     },
     {
       "type": "video",
-      "path": "assets/avicenna/scene-02-dream.mp4",
+      "path": "https://videos.pexels.com/video-files/7394161/7394161-uhd_2560_1440_30fps.mp4",
       "duration": 9,
       "motion": "static"
     },
     {
       "type": "video",
-      "path": "assets/avicenna/scene-03-pain.mp4",
+      "path": "https://videos.pexels.com/video-files/18388881/18388881-uhd_1920_1440_60fps.mp4",
       "duration": 9,
       "motion": "static"
     },
     {
       "type": "video",
-      "path": "assets/avicenna/scene-04-herbs.mp4",
+      "path": "https://videos.pexels.com/video-files/7663498/7663498-hd_1080_1920_25fps.mp4",
       "duration": 11,
       "motion": "static"
     },
     {
       "type": "video",
-      "path": "assets/avicenna/scene-05-ending.mp4",
+      "path": "https://videos.pexels.com/video-files/3893400/3893400-hd_1920_802_30fps.mp4",
       "duration": 14,
       "motion": "static"
     }
@@ -34,15 +34,55 @@
   "audio": "assets/avicenna/voiceover-mix.mp3",
   "transition": "fade",
   "captions": [
-    {"text": "اگر شاگرد ابن‌سینا بودی، چه می‌پرسیدی؟", "start": 0.4, "duration": 3.5},
-    {"text": "چرا گاهی در خواب، چیزهایی می‌بینیم که هرگز تجربه نکرده‌ایم؟", "start": 7.2, "duration": 4.0},
-    {"text": "ذهن انسان شگفت‌انگیز است؛ خیال و ادراک درونی نیز در رؤیا نقش دارند.", "start": 11.4, "duration": 4.2},
-    {"text": "از کجا بفهمیم یک دارو واقعاً اثر دارد؟", "start": 16.2, "duration": 3.2},
-    {"text": "با شنیده‌ها نمی‌توان به حقیقت رسید؛ باید دقیق بررسی و تجربه کرد.", "start": 19.5, "duration": 4.3},
-    {"text": "اگر دو گیاه شبیه هم باشند، آیا خواصشان هم یکسان است؟", "start": 25.2, "duration": 3.8},
-    {"text": "برای شناخت هر گیاه، ظاهر آن کافی نیست؛ ویژگی‌هایش را باید شناخت.", "start": 29.0, "duration": 5.0},
-    {"text": "پس بزرگ‌ترین راز دانش چیست؟", "start": 36.0, "duration": 2.8},
-    {"text": "پرسیدن را متوقف نکن؛ برای هر ادعا به دنبال دلیل باش.", "start": 39.0, "duration": 5.0},
-    {"text": "ابن‌سینا؛ از پرسش‌های دیروز تا کنجکاوی‌های امروز", "start": 44.2, "duration": 3.8}
+    {
+      "text": "اگر شاگرد ابن‌سینا بودی، چه می‌پرسیدی؟",
+      "start": 0.4,
+      "duration": 3.5
+    },
+    {
+      "text": "چرا گاهی در خواب، چیزهایی می‌بینیم که هرگز تجربه نکرده‌ایم؟",
+      "start": 7.2,
+      "duration": 4
+    },
+    {
+      "text": "ذهن انسان شگفت‌انگیز است؛ خیال و ادراک درونی نیز در رؤیا نقش دارند.",
+      "start": 11.4,
+      "duration": 4.2
+    },
+    {
+      "text": "از کجا بفهمیم یک دارو واقعاً اثر دارد؟",
+      "start": 16.2,
+      "duration": 3.2
+    },
+    {
+      "text": "با شنیده‌ها نمی‌توان به حقیقت رسید؛ باید دقیق بررسی و تجربه کرد.",
+      "start": 19.5,
+      "duration": 4.3
+    },
+    {
+      "text": "اگر دو گیاه شبیه هم باشند، آیا خواصشان هم یکسان است؟",
+      "start": 25.2,
+      "duration": 3.8
+    },
+    {
+      "text": "برای شناخت هر گیاه، ظاهر آن کافی نیست؛ ویژگی‌هایش را باید شناخت.",
+      "start": 29,
+      "duration": 5
+    },
+    {
+      "text": "پس بزرگ‌ترین راز دانش چیست؟",
+      "start": 36,
+      "duration": 2.8
+    },
+    {
+      "text": "پرسیدن را متوقف نکن؛ برای هر ادعا به دنبال دلیل باش.",
+      "start": 39,
+      "duration": 5
+    },
+    {
+      "text": "ابن‌سینا؛ از پرسش‌های دیروز تا کنجکاوی‌های امروز",
+      "start": 44.2,
+      "duration": 3.8
+    }
   ]
 }
