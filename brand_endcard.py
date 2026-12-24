@@ -51,23 +51,23 @@ def create_end_card(logo_path: Path, output_path: Path) -> Path:
     if not features.check_feature("raqm"):
         raise RuntimeError("Pillow RAQM support is required for Persian end-card text.")
     logo = _trim_logo(Image.open(logo_path).convert("RGBA"))
-    logo.thumbnail((520, 520), Image.Resampling.LANCZOS)
+    logo.thumbnail((620, 620), Image.Resampling.LANCZOS)
     card = Image.new("RGBA", (W, H), BG)
     draw = ImageDraw.Draw(card)
     draw.line((150, 300, 930, 300), fill=(205, 177, 119, 120), width=2)
     draw.line((150, 1590, 930, 1590), fill=(205, 177, 119, 120), width=2)
-    card.alpha_composite(logo, ((W - logo.width) // 2, 345))
+    card.alpha_composite(logo, ((W - logo.width) // 2, 280))
 
     def centered_fa(text: str, y: int, font: ImageFont.FreeTypeFont, fill=CREAM):
         draw.text((W // 2, y), text, font=font, fill=fill, anchor="mm",
                   direction="rtl", language="fa", align="center")
 
-    centered_fa("عطاری بهشت فسا", 900, _font(88), CREAM)
-    centered_fa("شناخت گیاه؛ انتخاب آگاهانه", 990, _font(42), GOLD)
-    centered_fa("فسا، بلوار صاحب‌الزمان، روبه‌روی افق کوروش،", 1210, _font(35), CREAM)
-    centered_fa("جنب میوه‌فروشی، طبقه زیرزمین", 1270, _font(35), CREAM)
-    centered_fa("۰۹۱۷۵۵۵۰۰۴۰", 1380, _font(48), GOLD)
-    draw.text((W // 2, 1470), "@attaribehesht.ir", font=_latin_font(40),
+    centered_fa("عطاری بهشت فسا", 1000, _font(88), CREAM)
+    centered_fa("شناخت گیاه؛ انتخاب آگاهانه", 1085, _font(42), GOLD)
+    centered_fa("فسا، بلوار صاحب‌الزمان، روبه‌روی افق کوروش،", 1230, _font(35), CREAM)
+    centered_fa("جنب میوه‌فروشی، طبقه زیرزمین", 1290, _font(35), CREAM)
+    centered_fa("۰۹۱۷۵۵۵۰۰۴۰", 1390, _font(48), GOLD)
+    draw.text((W // 2, 1480), "@attaribehesht.ir", font=_latin_font(40),
               fill=CREAM, anchor="mm", direction="ltr")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     card.convert("RGB").save(output_path, quality=95)
