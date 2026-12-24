@@ -18,6 +18,7 @@ ALLOWED_HOSTS = (
     "images.unsplash.com",
     "images.pexels.com",
     "videos.pexels.com",
+    "pexels.com",
     "cdn.pixabay.com",
 )
 EXTENSIONS = {
