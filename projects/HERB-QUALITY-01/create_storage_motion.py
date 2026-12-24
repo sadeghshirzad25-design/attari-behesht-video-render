@@ -25,16 +25,17 @@ def frame(t):
     labels=[("نور","دور از نور مستقیم"),("رطوبت","محیط خشک و مناسب"),("گرما","دور از حرارت"),("زمان","نگهداری اصولی")]
     centers=[(300,690),(780,690),(300,1190),(780,1190)]
     for i,((title,sub),(cx,cy)) in enumerate(zip(labels,centers)):
-        p=max(0,min(1,(t-i*.65)/.55))
+        p=max(0,min(1,(t-i*1.55)/1.15))
         if p<=0: continue
-        r=int(116*p)
+        r=int((108+8*math.sin(t*2.2+i))*p)
         d.ellipse((cx-r,cy-r,cx+r,cy+r),outline=GOLD,width=4)
         # minimal bespoke symbols
         if i==0: # sun
             d.ellipse((cx-34,cy-34,cx+34,cy+34),outline=CREAM,width=5)
             for a in range(0,360,45):
-                x1=cx+52*math.cos(math.radians(a)); y1=cy+52*math.sin(math.radians(a))
-                x2=cx+78*math.cos(math.radians(a)); y2=cy+78*math.sin(math.radians(a))
+                angle=a+t*22
+                x1=cx+52*math.cos(math.radians(angle)); y1=cy+52*math.sin(math.radians(angle))
+                x2=cx+78*math.cos(math.radians(angle)); y2=cy+78*math.sin(math.radians(angle))
                 d.line((x1,y1,x2,y2),fill=GOLD,width=5)
         elif i==1: # drop
             d.polygon([(cx,cy-62),(cx-43,cy+4),(cx-35,cy+43),(cx,cy+63),(cx+35,cy+43),(cx+43,cy+4)],outline=CREAM,fill=None)
@@ -45,8 +46,9 @@ def frame(t):
             d.line((cx,cy-22,cx,cy+48),fill=GOLD,width=9)
         else: # clock
             d.ellipse((cx-63,cy-63,cx+63,cy+63),outline=CREAM,width=5)
-            d.line((cx,cy,cx,cy-38),fill=GOLD,width=6)
-            d.line((cx,cy,cx+32,cy+20),fill=GOLD,width=6)
+            angle=t*0.9
+            d.line((cx,cy,cx+38*math.sin(angle),cy-38*math.cos(angle)),fill=GOLD,width=6)
+            d.line((cx,cy,cx+32*math.cos(angle+1.1),cy+32*math.sin(angle+1.1)),fill=GOLD,width=6)
         fa(d,(cx,cy+165),title,48,CREAM)
         fa(d,(cx,cy+222),sub,27,MUTED)
     # active progression line
@@ -54,6 +56,8 @@ def frame(t):
     progress=min(1,max(0,t/DURATION))
     d.line((180,1530,180+720*progress,1530),fill=GOLD,width=6)
     fa(d,(W//2,1640),"شناخت و نگهداری درست، بخشی از انتخاب آگاهانه است",31,GOLD)
+    fa(d,(W//2,1765),"عطاری بهشت فسا",42,CREAM)
+    fa(d,(W//2,1820),"@attaribehesht.ir",25,MUTED)
     return im
 
 def main():
