@@ -1,55 +1,15 @@
 {
   "duration": 50,
   "lines": [
-    {
-      "speaker": "fa-IR-FaridNeural",
-      "start": 0.4,
-      "text": "اگر شاگرد ابن‌سینا بودی، چه می‌پرسیدی؟"
-    },
-    {
-      "speaker": "fa-IR-FaridNeural",
-      "start": 7.2,
-      "text": "استاد! خواب‌ها از کجا می‌آیند؟"
-    },
-    {
-      "speaker": "fa-IR-DilaraNeural",
-      "start": 11.4,
-      "text": "در خواب، قوه خیال و ادراک درونی فعال‌اند."
-    },
-    {
-      "speaker": "fa-IR-FaridNeural",
-      "start": 16.2,
-      "text": "پس از کجا بفهمیم یک دارو واقعاً اثر دارد؟"
-    },
-    {
-      "speaker": "fa-IR-DilaraNeural",
-      "start": 19.5,
-      "text": "اثر دارو را باید با تجربه و بررسی سنجید."
-    },
-    {
-      "speaker": "fa-IR-FaridNeural",
-      "start": 24.4,
-      "text": "اگر دو گیاه شبیه هم باشند، آیا خواصشان هم یکسان است؟"
-    },
-    {
-      "speaker": "fa-IR-DilaraNeural",
-      "start": 29,
-      "text": "هرگز نباید تنها به ظاهر گیاه اعتماد کرد. شناخت ویژگی‌های هر دارو، دانشی دقیق می‌خواهد."
-    },
-    {
-      "speaker": "fa-IR-FaridNeural",
-      "start": 34.2,
-      "text": "استاد! راز دانش چیست؟"
-    },
-    {
-      "speaker": "fa-IR-DilaraNeural",
-      "start": 39,
-      "text": "اینکه پرسیدن را متوقف نکنی... و برای هر ادعا، به دنبال دلیل باشی."
-    },
-    {
-      "speaker": "fa-IR-FaridNeural",
-      "start": 44.2,
-      "text": "ابن‌سینا؛ از پرسش‌های دیروز تا کنجکاوی‌های امروز."
-    }
+    {"speaker":"fa-IR-FaridNeural","start":0.4,"text":"اگر شاگرد ابن‌سینا بودی، چه می‌پرسیدی؟"},
+    {"speaker":"fa-IR-FaridNeural","start":7.2,"text":"استاد! خواب‌ها از کجا می‌آیند؟"},
+    {"speaker":"fa-IR-DilaraNeural","start":11.4,"text":"در خواب، قوه خیال و ادراک درونی فعال‌اند."},
+    {"speaker":"fa-IR-FaridNeural","start":16.2,"text":"پس از کجا بفهمیم یک دارو واقعاً اثر دارد؟"},
+    {"speaker":"fa-IR-DilaraNeural","start":19.5,"text":"اثر دارو را باید با تجربه و بررسی سنجید."},
+    {"speaker":"fa-IR-FaridNeural","start":24.4,"text":"اگر دو گیاه شبیه هم باشند، آیا خواصشان هم یکسان است؟"},
+    {"speaker":"fa-IR-DilaraNeural","start":29,"text":"هر گیاه را جداگانه بشناس؛ ظاهر کافی نیست."},
+    {"speaker":"fa-IR-FaridNeural","start":34.2,"text":"استاد! راز دانش چیست؟"},
+    {"speaker":"fa-IR-DilaraNeural","start":39,"text":"بپرس؛ و برای هر ادعا، دلیل بخواه."},
+    {"speaker":"fa-IR-FaridNeural","start":44.2,"text":"ابن‌سینا؛ از پرسش‌های دیروز تا کنجکاوی‌های امروز."}
   ]
 }
