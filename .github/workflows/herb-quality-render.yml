@@ -1,0 +1,103 @@
+name: Render Herb Quality reel
+
+run-name: Herb Quality reel / ${{ inputs.job_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Command API job UUID used to track this render"
+        required: true
+        type: string
+      job_json:
+        description: "Complete render manifest as JSON. Remote media must use the allowlisted HTTPS hosts."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: attari-custom-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout renderer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Validate job ID
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          python - <<'PY'
+          import os, re
+          value = os.environ["JOB_ID"]
+          if not re.fullmatch(r"[0-9a-fA-F-]{36}", value):
+              raise SystemExit("job_id must be a UUID")
+          PY
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install renderer dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core
+          python -m pip install -r requirements-caption.txt
+          python -m pip install -r requirements-voice.txt
+      - name: Write manifest
+        env:
+          JOB_JSON: ${{ inputs.job_json }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          value = os.environ["JOB_JSON"]
+          data = json.loads(value)
+          if not isinstance(data, dict):
+              raise SystemExit("Manifest must be a JSON object")
+          Path("job.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+          PY
+      - name: Generate Farid and Dilara dialogue audio
+        run: |
+          mkdir -p assets/herb-quality
+          python projects/HERB-QUALITY-01/generate_dialogue_audio.py --manifest projects/HERB-QUALITY-01/dialogue.json --output assets/herb-quality/voiceover-mix.mp3
+      - name: Attach generated dialogue audio to manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("job.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          data["audio"] = "assets/herb-quality/voiceover-mix.mp3"\ndata["end_card"] = {"logo": "assets/brand/official-logo.webp", "start": 42, "duration": 8}
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+          PY
+      - name: Resolve remote media to local assets
+        run: mkdir -p assets/brand\n          base64 --decode public/assets/logo.webp.b64 > assets/brand/official-logo.webp\n          python prepare_manifest.py
+      - name: Render MP4
+        run: python render.py --manifest job.json --output output/attari-behesht-herb-quality-reel.mp4
+      - name: Validate output
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json output/attari-behesht-reel.mp4 > output/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("output/probe.json").read_text())
+          v=next(s for s in d["streams"] if s["codec_type"]=="video")
+          assert (v["codec_name"],v["width"],v["height"]) == ("h264",1080,1920), v
+          print("Validated 1080x1920 H.264 output")
+          PY
+      - name: Upload final reel
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-herb-quality-${{ inputs.job_id }}
+          path: |
+            output/attari-behesht-reel.mp4
+            output/probe.json
+          if-no-files-found: error
+          retention-days: 7
