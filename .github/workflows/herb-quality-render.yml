@@ -59,8 +59,8 @@ jobs:
           BOLD="$(fc-match -f '%{file}' 'Noto Naskh Arabic:style=Bold')"
           test -f "$REGULAR"
           test -f "$BOLD"
-          ln -sf "$REGULAR" "$FONT_DIR/NotoNaskhArabic-Regular.ttf"
-          ln -sf "$BOLD" "$FONT_DIR/NotoNaskhArabic-Bold.ttf"
+          if [ "$REGULAR" != "$FONT_DIR/NotoNaskhArabic-Regular.ttf" ]; then ln -sf "$REGULAR" "$FONT_DIR/NotoNaskhArabic-Regular.ttf"; fi
+          if [ "$BOLD" != "$FONT_DIR/NotoNaskhArabic-Bold.ttf" ]; then ln -sf "$BOLD" "$FONT_DIR/NotoNaskhArabic-Bold.ttf"; fi
           echo "Verified Persian fonts: $REGULAR / $BOLD"
           python -m pip install --upgrade pip
           python -m pip install -r requirements-caption.txt
