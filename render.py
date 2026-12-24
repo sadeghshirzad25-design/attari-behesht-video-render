@@ -224,7 +224,7 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
             enable = f"between(t,{start:.3f},{start + duration:.3f})"
             filters.append(
                 f"[{input_index}:v]format=rgba[cap{index}];"
-                f"[{previous}][cap{index}]overlay=(W-w)/2:H-h-250:"
+                f"[{previous}][cap{index}]overlay=(W-w)/2:H-h-390:"
                 f"enable='{enable}'[{next_label}]"
             )
             previous = next_label
