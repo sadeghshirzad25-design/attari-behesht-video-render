@@ -29,7 +29,7 @@ jobs:
       - name: Checkout renderer
         uses: actions/checkout@v4
         with:
-          ref: remotion-editorial-v1
+          ref: ${{ github.ref }}
       - name: Validate job ID
         env:
           JOB_ID: ${{ inputs.job_id }}
@@ -49,6 +49,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes ffmpeg fonts-noto-core
           python -m pip install -r requirements-caption.txt
+          python -m pip install -r requirements-voice.txt
       - name: Write manifest
         env:
           JOB_JSON: ${{ inputs.job_json }}
@@ -61,6 +62,22 @@ jobs:
           if not isinstance(data, dict):
               raise SystemExit("Manifest must be a JSON object")
           Path("job.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+          PY
+      - name: Generate Farid and Dilara dialogue audio
+        run: |
+          mkdir -p assets/avicenna
+          python projects/AVICENNA-QA-01/generate_dialogue_audio.py \\
+            --manifest projects/AVICENNA-QA-01/dialogue.json \\
+            --output assets/avicenna/voiceover-mix.mp3
+      - name: Attach generated dialogue audio to manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("job.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          data["audio"] = "assets/avicenna/voiceover-mix.mp3"
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
           PY
       - name: Resolve remote media to local assets
         run: python prepare_manifest.py
