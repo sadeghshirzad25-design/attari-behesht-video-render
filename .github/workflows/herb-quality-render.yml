@@ -152,6 +152,17 @@ jobs:
           mkdir -p output
           python render.py --manifest job.json --output output/attari-behesht-herb-quality-reel.mp4
 
+      - name: Capture scene timing proof
+        run: |
+          mkdir -p output/scene-proof
+          for second in 16 18 20 22 24 26; do
+            ffmpeg -hide_banner -loglevel error -y -ss "$second" \
+              -i output/attari-behesht-herb-quality-reel.mp4 -frames:v 1 \
+              "output/scene-proof/second-$second.jpg"
+          done
+          cp assets/herb-quality/storage-factors.mp4 output/scene-proof/storage-factors-source.mp4
+          echo "Captured final-render frames around the bespoke motion scene."
+
       - name: Validate output
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json output/attari-behesht-herb-quality-reel.mp4 > output/probe.json
@@ -173,5 +184,6 @@ jobs:
           path: |
             output/attari-behesht-herb-quality-reel.mp4
             output/probe.json
+            output/scene-proof/*
           if-no-files-found: error
           retention-days: 7
