@@ -4,7 +4,7 @@ from pathlib import Path
 import math, subprocess, tempfile
 from PIL import Image, ImageDraw, ImageFont
 
-W,H,FPS,DURATION=1080,1920,30,8
+W,H,FPS,DURATION=1080,1920,30,9
 BG=(14,29,23); GOLD=(205,177,119); CREAM=(247,243,231); MUTED=(170,181,164)
 FONT="/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"
 LATIN_FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -28,11 +28,11 @@ def frame(t):
     fa(d,(W//2,180),"چهار عامل مهم در نگهداری گیاه",54,CREAM)
     fa(d,(W//2,330),"کیفیت، بعد از برداشت هم نیاز به مراقبت دارد",30,MUTED)
     labels=[("نور","دور از نور مستقیم"),("رطوبت","محیط خشک و مناسب"),("گرما","دور از حرارت"),("زمان","نگهداری اصولی")]
-    centers=[(300,690),(780,690),(300,1190),(780,1190)]
+    centers=[(300,610),(780,610),(300,1010),(780,1010)]
     for i,((title,sub),(cx,cy)) in enumerate(zip(labels,centers)):
         p=max(0,min(1,(t-i*1.55)/1.15))
         if p<=0: continue
-        r=int((108+8*math.sin(t*2.2+i))*p)
+        r=int((108+12*math.sin(t*2.2+i))*p)
         d.ellipse((cx-r,cy-r,cx+r,cy+r),outline=GOLD,width=4)
         # minimal bespoke symbols
         if i==0: # sun
@@ -57,12 +57,12 @@ def frame(t):
         fa(d,(cx,cy+165),title,48,CREAM)
         fa(d,(cx,cy+222),sub,27,MUTED)
     # active progression line
-    d.line((180,1530,900,1530),fill=(75,88,68),width=5)
+    d.line((180,1450,900,1450),fill=(75,88,68),width=5)
     progress=min(1,max(0,t/DURATION))
-    d.line((180,1530,180+720*progress,1530),fill=GOLD,width=6)
-    fa(d,(W//2,1640),"شناخت و نگهداری درست، بخشی از انتخاب آگاهانه است",31,GOLD)
-    fa(d,(W//2,1765),"عطاری بهشت فسا",42,CREAM)
-    latin(d,(W//2,1820),"@attaribehesht.ir",25,MUTED)
+    d.line((180,1450,180+720*progress,1450),fill=GOLD,width=6)
+    fa(d,(W//2,1600),"عطاری بهشت فسا",52,CREAM)
+    fa(d,(W//2,1690),"شناخت و انتخاب آگاهانه",30,GOLD)
+    latin(d,(W//2,1750),"@attaribehesht.ir",30,MUTED)
     return im
 
 def main():
