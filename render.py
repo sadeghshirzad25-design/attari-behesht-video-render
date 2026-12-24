@@ -68,6 +68,13 @@ def load_manifest(path: Path) -> dict[str, Any]:
         }
         if scene["motion"] not in {"push_in", "pull_out", "static"}:
             raise ManifestError(f"scenes[{index}].motion must be push_in, pull_out, or static.")
+        try:
+            brightness = float(item.get("brightness", 0.005))
+        except (TypeError, ValueError) as exc:
+            raise ManifestError(f"scenes[{index}].brightness must be numeric.") from exc
+        if not -0.15 <= brightness <= 0.20:
+            raise ManifestError(f"scenes[{index}].brightness must be between -0.15 and 0.20.")
+        scene["brightness"] = brightness
         scenes.append(scene)
 
     transition = data.get("transition", "fade")
@@ -151,7 +158,7 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
             if job["transition"] == "fade":
                 fade_out_start = max(0, duration - 0.25)
                 vf += f",fade=t=in:st=0:d=0.25,fade=t=out:st={fade_out_start:.3f}:d=0.25"
-            vf += ",eq=contrast=1.035:saturation=0.92:brightness=0.005,format=yuv420p"
+            vf += f",eq=contrast=1.035:saturation=0.96:brightness={scene[\"brightness\"]:.3f},format=yuv420p"
             command += ["-vf", vf, "-t", f"{duration:.3f}", "-an", "-c:v", "libx264",
                         "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
                         "-r", str(FPS), str(segment)]
