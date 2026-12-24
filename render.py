@@ -173,8 +173,13 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
                 vf += (f",zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':"
                        f"y='ih/2-(ih/zoom/2)':d=1:s={WIDTH}x{HEIGHT}:fps={FPS}")
             if job["transition"] == "fade":
-                fade_out_start = max(0, duration - 0.25)
-                vf += f",fade=t=in:st=0:d=0.25,fade=t=out:st={fade_out_start:.3f}:d=0.25"
+                # Fade only at the beginning and end of the complete reel.
+                # Fading every isolated scene to black creates black flashes at cuts.
+                if index == 0:
+                    vf += ",fade=t=in:st=0:d=0.15"
+                if index == len(job["scenes"]) - 1:
+                    fade_out_start = max(0, duration - 0.20)
+                    vf += f",fade=t=out:st={fade_out_start:.3f}:d=0.20"
             vf += f",eq=contrast=1.035:saturation=0.96:brightness={scene.get('brightness', 0.005):.3f},format=yuv420p"
             command += ["-vf", vf, "-t", f"{duration:.3f}", "-an", "-c:v", "libx264",
                         "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
