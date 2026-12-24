@@ -51,12 +51,12 @@ def create_end_card(logo_path: Path, output_path: Path) -> Path:
     if not features.check_feature("raqm"):
         raise RuntimeError("Pillow RAQM support is required for Persian end-card text.")
     logo = _trim_logo(Image.open(logo_path).convert("RGBA"))
-    logo.thumbnail((620, 620), Image.Resampling.LANCZOS)
+    logo.thumbnail((850, 850), Image.Resampling.LANCZOS)
     card = Image.new("RGBA", (W, H), BG)
     draw = ImageDraw.Draw(card)
     draw.line((150, 300, 930, 300), fill=(205, 177, 119, 120), width=2)
     draw.line((150, 1590, 930, 1590), fill=(205, 177, 119, 120), width=2)
-    card.alpha_composite(logo, ((W - logo.width) // 2, 280))
+    card.alpha_composite(logo, ((W - logo.width) // 2, 190))
 
     def centered_fa(text: str, y: int, font: ImageFont.FreeTypeFont, fill=CREAM):
         draw.text((W // 2, y), text, font=font, fill=fill, anchor="mm",
