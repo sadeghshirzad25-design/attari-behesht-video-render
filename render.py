@@ -158,7 +158,7 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
             if job["transition"] == "fade":
                 fade_out_start = max(0, duration - 0.25)
                 vf += f",fade=t=in:st=0:d=0.25,fade=t=out:st={fade_out_start:.3f}:d=0.25"
-            vf += f",eq=contrast=1.035:saturation=0.96:brightness={scene[\"brightness\"]:.3f},format=yuv420p"
+            vf += f",eq=contrast=1.035:saturation=0.96:brightness={scene.get('brightness', 0.005):.3f},format=yuv420p"
             command += ["-vf", vf, "-t", f"{duration:.3f}", "-an", "-c:v", "libx264",
                         "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
                         "-r", str(FPS), str(segment)]
