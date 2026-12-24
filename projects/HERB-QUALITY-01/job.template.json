@@ -32,9 +32,9 @@
     },
     {
       "type": "video",
-      "path": "https://www.pexels.com/download/video/8580867/",
+      "path": "https://www.pexels.com/download/video/5480226/",
       "duration": 8,
-      "motion": "static"
+      "motion": "push_in"
     }
   ],
   "transition": "fade",
