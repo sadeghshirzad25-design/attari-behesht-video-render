@@ -41,3 +41,10 @@
 `python render.py --manifest job.json --output output/avicenna-qa-01.mp4`
 
 این بسته به‌تنهایی رندر را آغاز نمی‌کند.
+
+## Media and voice pipeline
+- `media-sources.md` records five selected Pexels clips and their creators.
+- `dialogue.json` contains the timed Farid/Dilara dialogue.
+- `generate_dialogue_audio.py` generates the two Iranian Persian voices and mixes them at the caption start times. It checks each line against the next dialogue slot and fails rather than silently overlapping long lines.
+- The custom workflow installs the optional Edge TTS dependency, generates the audio mix, attaches it to the manifest, then resolves the Pexels CDN media through the existing allowlist.
+- The selected footage and audio are still untested in a full GitHub Actions run. The first dispatch will consume runner time and produce an MP4 artifact; do not dispatch until the owner explicitly approves a render.
