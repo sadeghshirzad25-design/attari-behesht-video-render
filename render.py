@@ -182,14 +182,23 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
             _run(command)
             segment_paths.append(segment)
 
-        concat = temp_dir / "scenes.txt"
-        concat.write_text(
-            "".join(f"file '{_escape_concat(path)}'\n" for path in segment_paths),
-            encoding="utf-8",
-        )
+        # Re-encode the sequence with the concat filter. The concat demuxer with
+        # stream-copy can preserve inconsistent MP4 edit-list timestamps and shift
+        # scene boundaries, causing a local motion scene to appear at the wrong time.
         base_video = temp_dir / "base.mp4"
-        _run([ffmpeg_path, "-hide_banner", "-loglevel", "error", "-y",
-              "-f", "concat", "-safe", "0", "-i", str(concat), "-c", "copy", str(base_video)])
+        concat_inputs = [ffmpeg_path, "-hide_banner", "-loglevel", "error", "-y"]
+        concat_labels = []
+        for index, segment_path in enumerate(segment_paths):
+            concat_inputs += ["-i", str(segment_path)]
+            concat_labels.append(f"[{index}:v:0]")
+        concat_filter = "".join(concat_labels) + f"concat=n={len(segment_paths)}:v=1:a=0[v]"
+        concat_inputs += [
+            "-filter_complex", concat_filter, "-map", "[v]",
+            "-r", str(FPS), "-an", "-c:v", "libx264", "-preset", "veryfast",
+            "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+            str(base_video),
+        ]
+        _run(concat_inputs)
 
         command = [ffmpeg_path, "-hide_banner", "-loglevel", "error", "-y",
                    "-i", str(base_video)]
