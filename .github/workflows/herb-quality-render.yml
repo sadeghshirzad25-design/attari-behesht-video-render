@@ -122,6 +122,31 @@ jobs:
           base64 --decode public/assets/logo.webp.b64 > assets/brand/official-logo.webp
           python prepare_manifest.py
 
+      - name: Assert bespoke motion scene is in final render manifest
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          data = json.loads(Path("job.json").read_text(encoding="utf-8"))
+          scenes = data.get("scenes", [])
+          if len(scenes) != 6:
+              raise SystemExit(f"Expected 6 scenes, found {len(scenes)}")
+          motion = [s for s in scenes if s.get("path") == "assets/herb-quality/storage-factors.mp4"]
+          if len(motion) != 1 or motion[0].get("duration") != 9:
+              raise SystemExit("The 9-second bespoke storage-factors scene is missing from final manifest")
+          asset = Path(motion[0]["path"])
+          if not asset.is_file():
+              raise SystemExit(f"Motion asset missing: {asset}")
+          probe = subprocess.check_output([
+              "ffprobe", "-v", "error", "-show_entries", "format=duration",
+              "-of", "default=noprint_wrappers=1:nokey=1", str(asset)
+          ], text=True).strip()
+          if not 7.8 <= float(probe) <= 8.2:
+              raise SystemExit(f"Unexpected motion asset duration: {probe}")
+          print("Verified final scene 3 uses the bespoke animated storage graphic.")
+          print(json.dumps(scenes, ensure_ascii=False))
+          PY
+
       - name: Render MP4
         run: |
           mkdir -p output
