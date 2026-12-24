@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from captions import create_caption_overlays
+from brand_endcard import create_end_card
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
 TRANSITIONS = {"fade", "cut"}
@@ -104,6 +105,21 @@ def load_manifest(path: Path) -> dict[str, Any]:
             raise ManifestError(f"captions[{index}] timing must fit within the video.")
         validated_captions.append({"text": text, "start": start, "duration": duration})
 
+    end_card = None
+    if data.get("end_card") is not None:
+        item = data["end_card"]
+        if not isinstance(item, dict):
+            raise ManifestError("'end_card' must be an object.")
+        logo = _safe_asset(root, item.get("logo"), "end_card.logo")
+        try:
+            start = float(item.get("start", total - 8))
+            duration = float(item.get("duration", 8))
+        except (TypeError, ValueError) as exc:
+            raise ManifestError("end_card start and duration must be numeric.") from exc
+        if start < 0 or duration <= 0 or start + duration > total + 0.001:
+            raise ManifestError("end_card timing must fit within the video.")
+        end_card = {"logo": logo, "start": start, "duration": duration}
+
     return {
         "scenes": scenes,
         "images": scenes,
@@ -111,6 +127,7 @@ def load_manifest(path: Path) -> dict[str, Any]:
         "transition": transition,
         "captions": validated_captions,
         "font": data.get("font"),
+        "end_card": end_card,
     }
 
 
@@ -181,21 +198,39 @@ def build_video(manifest_path: Path, output_path: Path, ffmpeg: str = "ffmpeg") 
             audio_index = 1
             command += ["-i", str(job["audio"])]
 
-        if job["captions"]:
-            overlays = create_caption_overlays(job["captions"], temp_dir, font_path=job["font"])
-            filters = ["[0:v]setpts=PTS-STARTPTS[base0]"]
-            previous = "base0"
-            for index, (overlay_path, start, duration) in enumerate(overlays):
-                input_index = 2 + index if audio_index is not None else 1 + index
-                command += ["-loop", "1", "-framerate", str(FPS), "-i", str(overlay_path)]
-                next_label = f"base{index + 1}"
-                enable = f"between(t,{start:.3f},{start + duration:.3f})"
-                filters.append(
-                    f"[{input_index}:v]format=rgba[cap{index}];"
-                    f"[{previous}][cap{index}]overlay=(W-w)/2:H-h-250:"
-                    f"enable='{enable}'[{next_label}]"
-                )
-                previous = next_label
+        overlays = create_caption_overlays(job["captions"], temp_dir, font_path=job["font"]) if job["captions"] else []
+        filters = ["[0:v]setpts=PTS-STARTPTS[base0]"]
+        previous = "base0"
+        next_input = 2 if audio_index is not None else 1
+        for index, (overlay_path, start, duration) in enumerate(overlays):
+            input_index = next_input
+            next_input += 1
+            command += ["-loop", "1", "-framerate", str(FPS), "-i", str(overlay_path)]
+            next_label = f"base{index + 1}"
+            enable = f"between(t,{start:.3f},{start + duration:.3f})"
+            filters.append(
+                f"[{input_index}:v]format=rgba[cap{index}];"
+                f"[{previous}][cap{index}]overlay=(W-w)/2:H-h-250:"
+                f"enable='{enable}'[{next_label}]"
+            )
+            previous = next_label
+
+        if job["end_card"] is not None:
+            card_path = temp_dir / "brand-end-card.png"
+            create_end_card(job["end_card"]["logo"], card_path)
+            card_input = next_input
+            command += ["-loop", "1", "-framerate", str(FPS), "-i", str(card_path)]
+            next_label = f"base{len(overlays) + 1}"
+            start = job["end_card"]["start"]
+            duration = job["end_card"]["duration"]
+            enable = f"between(t,{start:.3f},{start + duration:.3f})"
+            filters.append(
+                f"[{card_input}:v]format=rgba[brandcard];"
+                f"[{previous}][brandcard]overlay=0:0:enable='{enable}'[{next_label}]"
+            )
+            previous = next_label
+
+        if overlays or job["end_card"] is not None:
             command += ["-filter_complex", ";".join(filters), "-map", f"[{previous}]"]
         else:
             command += ["-map", "0:v:0"]
