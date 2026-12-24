@@ -69,11 +69,15 @@ def create_caption_png(
         )
 
     font_file = find_persian_font(font_path)
-    font = ImageFont.truetype(
-        str(font_file), 64, layout_engine=ImageFont.Layout.RAQM
-    )
-    lines = _wrap_text(cleaned, font, width - 150)
-    line_height = 82
+    for font_size in range(64, 31, -2):
+        font = ImageFont.truetype(str(font_file), font_size, layout_engine=ImageFont.Layout.RAQM)
+        try:
+            lines = _wrap_text(cleaned, font, width - 150)
+            break
+        except ValueError:
+            if font_size <= 32:
+                raise
+    line_height = round(font_size * 1.28)
     block_height = len(lines) * line_height + 36
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
