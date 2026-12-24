@@ -104,8 +104,8 @@ jobs:
           data["audio"] = "assets/herb-quality/voiceover-mix.mp3"
           data["end_card"] = {
               "logo": "assets/brand/official-logo.webp",
-              "start": 42,
-              "duration": 8
+              "start": 40.5,
+              "duration": 9.5
           }
           p.write_text(
               json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
