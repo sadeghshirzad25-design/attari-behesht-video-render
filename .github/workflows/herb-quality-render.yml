@@ -52,7 +52,16 @@ jobs:
       - name: Install renderer dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes ffmpeg fonts-noto-core
+          sudo apt-get install --yes ffmpeg fonts-noto-core fontconfig
+          FONT_DIR=/usr/share/fonts/truetype/noto
+          mkdir -p "$FONT_DIR"
+          REGULAR="$(fc-match -f '%{file}' 'Noto Naskh Arabic:style=Regular')"
+          BOLD="$(fc-match -f '%{file}' 'Noto Naskh Arabic:style=Bold')"
+          test -f "$REGULAR"
+          test -f "$BOLD"
+          ln -sf "$REGULAR" "$FONT_DIR/NotoNaskhArabic-Regular.ttf"
+          ln -sf "$BOLD" "$FONT_DIR/NotoNaskhArabic-Bold.ttf"
+          echo "Verified Persian fonts: $REGULAR / $BOLD"
           python -m pip install --upgrade pip
           python -m pip install -r requirements-caption.txt
           python -m pip install -r requirements-voice.txt
