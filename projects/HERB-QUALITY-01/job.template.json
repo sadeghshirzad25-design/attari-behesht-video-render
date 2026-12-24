@@ -14,9 +14,9 @@
     },
     {
       "type": "video",
-      "path": "https://www.pexels.com/download/video/4909887/",
+      "path": "assets/herb-quality/storage-factors.mp4",
       "duration": 9,
-      "motion": "pull_out"
+      "motion": "static"
     },
     {
       "type": "video",
