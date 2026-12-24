@@ -78,26 +78,34 @@ def create_caption_png(
     image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     top = (height - block_height) // 2
-    draw.rounded_rectangle(
-        (24, top, width - 40, top + block_height),
-        radius=28,
-        fill=(28, 43, 34, 158),
-        outline=(202, 177, 119, 150),
-        width=2,
-    )
-    draw.rounded_rectangle((width // 2 - 72, top + 7, width // 2 + 72, top + 11), radius=2, fill=(202, 177, 119, 230))
-    y = top + 20
+    # Minimal subtitles: no heavy panel, only a restrained shadow/outline
+    # to preserve readability over bright or detailed footage.
+    y = top + 10
     for line in lines:
+        position = (width // 2 - 8, y + line_height // 2)
         draw.text(
-            (width // 2 - 8, y + line_height // 2),
+            (position[0] + 3, position[1] + 3),
             line,
             font=font,
-            fill=(250, 246, 235, 255),
+            fill=(0, 0, 0, 185),
             anchor="mm",
             align="center",
             direction="rtl",
             language="fa",
-            stroke_width=0,
+            stroke_width=5,
+            stroke_fill=(0, 0, 0, 150),
+        )
+        draw.text(
+            position,
+            line,
+            font=font,
+            fill=(255, 252, 244, 255),
+            anchor="mm",
+            align="center",
+            direction="rtl",
+            language="fa",
+            stroke_width=1,
+            stroke_fill=(20, 28, 22, 210),
         )
         y += line_height
     output_path.parent.mkdir(parents=True, exist_ok=True)
