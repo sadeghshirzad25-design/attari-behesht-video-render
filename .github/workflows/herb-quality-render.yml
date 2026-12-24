@@ -1,0 +1,148 @@
+name: Render Herb Quality reel
+
+run-name: Herb Quality reel / ${{ inputs.job_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Command API job UUID used to track this render"
+        required: true
+        type: string
+      job_json:
+        description: "Complete render manifest as JSON. Remote media must use the allowlisted HTTPS hosts."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: attari-custom-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout renderer
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Validate job ID
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          python - <<'PY'
+          import os, re, uuid
+          value = os.environ["JOB_ID"]
+          try:
+              uuid.UUID(value)
+          except (ValueError, AttributeError):
+              raise SystemExit("job_id must be a valid UUID")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install renderer dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg fonts-noto-core fontconfig
+          FONT_DIR=/usr/share/fonts/truetype/noto
+          mkdir -p "$FONT_DIR"
+          REGULAR="$(fc-match -f '%{file}' 'Noto Naskh Arabic:style=Regular')"
+          BOLD="$(fc-match -f '%{file}' 'Noto Naskh Arabic:style=Bold')"
+          test -f "$REGULAR"
+          test -f "$BOLD"
+          ln -sf "$REGULAR" "$FONT_DIR/NotoNaskhArabic-Regular.ttf"
+          ln -sf "$BOLD" "$FONT_DIR/NotoNaskhArabic-Bold.ttf"
+          echo "Verified Persian fonts: $REGULAR / $BOLD"
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-caption.txt
+          python -m pip install -r requirements-voice.txt
+          python - <<'PY'
+          from PIL import features
+          if not features.check_feature("raqm"):
+              raise SystemExit("Pillow RAQM support is required for Persian text")
+          print("Pillow RAQM is available")
+          PY
+
+      - name: Write manifest
+        env:
+          JOB_JSON: ${{ inputs.job_json }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads(os.environ["JOB_JSON"])
+          if not isinstance(data, dict):
+              raise SystemExit("Manifest must be a JSON object")
+          Path("job.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
+
+      - name: Generate Farid and Dilara dialogue audio
+        run: |
+          mkdir -p assets/herb-quality
+          python projects/HERB-QUALITY-01/generate_dialogue_audio.py \
+            --manifest projects/HERB-QUALITY-01/dialogue.json \
+            --output assets/herb-quality/voiceover-mix.mp3
+
+      - name: Attach generated audio and branded end card
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("job.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          data["audio"] = "assets/herb-quality/voiceover-mix.mp3"
+          data["end_card"] = {
+              "logo": "assets/brand/official-logo.webp",
+              "start": 42,
+              "duration": 8
+          }
+          p.write_text(
+              json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
+
+      - name: Prepare brand assets and resolve remote media
+        run: |
+          mkdir -p assets/brand
+          base64 --decode public/assets/logo.webp.b64 > assets/brand/official-logo.webp
+          python prepare_manifest.py
+
+      - name: Render MP4
+        run: |
+          mkdir -p output
+          python render.py --manifest job.json --output output/attari-behesht-herb-quality-reel.mp4
+
+      - name: Validate output
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height -of json output/attari-behesht-herb-quality-reel.mp4 > output/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d = json.loads(Path("output/probe.json").read_text())
+          v = next(s for s in d["streams"] if s["codec_type"] == "video")
+          assert (v["codec_name"], v["width"], v["height"]) == ("h264", 1080, 1920), v
+          duration = float(d["format"]["duration"])
+          assert 49.5 <= duration <= 50.5, duration
+          print(f"Validated 1080x1920 H.264 output ({duration:.2f}s)")
+          PY
+
+      - name: Upload final reel
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-herb-quality-${{ inputs.job_id }}
+          path: |
+            output/attari-behesht-herb-quality-reel.mp4
+            output/probe.json
+          if-no-files-found: error
+          retention-days: 7
