@@ -6,7 +6,7 @@ All five selected clips were inspected on their Pexels media pages. Each page di
 |---|---|---|---|---|
 | 1 — candlelit old books | Attila Pergel | https://www.pexels.com/video/old-books-and-burning-candle-10425839/ | https://videos.pexels.com/video-files/10425839/10425839-hd_2560_1440_25fps.mp4 | 3840×2160, 11s, 25fps |
 | 2 — sleeping person | Max Vakhtbovych | https://www.pexels.com/video/person-sleeping-on-a-bed-7394161/ | https://videos.pexels.com/video-files/7394161/7394161-uhd_2560_1440_30fps.mp4 | 3840×2160, 15s, 59.94fps |
-| 3 — glowing brain animation | deconjpa | https://www.pexels.com/video/a-brain-with-a-pink-glow-in-the-dark-background-18388881/ | https://videos.pexels.com/video-files/18388881/18388881-uhd_1920_1440_60fps.mp4 | 1920×1440, 14s, 60fps |
+| 3 — laboratory test tubes | Artem Podrez | https://www.pexels.com/video/a-scientist-looking-at-test-tubes-in-a-lab-8533503/ | https://videos.pexels.com/video-files/8533503/8533503-uhd_1440_2560_30fps.mp4 | 2160×3840, 9s, 30fps |
 | 4 — macro green leaf | ArtHouse Studio | https://www.pexels.com/video/macro-shot-of-a-green-leaf-7663498/ | https://videos.pexels.com/video-files/7663498/7663498-hd_1080_1920_25fps.mp4 | 1080×1920, 14s, 25fps |
 | 5 — closing a book | Fernanda Nascimento | https://www.pexels.com/video/close-up-shot-of-a-person-closing-a-book-3893400/ | https://videos.pexels.com/video-files/3893400/3893400-hd_1920_802_30fps.mp4 | 1920×802, 12s, 30fps |
 
