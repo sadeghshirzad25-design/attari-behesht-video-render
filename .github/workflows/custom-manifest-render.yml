@@ -66,9 +66,7 @@ jobs:
       - name: Generate Farid and Dilara dialogue audio
         run: |
           mkdir -p assets/avicenna
-          python projects/AVICENNA-QA-01/generate_dialogue_audio.py \\
-            --manifest projects/AVICENNA-QA-01/dialogue.json \\
-            --output assets/avicenna/voiceover-mix.mp3
+          python projects/AVICENNA-QA-01/generate_dialogue_audio.py --manifest projects/AVICENNA-QA-01/dialogue.json --output assets/avicenna/voiceover-mix.mp3
       - name: Attach generated dialogue audio to manifest
         run: |
           python - <<'PY'
