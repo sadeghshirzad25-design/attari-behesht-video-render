@@ -7,10 +7,15 @@ from PIL import Image, ImageDraw, ImageFont
 W,H,FPS,DURATION=1080,1920,30,8
 BG=(14,29,23); GOLD=(205,177,119); CREAM=(247,243,231); MUTED=(170,181,164)
 FONT="/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf"
+LATIN_FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 def fa(draw, xy, text, size, fill, anchor="mm"):
     font=ImageFont.truetype(FONT,size,layout_engine=ImageFont.Layout.RAQM)
     draw.text(xy,text,font=font,fill=fill,anchor=anchor,direction="rtl",language="fa")
+
+def latin(draw, xy, text, size, fill, anchor="mm"):
+    font=ImageFont.truetype(LATIN_FONT,size)
+    draw.text(xy,text,font=font,fill=fill,anchor=anchor,direction="ltr")
 
 def frame(t):
     im=Image.new("RGB",(W,H)); px=im.load()
@@ -57,7 +62,7 @@ def frame(t):
     d.line((180,1530,180+720*progress,1530),fill=GOLD,width=6)
     fa(d,(W//2,1640),"شناخت و نگهداری درست، بخشی از انتخاب آگاهانه است",31,GOLD)
     fa(d,(W//2,1765),"عطاری بهشت فسا",42,CREAM)
-    fa(d,(W//2,1820),"@attaribehesht.ir",25,MUTED)
+    latin(d,(W//2,1820),"@attaribehesht.ir",25,MUTED)
     return im
 
 def main():
