@@ -112,6 +112,10 @@ jobs:
           )
           PY
 
+      - name: Create bespoke animated storage-factors graphic
+        run: |
+          python projects/HERB-QUALITY-01/create_storage_motion.py
+
       - name: Prepare brand assets and resolve remote media
         run: |
           mkdir -p assets/brand
