@@ -26,9 +26,9 @@
     },
     {
       "type": "video",
-      "path": "https://www.pexels.com/download/video/8447564/",
+      "path": "https://www.pexels.com/download/video/4909887/",
       "duration": 7,
-      "motion": "pull_out"
+      "motion": "push_in"
     },
     {
       "type": "video",
