@@ -19,6 +19,16 @@ def _font(size: int) -> ImageFont.FreeTypeFont:
             return ImageFont.truetype(item, size, layout_engine=ImageFont.Layout.RAQM)
     raise RuntimeError("Persian font not found for branded end card.")
 
+def _latin_font(size: int) -> ImageFont.FreeTypeFont:
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+    ]
+    for item in candidates:
+        if Path(item).is_file():
+            return ImageFont.truetype(item, size)
+    raise RuntimeError("Latin font not found for Instagram handle.")
+
 def create_end_card(logo_path: Path, output_path: Path) -> Path:
     if not features.check_feature("raqm"):
         raise RuntimeError("Pillow RAQM support is required for Persian end-card text.")
@@ -29,15 +39,22 @@ def create_end_card(logo_path: Path, output_path: Path) -> Path:
     draw.line((150, 360, 930, 360), fill=(205, 177, 119, 120), width=2)
     draw.line((150, 1545, 930, 1545), fill=(205, 177, 119, 120), width=2)
     card.alpha_composite(logo, ((W - logo.width) // 2, 500))
-    def centered(text: str, y: int, font: ImageFont.FreeTypeFont, fill=CREAM):
+
+    def centered_fa(text: str, y: int, font: ImageFont.FreeTypeFont, fill=CREAM):
         draw.text((W // 2, y), text, font=font, fill=fill, anchor="mm",
                   direction="rtl", language="fa", align="center")
-    centered("عطاری بهشت فسا", 830, _font(82), CREAM)
-    centered("شناخت گیاه؛ انتخاب آگاهانه", 940, _font(42), GOLD)
-    centered("فسا، بلوار صاحب‌الزمان، روبه‌روی افق کوروش،", 1175, _font(35), CREAM)
-    centered("جنب میوه‌فروشی، طبقه زیرزمین", 1235, _font(35), CREAM)
-    centered("۰۹۱۷۵۵۵۰۰۴۰", 1340, _font(48), GOLD)
-    centered("@attaribehesht.ir", 1430, _font(40), CREAM)
+
+    centered_fa("عطاری بهشت فسا", 830, _font(82), CREAM)
+    centered_fa("شناخت گیاه؛ انتخاب آگاهانه", 940, _font(42), GOLD)
+    centered_fa("فسا، بلوار صاحب‌الزمان، روبه‌روی افق کوروش،", 1175, _font(35), CREAM)
+    centered_fa("جنب میوه‌فروشی، طبقه زیرزمین", 1235, _font(35), CREAM)
+    centered_fa("۰۹۱۷۵۵۵۰۰۴۰", 1340, _font(48), GOLD)
+
+    handle = "@attaribehesht.ir"
+    handle_font = _latin_font(40)
+    draw.text((W // 2, 1430), handle, font=handle_font, fill=CREAM,
+              anchor="mm", direction="ltr")
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     card.convert("RGB").save(output_path, quality=95)
     return output_path
