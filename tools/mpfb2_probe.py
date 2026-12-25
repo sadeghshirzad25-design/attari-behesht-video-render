@@ -123,7 +123,7 @@ try:
         raise RuntimeError("CC0 robe asset installation failed: " + str(robe_error))
 
     AssetService.update_all_asset_lists()
-    skin_path = AssetService.find_asset_absolute_path("mindfront_aksel_skin.mhmat", asset_subdir="skins")
+    skin_path = AssetService.find_asset_absolute_path("old_caucasian_male.mhmat", asset_subdir="skins")
     if skin_path is None:
         raise RuntimeError("Expected natural male skin from Skins 02 was not found")
     log("SKIN_ASSET_FOUND=" + skin_path)
@@ -288,7 +288,7 @@ try:
     log("ADDED_ASSET_TYPES=" + ",".join(added))
     log("BEARD_ASSET_TEST=" + ("OK" if "Beard" in added else "MISSING"))
     log("BEARD_ASSET_SELECTED=grinsegold_full_beard")
-    log("SKIN_ASSET_SELECTED=mindfront_aksel_skin")
+    log("SKIN_ASSET_SELECTED=old_caucasian_male_control")
     log("ROBE_ASSET_TEST=" + ("OK" if "Clothes" in added else "MISSING"))
     log("BLEND_SAVE=OK")
 except Exception:
