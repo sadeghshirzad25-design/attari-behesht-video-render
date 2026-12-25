@@ -29,16 +29,19 @@ jobs:
           "$BLENDER_BIN" --version | head -n 2
           "$BLENDER_BIN" --background --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string); assert bpy.app.version >= (4, 2, 0)"
 
-      - name: Fetch official MPFB2 source
+      - name: Fetch and install official MPFB2 extension
         run: |
           git clone --depth 1 https://github.com/makehumancommunity/mpfb2.git /tmp/mpfb2
-          test -d /tmp/mpfb2/src/mpfb
-          mkdir -p "$HOME/.config/blender/4.2/scripts/addons"
-          cp -a /tmp/mpfb2/src/mpfb "$HOME/.config/blender/4.2/scripts/addons/mpfb"
+          test -f /tmp/mpfb2/src/mpfb/blender_manifest.toml
+          BLENDER_BIN=/tmp/blender-4.2.0-linux-x64/blender
+          "$BLENDER_BIN" --command extension build --source-dir /tmp/mpfb2/src/mpfb --output-filepath /tmp/mpfb2.zip
+          "$BLENDER_BIN" --command extension repo-add --name "MPFB Probe Local" --directory "$HOME/.config/blender/4.2/extensions/mpfb_probe" mpfb_probe
+          "$BLENDER_BIN" --command extension install-file -r mpfb_probe -e /tmp/mpfb2.zip
+          "$BLENDER_BIN" --command extension repo-list
 
       - name: Run headless MPFB2 API probe
         run: |
-          xvfb-run -a /tmp/blender-4.2.0-linux-x64/blender --background --factory-startup --python tools/mpfb2_probe.py
+          xvfb-run -a /tmp/blender-4.2.0-linux-x64/blender --background --python tools/mpfb2_probe.py
 
       - name: Upload diagnostic artifact
         if: always()
