@@ -100,7 +100,11 @@ try:
     log("AGE_MACRO_TARGET_COUNT=" + str(len(age_target_stack)))
     if not age_target_stack:
         raise RuntimeError("MPFB2 did not produce age macro targets")
-    TargetService.bulk_load_targets(basemesh, age_target_stack)
+    normalized_age_targets = [
+        {"target": entry[0], "value": entry[1]}
+        for entry in age_target_stack
+    ]
+    TargetService.bulk_load_targets(basemesh, normalized_age_targets)
     bpy.context.view_layer.update()
     shape_keys = basemesh.data.shape_keys.key_blocks if basemesh.data.shape_keys else []
     active_age_keys = [key.name for key in shape_keys if key.name.lower() != "basis" and key.value > 0.001]
