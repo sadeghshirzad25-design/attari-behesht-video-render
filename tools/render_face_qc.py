@@ -82,9 +82,12 @@ if bg:
     bg.inputs["Strength"].default_value = 0.35
 
 scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-scene.render.resolution_x = 640
-scene.render.resolution_y = 640
+scene.render.resolution_x = 384
+scene.render.resolution_y = 384
 scene.render.resolution_percentage = 100
+# Keep the diagnostic pass fast enough for all eight views on CPU-only runners.
+if hasattr(scene, 'eevee'):
+    scene.eevee.taa_render_samples = 8
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 scene.render.film_transparent = False
