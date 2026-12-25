@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  AbsoluteFill, Img, Sequence, interpolate, spring, staticFile,
+  AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile,
   useCurrentFrame, useVideoConfig
 } from "remotion";
 
@@ -103,7 +103,9 @@ const StoryScene: React.FC<{ beat: StoryBeat; index: number }> = ({ beat, index 
   const titleY = interpolate(intro, [0, 1], [36, 0]);
   const active = beat.speaker;
   return (
-    <AbsoluteFill style={{
+    <>
+      <Audio src={staticFile("assets/story/beat-" + String(index + 1).padStart(2, "0") + ".mp3")} volume={1} />
+      <AbsoluteFill style={{
       background: "radial-gradient(ellipse at 50% 34%, #31533A 0%, #173624 38%, #09180F 100%)",
       color: cream, fontFamily: font, direction: "rtl"
     }}>
@@ -141,6 +143,7 @@ const StoryScene: React.FC<{ beat: StoryBeat; index: number }> = ({ beat, index 
       {beat.ending && <div style={{ position: "absolute", bottom: 142, left: 76, right: 76, textAlign: "center", color: gold, fontSize: 20, fontWeight: 800 }}>فسا، بلوار صاحب‌الزمان · 09175550040</div>}
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 6, background: `linear-gradient(90deg,transparent,${gold},transparent)` }} />
     </AbsoluteFill>
+    </>
   );
 };
 

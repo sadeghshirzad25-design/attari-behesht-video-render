@@ -9,6 +9,8 @@ on:
       - "package.json"
       - "package-lock.json"
       - "public/assets/logo.webp.b64"
+      - "voiceover.py"
+      - "requirements-voice.txt"
   workflow_dispatch:
 
 permissions:
@@ -34,11 +36,33 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Restore official logo asset
         run: |
-          mkdir -p public/assets output
+          mkdir -p public/assets/story output
           base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
           test -s public/assets/logo.webp
+      - name: Install Persian voice dependencies
+        run: python -m pip install -r requirements-voice.txt
+      - name: Generate Farid and Dilara dialogue
+        run: |
+          python - <<'PY'
+          import subprocess
+          beats = [
+            ("استاد! از کجا بفهمیم یک گیاه دارویی کیفیت خوبی دارد؟", "fa-IR-DilaraNeural"),
+            ("اول به پاکیزگی، رنگ طبیعی و تازگی آن دقت کن.", "fa-IR-FaridNeural"),
+            ("بوی طبیعی و نگهداری درست هم نشانه‌های مهمی‌اند.", "fa-IR-FaridNeural"),
+            ("پس فقط معروف‌بودن نام یک گیاه کافی نیست؟", "fa-IR-DilaraNeural"),
+            ("آفرین! شناخت درست، انتخاب آگاهانه‌تری می‌سازد.", "fa-IR-FaridNeural"),
+            ("برای شناخت و انتخاب بهتر گیاهان، به عطاری بهشت فسا سر بزنید.", "fa-IR-FaridNeural"),
+          ]
+          for i, (text, voice) in enumerate(beats, 1):
+              out = f"public/assets/story/beat-{i:02d}.mp3"
+              subprocess.run(["python", "voiceover.py", "--text", text, "--voice", voice, "--output", out], check=True)
+          PY
       - name: Install dependencies
         run: npm ci
       - name: Render daily story reel
@@ -51,10 +75,11 @@ jobs:
           from pathlib import Path
           d=json.loads(Path("output/probe.json").read_text())
           v=next(s for s in d["streams"] if s["codec_type"]=="video")
-          a=next(s for s in d["streams"] if s["codec_type"]=="audio") if any(s["codec_type"]=="audio" for s in d["streams"]) else None
+          a=next((s for s in d["streams"] if s["codec_type"]=="audio"),None)
           assert (v["width"],v["height"])==(1080,1920), v
+          assert a is not None and a["codec_name"]=="aac", a
           assert float(d["format"]["duration"]) >= 40, d["format"]
-          print("Video validated:",v,"audio:",a,"duration:",d["format"]["duration"])
+          print("Video and AAC audio validated:",v,a,d["format"]["duration"])
           PY
       - name: Upload preview artifact
         uses: actions/upload-artifact@v4
