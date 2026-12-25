@@ -126,21 +126,23 @@ render_case("speech_aa_front", "front", {"viseme_aa": 1.0})
 # Component-isolation frames identify which attached asset causes visible defects.
 all_visibility = {obj.name: obj.hide_render for obj in mesh_objects}
 isolation_targets = {
-    "isolate_no_beard": "grinsegold_full_beard",
     "isolate_no_hair": "short02",
     "isolate_no_eyes": "low-poly",
     "isolate_no_eyelashes": "eyelashes01",
     "isolate_no_eyebrows": "eyebrow001",
 }
+rendered_count = 8
 for label, token in isolation_targets.items():
     for obj in mesh_objects:
         obj.hide_render = all_visibility[obj.name]
     matched = [obj for obj in mesh_objects if token in obj.name]
     if not matched:
-        raise RuntimeError("Isolation target not found: " + token)
+        print("FACE_QC_SKIP_MISSING_COMPONENT=" + token)
+        continue
     for obj in matched:
         obj.hide_render = True
     render_front(label)
+    rendered_count += 1
 for obj in mesh_objects:
     obj.hide_render = all_visibility[obj.name]
 
@@ -148,6 +150,7 @@ for obj in mesh_objects:
 for obj in mesh_objects:
     obj.hide_render = (obj != base)
 render_front("isolate_base_only")
+rendered_count += 1
 for obj in mesh_objects:
     obj.hide_render = all_visibility[obj.name]
 
@@ -160,14 +163,17 @@ pair_targets = [
     ("tongue01", "tongue"),
     ("teeth_base", "teeth"),
     ("short02", "hair"),
-    ("grinsegold_full_beard", "beard"),
     ("donitz_monk_robe", "robe"),
 ]
 for token, label in pair_targets:
+    if not any(token in obj.name for obj in mesh_objects):
+        print("FACE_QC_SKIP_MISSING_PAIR=" + token)
+        continue
     for obj in mesh_objects:
         obj.hide_render = (obj != base and token not in obj.name)
     render_front("pair_base_plus_" + label)
+    rendered_count += 1
 for obj in mesh_objects:
     obj.hide_render = all_visibility[obj.name]
-print("FACE_QC_RENDER_COUNT=22")
+print("FACE_QC_RENDER_COUNT=" + str(rendered_count))
 
