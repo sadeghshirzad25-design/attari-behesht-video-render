@@ -97,7 +97,7 @@ jobs:
 
       - name: Render internal facial rig QC views
         run: |
-          /tmp/blender-4.2.0-linux-x64/blender --background --python tools/render_face_qc.py
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 900s xvfb-run -a /tmp/blender-4.2.0-linux-x64/blender --background --python tools/render_face_qc.py
           test -s artifacts/face-qc/neutral_front.png
           test -s artifacts/face-qc/neutral_three_quarter.png
           test -s artifacts/face-qc/neutral_profile.png
