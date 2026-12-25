@@ -62,67 +62,35 @@ try:
     if not ok:
         raise RuntimeError("System asset installation failed: " + str(error_status))
 
-    beard_zip = "/tmp/bodyparts05.zip"
-    if not os.path.isfile(beard_zip):
-        raise RuntimeError("CC0 Bodyparts 05 beard pack ZIP is missing")
-    beard_result = AssetService.install_asset_pack_zip(beard_zip, user_data, "BLOCK")
-    beard_ok, beard_error, beard_fixed, beard_details = beard_result
-    log("BEARD_ASSET_INSTALL=" + str(beard_ok))
-    log("BEARD_ASSET_ERROR=" + str(beard_error))
-    if not beard_ok:
-        raise RuntimeError("CC0 beard asset installation failed: " + str(beard_error))
-
-    premium_beard_zip = "/tmp/bodyparts06.zip"
-    if not os.path.isfile(premium_beard_zip):
-        raise RuntimeError("CC-BY Bodyparts 06 beard pack ZIP is missing")
-    premium_beard_result = AssetService.install_asset_pack_zip(premium_beard_zip, user_data, "BLOCK")
-    premium_beard_ok, premium_beard_error, premium_beard_fixed, premium_beard_details = premium_beard_result
-    log("BODYParts06_INSTALL=" + str(premium_beard_ok))
-    log("BODYParts06_ERROR=" + str(premium_beard_error))
-    if not premium_beard_ok:
-        raise RuntimeError("Bodyparts 06 installation failed: " + str(premium_beard_error))
-
-    skins_zip = "/tmp/skins02.zip"
-    if not os.path.isfile(skins_zip):
-        raise RuntimeError("CC0 Skins 02 pack ZIP is missing")
-    skins_result = AssetService.install_asset_pack_zip(skins_zip, user_data, "BLOCK")
-    skins_ok, skins_error, skins_fixed, skins_details = skins_result
-    log("SKINS02_INSTALL=" + str(skins_ok))
-    log("SKINS02_ERROR=" + str(skins_error))
-    if not skins_ok:
-        raise RuntimeError("Skins 02 installation failed: " + str(skins_error))
-
-    visemes_zip = "/tmp/visemes02.zip"
-    if not os.path.isfile(visemes_zip):
-        raise RuntimeError("Official Visemes 02 asset pack ZIP is missing")
-    visemes_result = AssetService.install_asset_pack_zip(visemes_zip, user_data, "BLOCK")
-    visemes_ok, visemes_error, visemes_fixed, visemes_details = visemes_result
-    log("VISEMES02_INSTALL=" + str(visemes_ok))
-    log("VISEMES02_ERROR=" + str(visemes_error))
-    if not visemes_ok:
-        raise RuntimeError("Visemes 02 installation failed: " + str(visemes_error))
-
-    faceunits_zip = "/tmp/faceunits01.zip"
-    if not os.path.isfile(faceunits_zip):
-        raise RuntimeError("Official Faceunits 01 asset pack ZIP is missing")
-    faceunits_result = AssetService.install_asset_pack_zip(faceunits_zip, user_data, "BLOCK")
-    faceunits_ok, faceunits_error, faceunits_fixed, faceunits_details = faceunits_result
-    log("FACEUNITS01_INSTALL=" + str(faceunits_ok))
-    log("FACEUNITS01_ERROR=" + str(faceunits_error))
-    if not faceunits_ok:
-        raise RuntimeError("Faceunits 01 installation failed: " + str(faceunits_error))
-
-    robe_zip = "/tmp/suits02.zip"
-    if not os.path.isfile(robe_zip):
-        raise RuntimeError("CC0 Suits 02 robe pack ZIP is missing")
-    robe_result = AssetService.install_asset_pack_zip(robe_zip, user_data, "BLOCK")
-    robe_ok, robe_error, robe_fixed, robe_details = robe_result
-    log("ROBE_ASSET_INSTALL=" + str(robe_ok))
-    log("ROBE_ASSET_ERROR=" + str(robe_error))
-    if not robe_ok:
-        raise RuntimeError("CC0 robe asset installation failed: " + str(robe_error))
+    for pack_path, pack_label in [
+        ("/tmp/bodyparts05.zip", "CC0 Bodyparts05"),
+        ("/tmp/bodyparts06.zip", "CC-BY Bodyparts06"),
+        ("/tmp/skins02.zip", "CC0 Skins02"),
+        ("/tmp/visemes02.zip", "Visemes02"),
+        ("/tmp/faceunits01.zip", "Faceunits01"),
+        ("/tmp/suits02.zip", "CC0 Suits02"),
+    ]:
+        if not os.path.isfile(pack_path):
+            raise RuntimeError(pack_label + " ZIP is missing")
+        result = AssetService.install_asset_pack_zip(pack_path, user_data, "BLOCK")
+        pack_ok, pack_error, _, _ = result
+        log(pack_label.upper().replace(" ", "_") + "_INSTALL=" + str(pack_ok))
+        if not pack_ok:
+            raise RuntimeError(pack_label + " installation failed: " + str(pack_error))
 
     AssetService.update_all_asset_lists()
+
+    # Inventory all installed beard assets before selecting a replacement.
+    beard_candidates = []
+    for root, dirs, files in os.walk(user_data):
+        for filename in files:
+            if filename.lower().endswith(".mhclo") and "beard" in (filename + " " + root).lower():
+                beard_candidates.append(os.path.join(root, filename))
+    for candidate in sorted(beard_candidates):
+        log("BEARD_CANDIDATE=" + candidate)
+    log("BEARD_CANDIDATE_COUNT=" + str(len(beard_candidates)))
+    log("BEARD_CURRENT_ASSET_QUARANTINED=grinsegold_full_beard")
+
     skin_path = AssetService.find_asset_absolute_path("old_caucasian_male.mhmat", asset_subdir="skins")
     if skin_path is None:
         raise RuntimeError("Expected natural male skin from Skins 02 was not found")
@@ -141,11 +109,7 @@ try:
     log("AGE_MACRO_TARGET_COUNT=" + str(len(age_target_stack)))
     if not age_target_stack:
         raise RuntimeError("MPFB2 did not produce age macro targets")
-    normalized_age_targets = [
-        {"target": entry[0], "value": entry[1]}
-        for entry in age_target_stack
-    ]
-    TargetService.bulk_load_targets(basemesh, normalized_age_targets)
+    TargetService.bulk_load_targets(basemesh, [{"target": entry[0], "value": entry[1]} for entry in age_target_stack])
     bpy.context.view_layer.update()
     shape_keys = basemesh.data.shape_keys.key_blocks if basemesh.data.shape_keys else []
     active_age_keys = [key.name for key in shape_keys if key.name.lower() != "basis" and key.value > 0.001]
@@ -168,7 +132,8 @@ try:
         ("tongue", "tongue01.mhclo", "Tongue"),
         ("teeth", "teeth_base.mhclo", "Teeth"),
         ("hair", "short02.mhclo", "Hair"),
-        ("clothes", "grinsegold_full_beard.mhclo", "Beard"),
+        # The previous beard asset is intentionally excluded: its geometry produced
+        # two dark jaw patches in the pairwise QC render.
         ("clothes", "donitz_monk_robe.mhclo", "Clothes"),
     ]
     added = []
@@ -196,7 +161,6 @@ try:
     basis_key = basemesh.data.shape_keys.key_blocks.get("Basis")
     if basis_key is None:
         raise RuntimeError("Base mesh has no Basis shape key")
-    viseme_delta_summary = []
     for viseme_name in sorted(expected_visemes):
         viseme_key = basemesh.data.shape_keys.key_blocks.get(viseme_name)
         deltas = [(point.co - basis_key.data[index].co).length for index, point in enumerate(viseme_key.data)]
@@ -210,7 +174,6 @@ try:
             continue
         if changed == 0 or max_delta <= 0.00001:
             raise RuntimeError("Viseme shape key has no geometric deformation: " + viseme_name)
-        viseme_delta_summary.append(viseme_name)
     log("VISEMES02_GEOMETRY_DEFORMATION=OK")
 
     FaceService.load_targets(basemesh, load_microsoft_visemes=False, load_meta_visemes=False, load_arkit_faceunits=True)
@@ -254,9 +217,7 @@ try:
     log("VISEMES02_INTERPOLATION=OK")
     log("FACEUNITS01_INTERPOLATION=OK")
 
-    object_summary = []
-    for obj in bpy.context.scene.objects:
-        object_summary.append(obj.name + ":" + obj.type)
+    object_summary = [obj.name + ":" + obj.type for obj in bpy.context.scene.objects]
     armatures = [obj.name for obj in bpy.context.scene.objects if obj.type == "ARMATURE"]
     mesh_objects = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
     material_names = sorted({slot.material.name for obj in mesh_objects for slot in obj.material_slots if slot.material})
@@ -267,27 +228,14 @@ try:
     for obj in mesh_objects:
         armature_modifiers = [modifier.object.name for modifier in obj.modifiers if modifier.type == "ARMATURE" and modifier.object]
         weighted_vertices = sum(1 for vertex in obj.data.vertices if any(group.weight > 0.0001 for group in vertex.groups))
-        log(
-            "MESH_RIG_QC="
-            + obj.name
-            + ";parent="
-            + (obj.parent.name if obj.parent else "NONE")
-            + ";armature_modifiers="
-            + (",".join(armature_modifiers) if armature_modifiers else "NONE")
-            + ";vertex_groups="
-            + str(len(obj.vertex_groups))
-            + ";weighted_vertices="
-            + str(weighted_vertices)
-            + ";total_vertices="
-            + str(len(obj.data.vertices))
-        )
+        log("MESH_RIG_QC=" + obj.name + ";parent=" + (obj.parent.name if obj.parent else "NONE") + ";armature_modifiers=" + (",".join(armature_modifiers) if armature_modifiers else "NONE") + ";vertex_groups=" + str(len(obj.vertex_groups)) + ";weighted_vertices=" + str(weighted_vertices) + ";total_vertices=" + str(len(obj.data.vertices)))
     if not armatures:
         raise RuntimeError("No armature object found in scene after rig creation")
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("artifacts/mpfb2-probe.blend"))
     log("CHARACTER_ASSET_ASSEMBLY=OK")
     log("ADDED_ASSET_TYPES=" + ",".join(added))
-    log("BEARD_ASSET_TEST=" + ("OK" if "Beard" in added else "MISSING"))
-    log("BEARD_ASSET_SELECTED=grinsegold_full_beard")
+    log("BEARD_ASSET_TEST=QUARANTINED")
+    log("BEARD_ASSET_SELECTED=none_pending_asset_inventory")
     log("SKIN_ASSET_SELECTED=old_caucasian_male_control")
     log("ROBE_ASSET_TEST=" + ("OK" if "Clothes" in added else "MISSING"))
     log("BLEND_SAVE=OK")
