@@ -1,0 +1,66 @@
+name: Daily Story Engine Render
+
+on:
+  push:
+    branches: [daily-story-engine]
+    paths:
+      - "src/**"
+      - ".github/workflows/daily-story-render.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "public/assets/logo.webp.b64"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-story-engine-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install system tools and Persian fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra
+      - name: Restore official logo asset
+        run: |
+          mkdir -p public/assets output
+          base64 --decode public/assets/logo.webp.b64 > public/assets/logo.webp
+          test -s public/assets/logo.webp
+      - name: Install dependencies
+        run: npm ci
+      - name: Render daily story reel
+        run: npx remotion render src/index.tsx DailyStoryReel output/daily-story-reel.mp4 --codec=h264 --crf=18
+      - name: Validate MP4
+        run: |
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -show_entries format=duration -of json output/daily-story-reel.mp4 > output/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path("output/probe.json").read_text())
+          v=next(s for s in d["streams"] if s["codec_type"]=="video")
+          a=next(s for s in d["streams"] if s["codec_type"]=="audio") if any(s["codec_type"]=="audio" for s in d["streams"]) else None
+          assert (v["width"],v["height"])==(1080,1920), v
+          assert float(d["format"]["duration"]) >= 40, d["format"]
+          print("Video validated:",v,"audio:",a,"duration:",d["format"]["duration"])
+          PY
+      - name: Upload preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: attari-behesht-daily-story-preview
+          path: |
+            output/daily-story-reel.mp4
+            output/probe.json
+          retention-days: 7

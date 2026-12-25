@@ -17,6 +17,8 @@ import {SleepWakefulnessReel} from "./SleepWakefulnessReel";
 import {NutritionReel} from "./NutritionReel";
 import {NUTRITION_DURATIONS} from "./nutrition-timing";
 import {SLEEP_WAKE_DURATIONS} from "./sleep-wakefulness-timing";
+import {DailyStoryReel, DAILY_STORY_DURATION} from "./StoryEngine";
+
 const RemotionRoot:React.FC=()=> <>
   <Composition id="AttariReel" component={AttariReel} durationInFrames={720} fps={30} width={1080} height={1920}/>
   <Composition id="IbnSinaReel" component={IbnSinaReel} durationInFrames={900} fps={30} width={1080} height={1920}/>
@@ -27,5 +29,6 @@ const RemotionRoot:React.FC=()=> <>
   <Composition id="AirHealthReel" component={AirHealthReel} durationInFrames={AIR_HEALTH_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
   <Composition id="SleepWakefulnessReel" component={SleepWakefulnessReel} durationInFrames={SLEEP_WAKE_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
   <Composition id="NutritionReel" component={NutritionReel} durationInFrames={NUTRITION_DURATIONS.reduce((a,b)=>a+b,0)} fps={30} width={1080} height={1920}/>
+  <Composition id="DailyStoryReel" component={DailyStoryReel} durationInFrames={DAILY_STORY_DURATION} fps={30} width={1080} height={1920}/>
 </>;
 registerRoot(RemotionRoot);
