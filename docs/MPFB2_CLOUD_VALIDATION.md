@@ -133,3 +133,24 @@ The next cloud probe also adds the official CC0 Faceunits 01 pack (52 ARKit-styl
 - https://static.makehumancommunity.org/assets/assetpacks.html
 
 The asset download step now caches the official ZIP packs and uses bounded download timeouts with a secondary mirror fallback, to reduce repeated setup time and avoid indefinite network waits. Faceunits 01 validation is pending; no claim of Persian phoneme accuracy or final character quality is made.
+
+
+## Full facial rig target validation passed (2026-12-25)
+
+Successful cloud run: `51747421443`  
+Artifact: `17833222354` (`mpfb2-cloud-probe`, 17.7 MB)  
+Commit under test: `a48db0400776395f6e484249a3edc5a987b56dfa`
+
+Verified from the uploaded `mpfb2-probe.log`:
+- `VISEMES02_KEYS_FOUND=15`, no missing Meta viseme keys.
+- All 14 non-neutral speech visemes changed base-mesh geometry; `viseme_sil` correctly remained neutral (`changed_vertices=0`).
+- `VISEMES02_GEOMETRY_DEFORMATION=OK`.
+- `FACEUNITS01_INSTALL=True`; `FACEUNITS01_KEYS_FOUND=52`, no missing ARKit face-unit keys.
+- All 52 ARKit face-unit keys changed base-mesh geometry (`FACEUNITS01_GEOMETRY_ACTIVE=52`).
+- Both viseme and face-unit targets interpolated to attached meshes: `VISEMES02_INTERPOLATION=OK`, `FACEUNITS01_INTERPOLATION=OK`.
+- One armature, 10 mesh objects including the base human and attached assets; all nine attached character meshes have an armature modifier and 100% vertex-weight coverage.
+- CC0 system assets, beard pack, robe pack and both facial target packs installed; `CHARACTER_ASSET_ASSEMBLY=OK`, `BLEND_SAVE=OK`.
+
+Important limits: this was still a technical test character, not the finished Hakim or apprentice. The test verifies target presence, geometric changes, interpolation and rig weights; it does not yet verify attractive facial expressions, deformation quality under motion, Persian viseme mapping, cloth simulation, final materials, multi-angle identity consistency or animation quality.
+
+Next quality gate: render controlled internal Blender diagnostics from the technical model (neutral, blink, smile, frown, jaw-open, and representative speech shapes), inspect them for clipping and deformation, then build the two distinct master characters with approved proportions, face, hair, beard and wardrobe. Only after that should the multi-angle turnarounds and Persian Farid/Dilara speech test be integrated into Remotion.
