@@ -1,7 +1,7 @@
-"""Cloud-only diagnostic probe for the official MPFB2 extension.
+"""Cloud-only MPFB2 system-asset, skin, rig and character assembly probe.
 
-Creates a neutral diagnostic human only to validate the cloud pipeline. This
-is NOT an approved Attari Behesht character master and must never be used in a reel.
+This creates a technical adult-male test character, not the approved Attari Behesht
+Hakim master. It is not ready for a reel.
 """
 import os
 import sys
@@ -15,53 +15,97 @@ log_path = os.path.abspath("artifacts/mpfb2-probe.log")
 def log(message):
     print(message)
     with open(log_path, "a", encoding="utf-8") as handle:
-        handle.write(str(message) + "\\n")
+        handle.write(str(message) + "\n")
+
+def dynamic_import(package_suffix, symbol):
+    for module_name in list(sys.modules.keys()):
+        if module_name.endswith(package_suffix):
+            module = importlib.import_module(module_name)
+            if hasattr(module, symbol):
+                return getattr(module, symbol)
+    raise RuntimeError("Could not locate " + symbol + " in " + package_suffix)
 
 try:
     log("BLENDER_VERSION=" + bpy.app.version_string)
     assert bpy.app.version >= (4, 2, 0), "Blender 4.2+ is required"
 
-    # MPFB2 is installed and enabled as a Blender extension. Import it under
-    # Blender's extension namespace; importing it as legacy 'mpfb' is invalid.
     candidates = [name for name in sys.modules if name.endswith(".mpfb")]
     if not candidates:
-        try:
-            importlib.import_module("bl_ext.mpfb_probe.mpfb")
-        except Exception:
-            log("MPFB_MODULE_IMPORT_ERROR")
-            raise
+        importlib.import_module("bl_ext.mpfb_probe.mpfb")
         candidates = [name for name in sys.modules if name.endswith(".mpfb")]
     if not candidates:
         raise RuntimeError("MPFB2 extension module was not loaded")
     mpfb = sys.modules[candidates[0]]
-    log("MPFB2_MODULE=" + candidates[0])
     if not isinstance(mpfb.MPFB_CONTEXTUAL_INFORMATION, dict):
         raise RuntimeError("MPFB2 extension did not initialize contextual information")
     log("MPFB2_EXTENSION_REGISTER=OK")
 
-    def dynamic_import(package_suffix, symbol):
-        for module_name in list(sys.modules.keys()):
-            if module_name.endswith(package_suffix):
-                module = importlib.import_module(module_name)
-                if hasattr(module, symbol):
-                    return getattr(module, symbol)
-        raise RuntimeError("Could not locate " + symbol + " in " + package_suffix)
-
     HumanService = dynamic_import("mpfb.services.humanservice", "HumanService")
-    log("MPFB2_HUMAN_SERVICE_IMPORT=OK")
+    AssetService = dynamic_import("mpfb.services.assetservice", "AssetService")
+    LocationService = dynamic_import("mpfb.services.locationservice", "LocationService")
+    log("MPFB2_SERVICES_IMPORT=OK")
 
-    human = HumanService.create_human()
-    if human is None:
-        raise RuntimeError("HumanService.create_human() returned None")
-    human.name = "MPFB2_DIAGNOSTIC_ONLY"
-    vertex_count = len(human.data.vertices)
-    log("MPFB2_CREATE_HUMAN=OK")
-    log("CREATED_OBJECT=" + human.name)
-    log("VERTEX_COUNT=" + str(vertex_count))
-    if vertex_count <= 0:
-        raise RuntimeError("Diagnostic human mesh has no vertices")
+    assets_zip = "/tmp/makehuman_system_assets.zip"
+    if not os.path.isfile(assets_zip):
+        raise RuntimeError("Official MakeHuman system assets ZIP is missing")
+
+    LocationService.ensure_relevant_directories_exist()
+    user_data = LocationService.get_user_data()
+    log("MPFB_USER_DATA=" + user_data)
+
+    install_result = AssetService.install_asset_pack_zip(assets_zip, user_data, "BLOCK")
+    ok, error_status, was_fixed, details = install_result
+    log("SYSTEM_ASSET_INSTALL=" + str(ok))
+    log("SYSTEM_ASSET_ERROR=" + str(error_status))
+    log("SYSTEM_ASSET_FIXED=" + str(was_fixed))
+    if not ok:
+        raise RuntimeError("System asset installation failed: " + str(error_status))
+
+    AssetService.update_all_asset_lists()
+    skin_path = AssetService.find_asset_absolute_path("old_caucasian_male.mhmat", asset_subdir="skins")
+    if skin_path is None:
+        raise RuntimeError("Expected older male skin asset was not found")
+    log("SKIN_ASSET_FOUND=" + skin_path)
+
+    basemesh = HumanService.create_human()
+    if basemesh is None or basemesh.type != "MESH" or len(basemesh.data.vertices) <= 0:
+        raise RuntimeError("MPFB2 did not create a valid human mesh")
+    basemesh.name = "HAKIM_TECHNICAL_ASSET_TEST"
+    log("BASEMESH_VERTICES=" + str(len(basemesh.data.vertices)))
+
+    HumanService.set_character_skin(skin_path, basemesh, skin_type="GAMEENGINE")
+    log("SKIN_APPLICATION=OK")
+
+    rig = HumanService.add_builtin_rig(basemesh, "default")
+    if rig is None:
+        raise RuntimeError("Default MPFB rig was not created")
+    log("DEFAULT_RIG=OK")
+
+    requested_assets = [
+        ("eyes", "low-poly.mhclo", "Eyes"),
+        ("eyebrows", "eyebrow001.mhclo", "Eyebrows"),
+        ("eyelashes", "eyelashes01.mhclo", "Eyelashes"),
+        ("tongue", "tongue01.mhclo", "Tongue"),
+        ("teeth", "teeth_base.mhclo", "Teeth"),
+        ("hair", "short02.mhclo", "Hair"),
+        ("clothes", "male_casualsuit01.mhclo", "Clothes"),
+    ]
+    added = []
+    for subdir, filename, asset_type in requested_assets:
+        path = AssetService.find_asset_absolute_path(filename, asset_subdir=subdir)
+        if path is None:
+            log("ASSET_MISSING=" + subdir + "/" + filename)
+            continue
+        HumanService.add_mhclo_asset(path, basemesh, asset_type=asset_type, material_type="GAMEENGINE")
+        added.append(asset_type)
+        log("ASSET_ADDED=" + asset_type + ":" + filename)
+
+    if "Eyes" not in added or "Hair" not in added or "Clothes" not in added:
+        raise RuntimeError("Required visual assets were not all added: " + ",".join(added))
 
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("artifacts/mpfb2-probe.blend"))
+    log("CHARACTER_ASSET_ASSEMBLY=OK")
+    log("ADDED_ASSET_TYPES=" + ",".join(added))
     log("BLEND_SAVE=OK")
 except Exception:
     log("MPFB2_PROBE=FAILED")
