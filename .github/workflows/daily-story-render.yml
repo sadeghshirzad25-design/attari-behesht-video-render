@@ -80,11 +80,12 @@ jobs:
           assert float(d["format"]["duration"]) >= 40, d["format"]
           print("Video and AAC audio validated:",v,a,d["format"]["duration"])
           PY
-      - name: Upload preview artifact
+      - name: Upload preview and individual Persian voice files
         uses: actions/upload-artifact@v4
         with:
           name: attari-behesht-daily-story-preview
           path: |
             output/daily-story-reel.mp4
             output/probe.json
+            public/assets/story/beat-*.mp3
           retention-days: 7
