@@ -57,6 +57,43 @@ jobs:
       - name: Run headless MPFB2 character asset probe
         run: |
           xvfb-run -a /tmp/blender-4.2.0-linux-x64/blender --background --python tools/mpfb2_probe.py
+          test -s artifacts/mpfb2-probe.blend
+          grep -q '^CHARACTER_ASSET_ASSEMBLY=OK
+      - name: Upload diagnostic artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpfb2-cloud-probe
+          path: |
+            artifacts/mpfb2-probe.log
+            artifacts/mpfb2-probe.blend
+          if-no-files-found: warn
+          retention-days: 7
+ artifacts/mpfb2-probe.log
+          grep -q '^BLEND_SAVE=OK
+      - name: Upload diagnostic artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpfb2-cloud-probe
+          path: |
+            artifacts/mpfb2-probe.log
+            artifacts/mpfb2-probe.blend
+          if-no-files-found: warn
+          retention-days: 7
+ artifacts/mpfb2-probe.log
+          ! grep -q '^MPFB2_PROBE=FAILED
+      - name: Upload diagnostic artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpfb2-cloud-probe
+          path: |
+            artifacts/mpfb2-probe.log
+            artifacts/mpfb2-probe.blend
+          if-no-files-found: warn
+          retention-days: 7
+ artifacts/mpfb2-probe.log
 
       - name: Upload diagnostic artifact
         if: always()
