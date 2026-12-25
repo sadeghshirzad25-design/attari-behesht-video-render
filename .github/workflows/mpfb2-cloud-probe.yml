@@ -94,6 +94,18 @@ jobs:
             exit 1
           fi
 
+      - name: Render internal facial rig QC views
+        run: |
+          /tmp/blender-4.2.0-linux-x64/blender --background --python tools/render_face_qc.py
+          test -s artifacts/face-qc/neutral_front.png
+          test -s artifacts/face-qc/neutral_three_quarter.png
+          test -s artifacts/face-qc/neutral_profile.png
+          test -s artifacts/face-qc/smile_front.png
+          test -s artifacts/face-qc/frown_front.png
+          test -s artifacts/face-qc/blink_front.png
+          test -s artifacts/face-qc/jaw_open_front.png
+          test -s artifacts/face-qc/speech_aa_front.png
+
       - name: Upload diagnostic artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -102,5 +114,6 @@ jobs:
           path: |
             artifacts/mpfb2-probe.log
             artifacts/mpfb2-probe.blend
+            artifacts/face-qc/*.png
           if-no-files-found: warn
           retention-days: 7
