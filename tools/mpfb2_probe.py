@@ -162,6 +162,22 @@ try:
     log("VISEMES02_KEYS_MISSING=" + ",".join(missing_visemes))
     if missing_visemes:
         raise RuntimeError("Missing Meta viseme shape keys: " + ",".join(missing_visemes))
+
+    basis_key = basemesh.data.shape_keys.key_blocks.get("Basis")
+    if basis_key is None:
+        raise RuntimeError("Base mesh has no Basis shape key")
+    viseme_delta_summary = []
+    for viseme_name in sorted(expected_visemes):
+        viseme_key = basemesh.data.shape_keys.key_blocks.get(viseme_name)
+        deltas = [(point.co - basis_key.data[index].co).length for index, point in enumerate(viseme_key.data)]
+        changed = sum(1 for delta in deltas if delta > 0.00001)
+        max_delta = max(deltas) if deltas else 0.0
+        log("VISEME_DELTA=" + viseme_name + ";changed_vertices=" + str(changed) + ";max_delta=" + format(max_delta, ".6f"))
+        if changed == 0 or max_delta <= 0.00001:
+            raise RuntimeError("Viseme shape key has no geometric deformation: " + viseme_name)
+        viseme_delta_summary.append(viseme_name)
+    log("VISEMES02_GEOMETRY_DEFORMATION=OK")
+
     FaceService.interpolate_targets(basemesh)
     bpy.context.view_layer.update()
     child_viseme_counts = {}
