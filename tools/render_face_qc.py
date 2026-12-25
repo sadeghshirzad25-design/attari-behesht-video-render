@@ -1,10 +1,5 @@
-"""Render close-up internal face-rig QC frames from the MPFB2 technical test character.
-
-These diagnostic renders are for automated visual inspection only; they are not
-creative deliverables and are not the approved Hakim master.
-"""
+"""Render internal face-rig and component-isolation QC frames from the MPFB2 test character."""
 import os
-import math
 import bpy
 from mathutils import Vector
 
@@ -13,7 +8,6 @@ out_dir = os.path.abspath("artifacts/face-qc")
 os.makedirs(out_dir, exist_ok=True)
 if not os.path.isfile(blend_path):
     raise RuntimeError("Missing MPFB2 probe blend: " + blend_path)
-
 bpy.ops.wm.open_mainfile(filepath=blend_path)
 scene = bpy.context.scene
 base = bpy.data.objects.get("HAKIM_TECHNICAL_ASSET_TEST")
@@ -21,25 +15,19 @@ if base is None or base.type != "MESH":
     raise RuntimeError("Technical base human mesh not found")
 
 world_points = [base.matrix_world @ vertex.co for vertex in base.data.vertices]
-min_x = min(p.x for p in world_points)
-max_x = max(p.x for p in world_points)
-min_y = min(p.y for p in world_points)
-max_y = max(p.y for p in world_points)
-min_z = min(p.z for p in world_points)
-max_z = max(p.z for p in world_points)
+min_x = min(p.x for p in world_points); max_x = max(p.x for p in world_points)
+min_y = min(p.y for p in world_points); max_y = max(p.y for p in world_points)
+min_z = min(p.z for p in world_points); max_z = max(p.z for p in world_points)
 center_x = (min_x + max_x) * 0.5
 center_y = (min_y + max_y) * 0.5
 height = max_z - min_z
 head_z = min_z + height * 0.91
 target = Vector((center_x, center_y, head_z))
 
-# Remove the default cube and replace the probe's default camera/lights.
 for obj in list(scene.objects):
     if obj.type in {"CAMERA", "LIGHT"} or obj.name == "Cube":
         bpy.data.objects.remove(obj, do_unlink=True)
 
-# Reacquire live Blender object references after removals. Holding a Python
-# wrapper to a deleted RNA object raises ReferenceError during the render pass.
 base = bpy.data.objects.get("HAKIM_TECHNICAL_ASSET_TEST")
 mesh_objects = [obj for obj in scene.objects if obj.type == "MESH"]
 if base is None or base not in mesh_objects:
@@ -54,25 +42,17 @@ camera.data.clip_start = 0.01
 camera.data.clip_end = 100
 
 def aim(obj, point):
-    direction = Vector(point) - obj.location
-    obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    obj.rotation_euler = (Vector(point) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
 def add_area(name, location, energy, size, color):
     data = bpy.data.lights.new(name, "AREA")
-    data.energy = energy
-    data.shape = "DISK"
-    data.size = size
-    data.color = color
-    obj = bpy.data.objects.new(name, data)
-    scene.collection.objects.link(obj)
-    obj.location = Vector(location)
-    aim(obj, target)
-    return obj
+    data.energy = energy; data.shape = "DISK"; data.size = size; data.color = color
+    obj = bpy.data.objects.new(name, data); scene.collection.objects.link(obj)
+    obj.location = Vector(location); aim(obj, target)
 
 add_area("FaceQC_Key", (center_x - 2.4, center_y - 3.0, head_z + 2.1), 650, 2.0, (1.0, 0.82, 0.68))
 add_area("FaceQC_Fill", (center_x + 2.5, center_y - 2.0, head_z + 0.4), 380, 2.5, (0.66, 0.79, 1.0))
 add_area("FaceQC_Rim", (center_x + 0.4, center_y + 2.0, head_z + 1.5), 700, 1.8, (1.0, 0.9, 0.72))
-
 if scene.world is None:
     scene.world = bpy.data.worlds.new("FaceQC_World")
 scene.world.use_nodes = True
@@ -80,16 +60,11 @@ bg = scene.world.node_tree.nodes.get("Background")
 if bg:
     bg.inputs["Color"].default_value = (0.025, 0.035, 0.045, 1.0)
     bg.inputs["Strength"].default_value = 0.35
-
 scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-scene.render.resolution_x = 384
-scene.render.resolution_y = 384
-scene.render.resolution_percentage = 100
-# Keep the diagnostic pass fast enough for all eight views on CPU-only runners.
-if hasattr(scene, 'eevee'):
+scene.render.resolution_x = 384; scene.render.resolution_y = 384; scene.render.resolution_percentage = 100
+if hasattr(scene, "eevee"):
     scene.eevee.taa_render_samples = 8
-scene.render.image_settings.file_format = "PNG"
-scene.render.image_settings.color_mode = "RGBA"
+scene.render.image_settings.file_format = "PNG"; scene.render.image_settings.color_mode = "RGBA"
 scene.render.film_transparent = False
 scene.view_settings.view_transform = "AgX"
 scene.camera.data.dof.use_dof = False
@@ -107,31 +82,38 @@ def set_key(name, value=1.0):
         if obj.data.shape_keys:
             key = obj.data.shape_keys.key_blocks.get(name)
             if key:
-                key.value = value
-                found = True
+                key.value = value; found = True
     if not found:
         raise RuntimeError("Requested QC shape key is missing: " + name)
+
+def render_front(label, keys=None):
+    reset_keys()
+    for key_name, value in (keys or {}).items():
+        set_key(key_name, value)
+    camera.location = target + Vector((0.0, -0.95, 0.0))
+    aim(camera, target)
+    scene.render.filepath = os.path.join(out_dir, label + ".png")
+    bpy.ops.render.render(write_still=True)
+    print("FACE_QC_RENDER=OK;" + label)
 
 def render_case(label, angle, keys=None):
     reset_keys()
     for key_name, value in (keys or {}).items():
         set_key(key_name, value)
     distance = 0.95
-    if angle == "front":
-        offset = Vector((0.0, -distance, 0.0))
-    elif angle == "three_quarter":
-        offset = Vector((distance * 0.72, -distance * 0.72, 0.0))
-    elif angle == "profile":
-        offset = Vector((distance, 0.0, 0.0))
-    else:
+    offsets = {
+        "front": Vector((0.0, -distance, 0.0)),
+        "three_quarter": Vector((distance * 0.72, -distance * 0.72, 0.0)),
+        "profile": Vector((distance, 0.0, 0.0)),
+    }
+    if angle not in offsets:
         raise RuntimeError("Unknown camera angle: " + angle)
-    camera.location = target + offset
+    camera.location = target + offsets[angle]
     aim(camera, target)
     scene.render.filepath = os.path.join(out_dir, label + ".png")
     bpy.ops.render.render(write_still=True)
     print("FACE_QC_RENDER=OK;" + label)
 
-# Neutral turnaround plus expression/speech checks from the front.
 render_case("neutral_front", "front")
 render_case("neutral_three_quarter", "three_quarter")
 render_case("neutral_profile", "profile")
@@ -141,4 +123,24 @@ render_case("blink_front", "front", {"eyeBlinkLeft": 1.0, "eyeBlinkRight": 1.0})
 render_case("jaw_open_front", "front", {"jawOpen": 0.8})
 render_case("speech_aa_front", "front", {"viseme_aa": 1.0})
 
-print("FACE_QC_RENDER_COUNT=8")
+# Component-isolation frames identify which attached asset causes visible defects.
+all_visibility = {obj.name: obj.hide_render for obj in mesh_objects}
+isolation_targets = {
+    "isolate_no_beard": "grinsegold_full_beard",
+    "isolate_no_hair": "short02",
+    "isolate_no_eyes": "low-poly",
+    "isolate_no_eyelashes": "eyelashes01",
+    "isolate_no_eyebrows": "eyebrow001",
+}
+for label, token in isolation_targets.items():
+    for obj in mesh_objects:
+        obj.hide_render = all_visibility[obj.name]
+    matched = [obj for obj in mesh_objects if token in obj.name]
+    if not matched:
+        raise RuntimeError("Isolation target not found: " + token)
+    for obj in matched:
+        obj.hide_render = True
+    render_front(label)
+for obj in mesh_objects:
+    obj.hide_render = all_visibility[obj.name]
+print("FACE_QC_RENDER_COUNT=13")
