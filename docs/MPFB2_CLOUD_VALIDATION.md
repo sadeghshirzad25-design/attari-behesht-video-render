@@ -79,3 +79,33 @@ The age-morph result is not yet considered verified. The next run must produce a
 ## Confirmed robe-pack installation
 
 The completed cloud run `51745414418` installed the official system asset pack, beard pack, and Suits 02 robe pack. Its log explicitly reports `ROBE_ASSET_INSTALL=True` and `ROBE_ASSET_ERROR=None`. This confirms archive download and MPFB2 asset-pack installation only; it does not yet confirm that the robe mesh was attached to the human or that it fits/deforms correctly. The same run stopped at the age-target API mismatch before assembling the character. The corrected probe is being rerun with strict workflow checks.
+
+
+## Confirmed age morph, robe attachment and saved character scene (2026-12-25)
+
+The corrected cloud run completed successfully:
+- Run: [51745721324](https://github.com/sadeghshirzad25-design/attari-behesht-video-render/actions/runs/51745721324)
+- Artifact: `mpfb2-cloud-probe`
+- Artifact ID: `17832798747`
+- Saved Blender file: `mpfb2-probe.blend` (about 10.1 MB)
+
+The extracted probe log confirms:
+- `SYSTEM_ASSET_INSTALL=True`, `BEARD_ASSET_INSTALL=True`, `ROBE_ASSET_INSTALL=True`;
+- `AGE_MACRO_TARGET_COUNT=16`;
+- `AGE_SHAPE_KEYS_ACTIVE=8` after applying the normalized age target stack;
+- `SKIN_APPLICATION=OK` and `DEFAULT_RIG=OK`;
+- `ASSET_ADDED=Beard:wdg_scruffy_beard.mhclo`;
+- `ASSET_ADDED=Clothes:donitz_monk_robe.mhclo`;
+- one armature, ten mesh objects, distinct material names;
+- `CHARACTER_ASSET_ASSEMBLY=OK` and `BLEND_SAVE=OK`.
+
+This is the first successful proof that the age macro is applied as active shape keys and the historical robe is attached to the human scene. It remains a technical test character, not the final Hakim master. No visual fit, cloth deformation, facial likeness, custom color treatment, multi-angle quality, animation, or Persian lip-sync has been approved. The current robe asset is a generic starting point and must be artistically adapted rather than accepted as the final costume.
+
+## Next implementation gates
+
+1. Inspect armature parenting and vertex-group weighting for every attached mesh, especially robe and beard.
+2. Build two distinct master characters from the verified base: Hakim (older, white hair/beard, forest-green and cream custom robe) and apprentice (young, dark hair, separate outfit).
+3. Add a dedicated face/hair/beard material and proportion pass; do not rely on the generic starter skin or stock costume appearance.
+4. Add and test the official Visemes 02 pack, then measure actual Persian speech timing and mouth-shape coverage. The pack is only a starting set of targets; it does not guarantee Persian phoneme accuracy.
+5. Validate consistent identity across front, three-quarter, profile and rear views, then test facial expressions and body gestures.
+6. Only after these checks, integrate the masters into the Remotion story engine. Keep the existing SVG pipeline as fallback until the 3D assets pass review.
