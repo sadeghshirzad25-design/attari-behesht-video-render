@@ -48,7 +48,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/makehuman-assets
-          key: makehuman-assets-2026-12-v2
+          key: makehuman-assets-2026-12-v3
 
       - name: Download official MakeHuman system assets
         run: |
@@ -75,11 +75,15 @@ jobs:
           }
           download_pack makehuman_system_assets.zip https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
           download_pack bodyparts05.zip https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip https://files2.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip
+          download_pack bodyparts06.zip https://files.makehumancommunity.org/asset_packs/bodyparts06/bodyparts06_cc-by.zip https://files2.makehumancommunity.org/asset_packs/bodyparts06/bodyparts06_cc-by.zip
+          download_pack skins02.zip https://files.makehumancommunity.org/asset_packs/skins02/skins02_cc0.zip https://files2.makehumancommunity.org/asset_packs/skins02/skins02_cc0.zip
           download_pack suits02.zip https://files.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip https://files2.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip
           download_pack visemes02.zip https://files.makehumancommunity.org/functional/visemes02.zip https://files2.makehumancommunity.org/functional/visemes02.zip
           download_pack faceunits01.zip https://files.makehumancommunity.org/functional/faceunits01.zip https://files2.makehumancommunity.org/functional/faceunits01.zip
           cp /tmp/makehuman-assets/makehuman_system_assets.zip /tmp/makehuman_system_assets.zip
           cp /tmp/makehuman-assets/bodyparts05.zip /tmp/bodyparts05.zip
+          cp /tmp/makehuman-assets/bodyparts06.zip /tmp/bodyparts06.zip
+          cp /tmp/makehuman-assets/skins02.zip /tmp/skins02.zip
           cp /tmp/makehuman-assets/suits02.zip /tmp/suits02.zip
           cp /tmp/makehuman-assets/visemes02.zip /tmp/visemes02.zip
           cp /tmp/makehuman-assets/faceunits01.zip /tmp/faceunits01.zip
