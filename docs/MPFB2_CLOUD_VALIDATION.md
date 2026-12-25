@@ -42,3 +42,16 @@ This is a technical assembly proof, not an approved Attari Behesht character. Th
 5. Test facial expressions, body gestures and Persian visemes before connecting the assets to the Remotion reel pipeline.
 
 Do not replace the current Remotion SVG characters or publish a reel until the 3D masters pass the visual and motion review.
+
+## Structural scene QC
+
+A subsequent successful QC run `51745213535` inspected the saved Blender scene and confirmed:
+- one armature object named `HAKIM_TECHNICAL_ASSET_TEST.rig`;
+- ten mesh objects in the scene (base mesh plus attached eyes, brows, lashes, tongue, teeth, hair, beard and outfit);
+- distinct material slots/names for the body and attached assets.
+
+This validates that MPFB2 is assembling separate rigged mesh objects, not merely writing a base mesh file. It still does not validate render quality, facial likeness, cloth deformation or animation.
+
+## Historical robe candidate
+
+The official CC0 `suits02` pack includes `donitz_monk_robe` and hood variants. A cloud test has been added to determine whether the robe can serve as a base garment after removing or avoiding the hood and recoloring the material. This is only a candidate, not an approved final costume.
