@@ -183,6 +183,11 @@ try:
         changed = sum(1 for delta in deltas if delta > 0.00001)
         max_delta = max(deltas) if deltas else 0.0
         log("VISEME_DELTA=" + viseme_name + ";changed_vertices=" + str(changed) + ";max_delta=" + format(max_delta, ".6f"))
+        if viseme_name == "viseme_sil":
+            if changed != 0:
+                raise RuntimeError("Silence viseme should preserve the neutral mouth shape")
+            log("VISEME_SILENCE_NEUTRAL=OK")
+            continue
         if changed == 0 or max_delta <= 0.00001:
             raise RuntimeError("Viseme shape key has no geometric deformation: " + viseme_name)
         viseme_delta_summary.append(viseme_name)
