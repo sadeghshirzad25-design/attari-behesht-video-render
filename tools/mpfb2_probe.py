@@ -71,6 +71,16 @@ try:
     if not beard_ok:
         raise RuntimeError("CC0 beard asset installation failed: " + str(beard_error))
 
+    robe_zip = "/tmp/suits02.zip"
+    if not os.path.isfile(robe_zip):
+        raise RuntimeError("CC0 Suits 02 robe pack ZIP is missing")
+    robe_result = AssetService.install_asset_pack_zip(robe_zip, user_data, "BLOCK")
+    robe_ok, robe_error, robe_fixed, robe_details = robe_result
+    log("ROBE_ASSET_INSTALL=" + str(robe_ok))
+    log("ROBE_ASSET_ERROR=" + str(robe_error))
+    if not robe_ok:
+        raise RuntimeError("CC0 robe asset installation failed: " + str(robe_error))
+
     AssetService.update_all_asset_lists()
     skin_path = AssetService.find_asset_absolute_path("old_caucasian_male.mhmat", asset_subdir="skins")
     if skin_path is None:
@@ -114,7 +124,7 @@ try:
         ("teeth", "teeth_base.mhclo", "Teeth"),
         ("hair", "short02.mhclo", "Hair"),
         ("clothes", "wdg_scruffy_beard.mhclo", "Beard"),
-        ("clothes", "male_casualsuit01.mhclo", "Clothes"),
+        ("clothes", "donitz_monk_robe.mhclo", "Clothes"),
     ]
     added = []
     for subdir, filename, asset_type in requested_assets:
@@ -145,6 +155,7 @@ try:
     log("CHARACTER_ASSET_ASSEMBLY=OK")
     log("ADDED_ASSET_TYPES=" + ",".join(added))
     log("BEARD_ASSET_TEST=" + ("OK" if "Beard" in added else "MISSING"))
+    log("ROBE_ASSET_TEST=" + ("OK" if "Clothes" in added else "MISSING"))
     log("BLEND_SAVE=OK")
 except Exception:
     log("MPFB2_PROBE=FAILED")
