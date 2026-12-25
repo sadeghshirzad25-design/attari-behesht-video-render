@@ -63,7 +63,7 @@ The official CC0 `suits02` pack includes `donitz_monk_robe` and hood variants. A
 - Verified official primary download URL: `https://files.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip`.
 - Verified official secondary mirror URL: `https://files2.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip`.
 - The current cloud workflow is configured to fetch the primary URL. The robe's actual successful installation and fit remain pending the active cloud run.
-- Official `Visemes 02` is a separate CC0 functional asset pack (about 0.1 MB) described as Meta/Oculus-style common targets. It is a candidate for later mouth-shape testing; it has not yet been installed or validated in this workflow.
+- Official `Visemes 02` is a separate CC0 functional asset pack (about 0.1 MB) described as Meta/Oculus-style common targets. Installation and target loading are now verified in run `51746795957`.
 - Neither asset pack establishes Persian phoneme accuracy. That requires an explicit Persian speech/viseme timing test after the character mouth shapes are loaded and animated.
 
 Official references:
@@ -101,11 +101,24 @@ The extracted probe log confirms:
 
 This is the first successful proof that the age macro is applied as active shape keys and the historical robe is attached to the human scene. It remains a technical test character, not the final Hakim master. No visual fit, cloth deformation, facial likeness, custom color treatment, multi-angle quality, animation, or Persian lip-sync has been approved. The current robe asset is a generic starting point and must be artistically adapted rather than accepted as the final costume.
 
+## Rig-weight and Visemes 02 validation (2026-12-25)
+
+The completed cloud run `51746795957` (commit `90337f0cefdd36c14a6d4346aaf634cbb463cae9`, artifact `17833696739`) passed the full headless MPFB2 probe. The extracted log confirms:
+- `VISEMES02_INSTALL=True` and `VISEMES02_ERROR=None`;
+- `VISEMES02_KEYS_FOUND=15` and no missing Meta viseme keys;
+- `VISEMES02_INTERPOLATION=OK`;
+- child-mesh viseme shape-key counts: robe 2, eyebrows 6, eyelashes 2, hair 13, teeth 8, tongue 8;
+- the body base mesh carries the 15 Meta viseme keys; the attached mouth-related meshes (teeth and tongue) receive propagated shape keys;
+- all attached meshes, including hair, beard and robe, have an armature modifier and nonzero vertex weights for every vertex in the inspected meshes. The body base mesh has 19,158/19,158 weighted vertices; robe 10,233/10,233; beard 2,300/2,300.
+- `CHARACTER_ASSET_ASSEMBLY=OK` and `BLEND_SAVE=OK`.
+
+This confirms the technical availability of the common Meta mouth targets and their propagation to several attached meshes. It does NOT prove that every shape key deforms the face attractively, that lip motion matches spoken Persian, or that the character is visually approved. The child meshes do not all carry all 15 targets, which is expected for assets that do not need every facial deformation. The probe still uses a generic technical test human, not the finished Hakim or apprentice.
+
 ## Next implementation gates
 
-1. Inspect armature parenting and vertex-group weighting for every attached mesh, especially robe and beard.
+1. Add deformation-delta checks and a rendered mouth-shape contact sheet for the base face, teeth and tongue; ensure the shape keys visibly move the correct geometry.
 2. Build two distinct master characters from the verified base: Hakim (older, white hair/beard, forest-green and cream custom robe) and apprentice (young, dark hair, separate outfit).
 3. Add a dedicated face/hair/beard material and proportion pass; do not rely on the generic starter skin or stock costume appearance.
-4. Add and test the official Visemes 02 pack, then measure actual Persian speech timing and mouth-shape coverage. The pack is only a starting set of targets; it does not guarantee Persian phoneme accuracy.
+4. Measure actual Persian speech timing and mouth-shape coverage using Farid and Dilara audio. The Meta target set is only a starting set and does not guarantee Persian phoneme accuracy.
 5. Validate consistent identity across front, three-quarter, profile and rear views, then test facial expressions and body gestures.
 6. Only after these checks, integrate the masters into the Remotion story engine. Keep the existing SVG pipeline as fallback until the 3D assets pass review.
