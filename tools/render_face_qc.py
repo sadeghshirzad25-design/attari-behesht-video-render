@@ -1,4 +1,4 @@
-"""Render internal face-rig QC frames from the MPFB2 technical test character.
+"""Render close-up internal face-rig QC frames from the MPFB2 technical test character.
 
 These diagnostic renders are for automated visual inspection only; they are not
 creative deliverables and are not the approved Hakim master.
@@ -113,7 +113,7 @@ def render_case(label, angle, keys=None):
     reset_keys()
     for key_name, value in (keys or {}).items():
         set_key(key_name, value)
-    distance = 2.6
+    distance = 0.95
     if angle == "front":
         offset = Vector((0.0, -distance, 0.0))
     elif angle == "three_quarter":
