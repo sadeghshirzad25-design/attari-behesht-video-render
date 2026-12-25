@@ -150,4 +150,24 @@ for obj in mesh_objects:
 render_front("isolate_base_only")
 for obj in mesh_objects:
     obj.hide_render = all_visibility[obj.name]
-print("FACE_QC_RENDER_COUNT=14")
+
+# Pairwise isolation: render the base mesh with exactly one attached component.
+# This is more diagnostic than hiding one component from the full assembled character.
+pair_targets = [
+    ("low-poly", "eyes"),
+    ("eyebrow001", "eyebrows"),
+    ("eyelashes01", "eyelashes"),
+    ("tongue01", "tongue"),
+    ("teeth_base", "teeth"),
+    ("short02", "hair"),
+    ("grinsegold_full_beard", "beard"),
+    ("donitz_monk_robe", "robe"),
+]
+for token, label in pair_targets:
+    for obj in mesh_objects:
+        obj.hide_render = (obj != base and token not in obj.name)
+    render_front("pair_base_plus_" + label)
+for obj in mesh_objects:
+    obj.hide_render = all_visibility[obj.name]
+print("FACE_QC_RENDER_COUNT=22")
+
