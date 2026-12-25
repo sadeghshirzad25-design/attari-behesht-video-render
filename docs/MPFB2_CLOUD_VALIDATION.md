@@ -55,3 +55,17 @@ This validates that MPFB2 is assembling separate rigged mesh objects, not merely
 ## Historical robe candidate
 
 The official CC0 `suits02` pack includes `donitz_monk_robe` and hood variants. A cloud test has been added to determine whether the robe can serve as a base garment after removing or avoiding the hood and recoloring the material. This is only a candidate, not an approved final costume.
+
+## Verified costume and speech asset research (2026-12-25)
+
+- The official MakeHuman Community `Suits 02` pack is CC0 and is listed as 183 MB.
+- Its published asset inventory includes `donitz_monk_robe`, `donitz_monk_robe_hood`, `donitz_monk_robe_hood_down`, and `donitz_monk_robe_hood_off`.
+- Verified official primary download URL: `https://files.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip`.
+- Verified official secondary mirror URL: `https://files2.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip`.
+- The current cloud workflow is configured to fetch the primary URL. The robe's actual successful installation and fit remain pending the active cloud run.
+- Official `Visemes 02` is a separate CC0 functional asset pack (about 0.1 MB) described as Meta/Oculus-style common targets. It is a candidate for later mouth-shape testing; it has not yet been installed or validated in this workflow.
+- Neither asset pack establishes Persian phoneme accuracy. That requires an explicit Persian speech/viseme timing test after the character mouth shapes are loaded and animated.
+
+Official references:
+- https://static.makehumancommunity.org/assets/assetpacks/suits02.html
+- https://static.makehumancommunity.org/assets/assetpacks/visemes02.html
