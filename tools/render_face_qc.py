@@ -143,4 +143,11 @@ for label, token in isolation_targets.items():
     render_front(label)
 for obj in mesh_objects:
     obj.hide_render = all_visibility[obj.name]
-print("FACE_QC_RENDER_COUNT=13")
+
+# Render only the base human mesh to isolate its skin/material from attached assets.
+for obj in mesh_objects:
+    obj.hide_render = (obj != base)
+render_front("isolate_base_only")
+for obj in mesh_objects:
+    obj.hide_render = all_visibility[obj.name]
+print("FACE_QC_RENDER_COUNT=14")
