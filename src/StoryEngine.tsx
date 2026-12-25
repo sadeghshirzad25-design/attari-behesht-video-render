@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile,
+  AbsoluteFill, Img, Sequence, interpolate, spring, staticFile,
   useCurrentFrame, useVideoConfig
 } from "remotion";
 
@@ -88,7 +88,7 @@ const Character: React.FC<{
         <ellipse cx="241" cy="194" rx="7" ry={9 * blink} fill="#241C18" />
         <path d="M210 198 Q198 224 211 229" fill="none" stroke="#A96D51" strokeWidth="5" strokeLinecap="round" />
         {isHakim && <path d="M147 215 Q157 266 210 274 Q263 266 273 215 Q259 244 240 239 Q210 258 180 239 Q161 244 147 215" fill="#F0EBDD" />}
-        <ellipse cx="210" cy={isHakim ? 250 : 246} rx="isHakim ? 13 : 17" ry={talk} fill="#713E37" />
+        <ellipse cx="210" cy={isHakim ? 250 : 246} rx={isHakim ? 13 : 17} ry={talk} fill="#713E37" />
         {isHakim && <path d="M151 132 Q162 82 210 86 Q258 82 269 132" fill="none" stroke="#F0EBDD" strokeWidth="14" strokeLinecap="round" />}
         <path d="M118 360 Q210 330 302 360" fill="none" stroke={gold} strokeWidth="7" opacity=".85" />
       </svg>
