@@ -22,9 +22,12 @@ jobs:
       - name: Install Blender and system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender git xvfb libgl1
-          blender --version | head -n 2
-          blender --background --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string); assert bpy.app.version >= (4, 2, 0)"
+          sudo apt-get install -y curl xz-utils git xvfb libgl1 libx11-6 libxxf86vm1 libxfixes3 libxrender1 libxi6 libxkbcommon0
+          curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          BLENDER_BIN=/tmp/blender-4.2.0-linux-x64/blender
+          "$BLENDER_BIN" --version | head -n 2
+          "$BLENDER_BIN" --background --python-expr "import bpy; print('BLENDER_VERSION=' + bpy.app.version_string); assert bpy.app.version >= (4, 2, 0)"
 
       - name: Fetch official MPFB2 source
         run: |
@@ -35,7 +38,7 @@ jobs:
 
       - name: Run headless MPFB2 API probe
         run: |
-          xvfb-run -a blender --background --factory-startup --python tools/mpfb2_probe.py
+          xvfb-run -a /tmp/blender-4.2.0-linux-x64/blender --background --factory-startup --python tools/mpfb2_probe.py
 
       - name: Upload diagnostic artifact
         if: always()
