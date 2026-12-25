@@ -153,6 +153,23 @@ try:
     log("ARMATURE_OBJECTS=" + "|".join(armatures))
     log("MESH_OBJECT_COUNT=" + str(len(mesh_objects)))
     log("MATERIAL_NAMES=" + "|".join(material_names))
+    for obj in mesh_objects:
+        armature_modifiers = [modifier.object.name for modifier in obj.modifiers if modifier.type == "ARMATURE" and modifier.object]
+        weighted_vertices = sum(1 for vertex in obj.data.vertices if any(group.weight > 0.0001 for group in vertex.groups))
+        log(
+            "MESH_RIG_QC="
+            + obj.name
+            + ";parent="
+            + (obj.parent.name if obj.parent else "NONE")
+            + ";armature_modifiers="
+            + (",".join(armature_modifiers) if armature_modifiers else "NONE")
+            + ";vertex_groups="
+            + str(len(obj.vertex_groups))
+            + ";weighted_vertices="
+            + str(weighted_vertices)
+            + ";total_vertices="
+            + str(len(obj.data.vertices))
+        )
     if not armatures:
         raise RuntimeError("No armature object found in scene after rig creation")
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("artifacts/mpfb2-probe.blend"))
