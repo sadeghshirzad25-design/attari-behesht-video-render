@@ -31,7 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Install system tools and Persian fonts
         run: |
           sudo apt-get update
@@ -64,7 +63,7 @@ jobs:
               subprocess.run(["python", "voiceover.py", "--text", text, "--voice", voice, "--output", out], check=True)
           PY
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Render daily story reel
         run: npx remotion render src/index.tsx DailyStoryReel output/daily-story-reel.mp4 --codec=h264 --crf=18
       - name: Validate MP4
