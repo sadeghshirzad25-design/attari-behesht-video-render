@@ -39,24 +39,45 @@ jobs:
           "$BLENDER_BIN" --command extension install-file -r mpfb_probe -e /tmp/mpfb2.zip
           "$BLENDER_BIN" --command extension repo-list
 
+      - name: Cache official MakeHuman asset packs
+        uses: actions/cache@v4
+        with:
+          path: /tmp/makehuman-assets
+          key: makehuman-assets-2026-12-v2
+
       - name: Download official MakeHuman system assets
         run: |
-          curl -L --fail --retry 3 --retry-delay 3 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o /tmp/makehuman_system_assets.zip
-          test -s /tmp/makehuman_system_assets.zip
-          unzip -tq /tmp/makehuman_system_assets.zip
-          du -h /tmp/makehuman_system_assets.zip
-          curl -L --fail --retry 3 --retry-delay 3 https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip -o /tmp/bodyparts05.zip
-          test -s /tmp/bodyparts05.zip
-          unzip -tq /tmp/bodyparts05.zip
-          du -h /tmp/bodyparts05.zip
-          curl -L --fail --retry 3 --retry-delay 3 https://files.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip -o /tmp/suits02.zip
-          test -s /tmp/suits02.zip
-          unzip -tq /tmp/suits02.zip
-          du -h /tmp/suits02.zip
-          curl -L --fail --retry 3 https://files.makehumancommunity.org/functional/visemes02.zip -o /tmp/visemes02.zip
-          test -s /tmp/visemes02.zip
-          unzip -tq /tmp/visemes02.zip
-          du -h /tmp/visemes02.zip
+          set -euo pipefail
+          mkdir -p /tmp/makehuman-assets
+          download_pack() {
+            local filename="$1"
+            local primary="$2"
+            local mirror="$3"
+            local destination="/tmp/makehuman-assets/$filename"
+            if [[ -s "$destination" ]] && unzip -tq "$destination" >/dev/null 2>&1; then
+              echo "CACHE_HIT=$filename"
+              return
+            fi
+            echo "DOWNLOAD_PRIMARY=$filename"
+            if ! curl --connect-timeout 20 --max-time 240 -L --fail --retry 2 --retry-delay 3 "$primary" -o "$destination"; then
+              echo "DOWNLOAD_SECONDARY_MIRROR=$filename"
+              rm -f "$destination"
+              curl --connect-timeout 20 --max-time 240 -L --fail --retry 2 --retry-delay 3 "$mirror" -o "$destination"
+            fi
+            test -s "$destination"
+            unzip -tq "$destination"
+            du -h "$destination"
+          }
+          download_pack makehuman_system_assets.zip https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+          download_pack bodyparts05.zip https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip https://files2.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip
+          download_pack suits02.zip https://files.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip https://files2.makehumancommunity.org/asset_packs/suits02/suits02_cc0.zip
+          download_pack visemes02.zip https://files.makehumancommunity.org/functional/visemes02.zip https://files2.makehumancommunity.org/functional/visemes02.zip
+          download_pack faceunits01.zip https://files.makehumancommunity.org/functional/faceunits01.zip https://files2.makehumancommunity.org/functional/faceunits01.zip
+          cp /tmp/makehuman-assets/makehuman_system_assets.zip /tmp/makehuman_system_assets.zip
+          cp /tmp/makehuman-assets/bodyparts05.zip /tmp/bodyparts05.zip
+          cp /tmp/makehuman-assets/suits02.zip /tmp/suits02.zip
+          cp /tmp/makehuman-assets/visemes02.zip /tmp/visemes02.zip
+          cp /tmp/makehuman-assets/faceunits01.zip /tmp/faceunits01.zip
 
       - name: Run headless MPFB2 character asset probe
         run: |
