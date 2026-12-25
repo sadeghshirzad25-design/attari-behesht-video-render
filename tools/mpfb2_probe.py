@@ -1,4 +1,4 @@
-"""Cloud-only diagnostic probe for the official MPFB2 Python API.
+"""Cloud-only diagnostic probe for the official MPFB2 extension.
 
 Creates a neutral diagnostic human only to validate the cloud pipeline. This
 is NOT an approved Attari Behesht character master and must never be used in a reel.
@@ -21,16 +21,24 @@ try:
     log("BLENDER_VERSION=" + bpy.app.version_string)
     assert bpy.app.version >= (4, 2, 0), "Blender 4.2+ is required"
 
-    # MPFB2 must be registered before importing services. register() fills
-    # MPFB_CONTEXTUAL_INFORMATION, which LogService reads during import.
-    sys.path.insert(0, "/tmp/mpfb2/src")
-    import mpfb
-    mpfb.register()
+    # MPFB2 is installed and enabled as a Blender extension. Import it under
+    # Blender's extension namespace; importing it as legacy 'mpfb' is invalid.
+    candidates = [name for name in sys.modules if name.endswith(".mpfb")]
+    if not candidates:
+        try:
+            importlib.import_module("bl_ext.mpfb_probe.mpfb")
+        except Exception:
+            log("MPFB_MODULE_IMPORT_ERROR")
+            raise
+        candidates = [name for name in sys.modules if name.endswith(".mpfb")]
+    if not candidates:
+        raise RuntimeError("MPFB2 extension module was not loaded")
+    mpfb = sys.modules[candidates[0]]
+    log("MPFB2_MODULE=" + candidates[0])
     if not isinstance(mpfb.MPFB_CONTEXTUAL_INFORMATION, dict):
-        raise RuntimeError("MPFB2 register() did not initialize contextual information")
-    log("MPFB2_ADDON_REGISTER=OK")
+        raise RuntimeError("MPFB2 extension did not initialize contextual information")
+    log("MPFB2_EXTENSION_REGISTER=OK")
 
-    # Match the dynamic import strategy in MPFB2's official sample.
     def dynamic_import(package_suffix, symbol):
         for module_name in list(sys.modules.keys()):
             if module_name.endswith(package_suffix):
@@ -46,9 +54,12 @@ try:
     if human is None:
         raise RuntimeError("HumanService.create_human() returned None")
     human.name = "MPFB2_DIAGNOSTIC_ONLY"
+    vertex_count = len(human.data.vertices)
     log("MPFB2_CREATE_HUMAN=OK")
     log("CREATED_OBJECT=" + human.name)
-    log("VERTEX_COUNT=" + str(len(human.data.vertices)))
+    log("VERTEX_COUNT=" + str(vertex_count))
+    if vertex_count <= 0:
+        raise RuntimeError("Diagnostic human mesh has no vertices")
 
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("artifacts/mpfb2-probe.blend"))
     log("BLEND_SAVE=OK")
