@@ -110,6 +110,7 @@ jobs:
           test -s artifacts/face-qc/blink_front.png
           test -s artifacts/face-qc/jaw_open_front.png
           test -s artifacts/face-qc/speech_aa_front.png
+          test -s artifacts/face-qc/isolate_base_only.png
 
       - name: Upload diagnostic artifact
         if: always()
