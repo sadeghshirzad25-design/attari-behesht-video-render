@@ -114,6 +114,18 @@ try:
     if "Eyes" not in added or "Hair" not in added or "Clothes" not in added:
         raise RuntimeError("Required visual assets were not all added: " + ",".join(added))
 
+    object_summary = []
+    for obj in bpy.context.scene.objects:
+        object_summary.append(obj.name + ":" + obj.type)
+    armatures = [obj.name for obj in bpy.context.scene.objects if obj.type == "ARMATURE"]
+    mesh_objects = [obj for obj in bpy.context.scene.objects if obj.type == "MESH"]
+    material_names = sorted({slot.material.name for obj in mesh_objects for slot in obj.material_slots if slot.material})
+    log("SCENE_OBJECTS=" + "|".join(object_summary))
+    log("ARMATURE_OBJECTS=" + "|".join(armatures))
+    log("MESH_OBJECT_COUNT=" + str(len(mesh_objects)))
+    log("MATERIAL_NAMES=" + "|".join(material_names))
+    if not armatures:
+        raise RuntimeError("No armature object found in scene after rig creation")
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("artifacts/mpfb2-probe.blend"))
     log("CHARACTER_ASSET_ASSEMBLY=OK")
     log("ADDED_ASSET_TYPES=" + ",".join(added))
