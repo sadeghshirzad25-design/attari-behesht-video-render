@@ -161,3 +161,10 @@ Next quality gate: render controlled internal Blender diagnostics from the techn
 The underlying character build and all rig/face-target tests passed in run `51747791875`, but the first diagnostic render attempt failed before producing images. The log identified a Blender RNA `ReferenceError`: the renderer removed the default Cube and then reused a stale Python wrapper from the mesh-object list. This was a renderer-side object-lifetime bug, not a character rig or facial target failure.
 
 Corrected in commit `29336d7e1298595a3b55bd786ed2180aea2c078b` by reacquiring live mesh references after removing default scene objects. The workflow path filter was also updated in commit `f3e6a9de7a401aa2b57ea0dfb9c35e3237a3a090` so edits to `tools/render_face_qc.py` trigger the cloud test. A rerun is in progress; the eight diagnostic images remain pending until the rerun artifact is inspected.
+
+
+## Second face-QC render attempt and EGL runtime correction (2026-12-25)
+
+After the stale Blender object reference was fixed, the technical character build completed successfully again in run `51748105954`. The render process then aborted before producing QC images because the cloud runner lacked the EGL runtime library (`libEGL.so.1`). This is an operating-system rendering dependency, not a model or rig failure.
+
+The workflow now installs `libegl1` and `libgles2` alongside the existing graphics dependencies (commit `f4374acf27145ac333a47bc1b53e5aa27799d916`). The next cloud run must still verify that Eevee renders all eight diagnostic views; visual quality has not yet been assessed.
