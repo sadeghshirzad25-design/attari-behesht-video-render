@@ -69,3 +69,9 @@ The official CC0 `suits02` pack includes `donitz_monk_robe` and hood variants. A
 Official references:
 - https://static.makehumancommunity.org/assets/assetpacks/suits02.html
 - https://static.makehumancommunity.org/assets/assetpacks/visemes02.html
+
+## Age-morph test debugging
+
+The first age-morph attempt successfully generated 16 macro target entries, but the MPFB2 API returns each entry as a two-item pair `[target_path, weight]`, whereas `bulk_load_targets` expects dictionaries with `target` and `value` keys. The probe now normalizes those entries before calling `bulk_load_targets`.
+
+The age-morph result is not yet considered verified. The next run must produce a saved .blend file and explicit success markers after the normalized target stack is applied. The workflow now checks for the artifact and those markers, so a Python exception caught by Blender cannot be mistaken for a successful cloud build.
