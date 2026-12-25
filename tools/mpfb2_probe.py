@@ -83,6 +83,21 @@ try:
     basemesh.name = "HAKIM_TECHNICAL_ASSET_TEST"
     log("BASEMESH_VERTICES=" + str(len(basemesh.data.vertices)))
 
+    TargetService = dynamic_import("mpfb.services.targetservice", "TargetService")
+    macro_info = TargetService.get_default_macro_info_dict()
+    macro_info["age"] = 0.88
+    age_target_stack = TargetService.calculate_target_stack_from_macro_info_dict(macro_info)
+    log("AGE_MACRO_TARGET_COUNT=" + str(len(age_target_stack)))
+    if not age_target_stack:
+        raise RuntimeError("MPFB2 did not produce age macro targets")
+    TargetService.bulk_load_targets(basemesh, age_target_stack)
+    bpy.context.view_layer.update()
+    shape_keys = basemesh.data.shape_keys.key_blocks if basemesh.data.shape_keys else []
+    active_age_keys = [key.name for key in shape_keys if key.name.lower() != "basis" and key.value > 0.001]
+    log("AGE_SHAPE_KEYS_ACTIVE=" + str(len(active_age_keys)))
+    if not active_age_keys:
+        raise RuntimeError("Age macro targets were not applied to the human base mesh")
+
     HumanService.set_character_skin(skin_path, basemesh, skin_type="GAMEENGINE")
     log("SKIN_APPLICATION=OK")
 
