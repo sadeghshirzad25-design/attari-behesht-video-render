@@ -14,7 +14,7 @@ permissions:
 jobs:
   blender-mpfb2-probe:
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -39,7 +39,14 @@ jobs:
           "$BLENDER_BIN" --command extension install-file -r mpfb_probe -e /tmp/mpfb2.zip
           "$BLENDER_BIN" --command extension repo-list
 
-      - name: Run headless MPFB2 API probe
+      - name: Download official MakeHuman system assets
+        run: |
+          curl -L --fail --retry 3 --retry-delay 3 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o /tmp/makehuman_system_assets.zip
+          test -s /tmp/makehuman_system_assets.zip
+          unzip -tq /tmp/makehuman_system_assets.zip
+          du -h /tmp/makehuman_system_assets.zip
+
+      - name: Run headless MPFB2 character asset probe
         run: |
           xvfb-run -a /tmp/blender-4.2.0-linux-x64/blender --background --python tools/mpfb2_probe.py
 
