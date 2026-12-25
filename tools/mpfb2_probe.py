@@ -61,6 +61,16 @@ try:
     if not ok:
         raise RuntimeError("System asset installation failed: " + str(error_status))
 
+    beard_zip = "/tmp/bodyparts05.zip"
+    if not os.path.isfile(beard_zip):
+        raise RuntimeError("CC0 Bodyparts 05 beard pack ZIP is missing")
+    beard_result = AssetService.install_asset_pack_zip(beard_zip, user_data, "BLOCK")
+    beard_ok, beard_error, beard_fixed, beard_details = beard_result
+    log("BEARD_ASSET_INSTALL=" + str(beard_ok))
+    log("BEARD_ASSET_ERROR=" + str(beard_error))
+    if not beard_ok:
+        raise RuntimeError("CC0 beard asset installation failed: " + str(beard_error))
+
     AssetService.update_all_asset_lists()
     skin_path = AssetService.find_asset_absolute_path("old_caucasian_male.mhmat", asset_subdir="skins")
     if skin_path is None:
@@ -88,6 +98,7 @@ try:
         ("tongue", "tongue01.mhclo", "Tongue"),
         ("teeth", "teeth_base.mhclo", "Teeth"),
         ("hair", "short02.mhclo", "Hair"),
+        ("clothes", "wdg_scruffy_beard.mhclo", "Beard"),
         ("clothes", "male_casualsuit01.mhclo", "Clothes"),
     ]
     added = []
@@ -106,6 +117,7 @@ try:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("artifacts/mpfb2-probe.blend"))
     log("CHARACTER_ASSET_ASSEMBLY=OK")
     log("ADDED_ASSET_TYPES=" + ",".join(added))
+    log("BEARD_ASSET_TEST=" + ("OK" if "Beard" in added else "MISSING"))
     log("BLEND_SAVE=OK")
 except Exception:
     log("MPFB2_PROBE=FAILED")
