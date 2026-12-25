@@ -45,6 +45,10 @@ jobs:
           test -s /tmp/makehuman_system_assets.zip
           unzip -tq /tmp/makehuman_system_assets.zip
           du -h /tmp/makehuman_system_assets.zip
+          curl -L --fail --retry 3 --retry-delay 3 https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip -o /tmp/bodyparts05.zip
+          test -s /tmp/bodyparts05.zip
+          unzip -tq /tmp/bodyparts05.zip
+          du -h /tmp/bodyparts05.zip
 
       - name: Run headless MPFB2 character asset probe
         run: |
