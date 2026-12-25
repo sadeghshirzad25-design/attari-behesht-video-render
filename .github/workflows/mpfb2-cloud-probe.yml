@@ -53,6 +53,10 @@ jobs:
           test -s /tmp/suits02.zip
           unzip -tq /tmp/suits02.zip
           du -h /tmp/suits02.zip
+          curl -L --fail --retry 3 https://files.makehumancommunity.org/functional/visemes02.zip -o /tmp/visemes02.zip
+          test -s /tmp/visemes02.zip
+          unzip -tq /tmp/visemes02.zip
+          du -h /tmp/visemes02.zip
 
       - name: Run headless MPFB2 character asset probe
         run: |
