@@ -72,6 +72,26 @@ try:
     if not beard_ok:
         raise RuntimeError("CC0 beard asset installation failed: " + str(beard_error))
 
+    premium_beard_zip = "/tmp/bodyparts06.zip"
+    if not os.path.isfile(premium_beard_zip):
+        raise RuntimeError("CC-BY Bodyparts 06 beard pack ZIP is missing")
+    premium_beard_result = AssetService.install_asset_pack_zip(premium_beard_zip, user_data, "BLOCK")
+    premium_beard_ok, premium_beard_error, premium_beard_fixed, premium_beard_details = premium_beard_result
+    log("BODYParts06_INSTALL=" + str(premium_beard_ok))
+    log("BODYParts06_ERROR=" + str(premium_beard_error))
+    if not premium_beard_ok:
+        raise RuntimeError("Bodyparts 06 installation failed: " + str(premium_beard_error))
+
+    skins_zip = "/tmp/skins02.zip"
+    if not os.path.isfile(skins_zip):
+        raise RuntimeError("CC0 Skins 02 pack ZIP is missing")
+    skins_result = AssetService.install_asset_pack_zip(skins_zip, user_data, "BLOCK")
+    skins_ok, skins_error, skins_fixed, skins_details = skins_result
+    log("SKINS02_INSTALL=" + str(skins_ok))
+    log("SKINS02_ERROR=" + str(skins_error))
+    if not skins_ok:
+        raise RuntimeError("Skins 02 installation failed: " + str(skins_error))
+
     visemes_zip = "/tmp/visemes02.zip"
     if not os.path.isfile(visemes_zip):
         raise RuntimeError("Official Visemes 02 asset pack ZIP is missing")
@@ -103,9 +123,9 @@ try:
         raise RuntimeError("CC0 robe asset installation failed: " + str(robe_error))
 
     AssetService.update_all_asset_lists()
-    skin_path = AssetService.find_asset_absolute_path("old_caucasian_male.mhmat", asset_subdir="skins")
+    skin_path = AssetService.find_asset_absolute_path("mindfront_aksel_skin.mhmat", asset_subdir="skins")
     if skin_path is None:
-        raise RuntimeError("Expected older male skin asset was not found")
+        raise RuntimeError("Expected natural male skin from Skins 02 was not found")
     log("SKIN_ASSET_FOUND=" + skin_path)
 
     basemesh = HumanService.create_human()
@@ -148,7 +168,7 @@ try:
         ("tongue", "tongue01.mhclo", "Tongue"),
         ("teeth", "teeth_base.mhclo", "Teeth"),
         ("hair", "short02.mhclo", "Hair"),
-        ("clothes", "wdg_scruffy_beard.mhclo", "Beard"),
+        ("clothes", "grinsegold_full_beard.mhclo", "Beard"),
         ("clothes", "donitz_monk_robe.mhclo", "Clothes"),
     ]
     added = []
@@ -267,6 +287,8 @@ try:
     log("CHARACTER_ASSET_ASSEMBLY=OK")
     log("ADDED_ASSET_TYPES=" + ",".join(added))
     log("BEARD_ASSET_TEST=" + ("OK" if "Beard" in added else "MISSING"))
+    log("BEARD_ASSET_SELECTED=grinsegold_full_beard")
+    log("SKIN_ASSET_SELECTED=mindfront_aksel_skin")
     log("ROBE_ASSET_TEST=" + ("OK" if "Clothes" in added else "MISSING"))
     log("BLEND_SAVE=OK")
 except Exception:
