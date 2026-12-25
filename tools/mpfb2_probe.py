@@ -155,7 +155,7 @@ try:
         raise RuntimeError("Required visual assets were not all added: " + ",".join(added))
 
     FaceService.load_targets(basemesh, load_microsoft_visemes=False, load_meta_visemes=True, load_arkit_faceunits=False)
-    expected_visemes = set(FaceService.META_VISEMES)
+    expected_visemes = set(dynamic_import("mpfb.services.faceservice", "META_VISEMES"))
     actual_keys = set(basemesh.data.shape_keys.key_blocks.keys()) if basemesh.data.shape_keys else set()
     missing_visemes = sorted(expected_visemes - actual_keys)
     log("VISEMES02_KEYS_FOUND=" + str(len(expected_visemes & actual_keys)))
