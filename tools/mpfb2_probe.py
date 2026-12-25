@@ -23,8 +23,9 @@ try:
 
     # MPFB2 must be registered before importing services. register() fills
     # MPFB_CONTEXTUAL_INFORMATION, which LogService reads during import.
-    bpy.ops.preferences.addon_enable(module="mpfb")
+    sys.path.insert(0, "/tmp/mpfb2/src")
     import mpfb
+    mpfb.register()
     if not isinstance(mpfb.MPFB_CONTEXTUAL_INFORMATION, dict):
         raise RuntimeError("MPFB2 register() did not initialize contextual information")
     log("MPFB2_ADDON_REGISTER=OK")
