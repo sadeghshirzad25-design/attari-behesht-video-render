@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mpfb2-cloud-probe-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   blender-mpfb2-probe:
     runs-on: ubuntu-22.04
