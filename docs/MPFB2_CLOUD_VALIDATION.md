@@ -122,3 +122,14 @@ This confirms the technical availability of the common Meta mouth targets and th
 4. Measure actual Persian speech timing and mouth-shape coverage using Farid and Dilara audio. The Meta target set is only a starting set and does not guarantee Persian phoneme accuracy.
 5. Validate consistent identity across front, three-quarter, profile and rear views, then test facial expressions and body gestures.
 6. Only after these checks, integrate the masters into the Remotion story engine. Keep the existing SVG pipeline as fallback until the 3D assets pass review.
+
+
+## Viseme geometry QC correction and Faceunits 01 (2026-12-25)
+
+Run `51747096342` confirmed that 14 of the 15 Meta viseme targets move the base face geometry. The remaining target, `viseme_sil`, correctly has zero geometric delta: it represents silence / a neutral mouth and must not deform the face. The first strict geometry gate incorrectly treated this intentional neutral target as a failure. The probe was corrected in commit `a48db0400776395f6e484249a3edc5a987b56dfa`: silence is now explicitly expected to remain neutral, while the other 14 targets must deform geometry.
+
+The next cloud probe also adds the official CC0 Faceunits 01 pack (52 ARKit-style facial units) and checks target availability, nonzero geometry changes, and interpolation to child meshes. Official pack description and license are documented at:
+- https://static.makehumancommunity.org/assets/assetpacks/faceunits01.html
+- https://static.makehumancommunity.org/assets/assetpacks.html
+
+The asset download step now caches the official ZIP packs and uses bounded download timeouts with a secondary mirror fallback, to reduce repeated setup time and avoid indefinite network waits. Faceunits 01 validation is pending; no claim of Persian phoneme accuracy or final character quality is made.
