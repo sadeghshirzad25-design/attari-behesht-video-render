@@ -20,7 +20,6 @@ base = bpy.data.objects.get("HAKIM_TECHNICAL_ASSET_TEST")
 if base is None or base.type != "MESH":
     raise RuntimeError("Technical base human mesh not found")
 
-mesh_objects = [obj for obj in scene.objects if obj.type == "MESH"]
 world_points = [base.matrix_world @ vertex.co for vertex in base.data.vertices]
 min_x = min(p.x for p in world_points)
 max_x = max(p.x for p in world_points)
@@ -38,6 +37,13 @@ target = Vector((center_x, center_y, head_z))
 for obj in list(scene.objects):
     if obj.type in {"CAMERA", "LIGHT"} or obj.name == "Cube":
         bpy.data.objects.remove(obj, do_unlink=True)
+
+# Reacquire live Blender object references after removals. Holding a Python
+# wrapper to a deleted RNA object raises ReferenceError during the render pass.
+base = bpy.data.objects.get("HAKIM_TECHNICAL_ASSET_TEST")
+mesh_objects = [obj for obj in scene.objects if obj.type == "MESH"]
+if base is None or base not in mesh_objects:
+    raise RuntimeError("Base human mesh was lost while preparing the QC scene")
 
 camera_data = bpy.data.cameras.new("FaceQC_Camera")
 camera = bpy.data.objects.new("FaceQC_Camera", camera_data)
