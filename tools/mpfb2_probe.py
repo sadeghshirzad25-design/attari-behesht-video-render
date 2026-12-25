@@ -43,6 +43,7 @@ try:
     HumanService = dynamic_import("mpfb.services.humanservice", "HumanService")
     AssetService = dynamic_import("mpfb.services.assetservice", "AssetService")
     LocationService = dynamic_import("mpfb.services.locationservice", "LocationService")
+    FaceService = dynamic_import("mpfb.services.faceservice", "FaceService")
     log("MPFB2_SERVICES_IMPORT=OK")
 
     assets_zip = "/tmp/makehuman_system_assets.zip"
@@ -70,6 +71,16 @@ try:
     log("BEARD_ASSET_ERROR=" + str(beard_error))
     if not beard_ok:
         raise RuntimeError("CC0 beard asset installation failed: " + str(beard_error))
+
+    visemes_zip = "/tmp/visemes02.zip"
+    if not os.path.isfile(visemes_zip):
+        raise RuntimeError("Official Visemes 02 asset pack ZIP is missing")
+    visemes_result = AssetService.install_asset_pack_zip(visemes_zip, user_data, "BLOCK")
+    visemes_ok, visemes_error, visemes_fixed, visemes_details = visemes_result
+    log("VISEMES02_INSTALL=" + str(visemes_ok))
+    log("VISEMES02_ERROR=" + str(visemes_error))
+    if not visemes_ok:
+        raise RuntimeError("Visemes 02 installation failed: " + str(visemes_error))
 
     robe_zip = "/tmp/suits02.zip"
     if not os.path.isfile(robe_zip):
@@ -142,6 +153,27 @@ try:
 
     if "Eyes" not in added or "Hair" not in added or "Clothes" not in added:
         raise RuntimeError("Required visual assets were not all added: " + ",".join(added))
+
+    FaceService.load_targets(basemesh, load_microsoft_visemes=False, load_meta_visemes=True, load_arkit_faceunits=False)
+    expected_visemes = set(FaceService.META_VISEMES)
+    actual_keys = set(basemesh.data.shape_keys.key_blocks.keys()) if basemesh.data.shape_keys else set()
+    missing_visemes = sorted(expected_visemes - actual_keys)
+    log("VISEMES02_KEYS_FOUND=" + str(len(expected_visemes & actual_keys)))
+    log("VISEMES02_KEYS_MISSING=" + ",".join(missing_visemes))
+    if missing_visemes:
+        raise RuntimeError("Missing Meta viseme shape keys: " + ",".join(missing_visemes))
+    FaceService.interpolate_targets(basemesh)
+    bpy.context.view_layer.update()
+    child_viseme_counts = {}
+    for child in bpy.context.scene.objects:
+        if child.type == "MESH" and child != basemesh and child.data.shape_keys:
+            count = sum(1 for key in child.data.shape_keys.key_blocks if key.name in expected_visemes)
+            if count:
+                child_viseme_counts[child.name] = count
+    log("VISEMES02_CHILD_MESH_COUNTS=" + "|".join(name + ":" + str(count) for name, count in sorted(child_viseme_counts.items())))
+    if not child_viseme_counts:
+        raise RuntimeError("Viseme targets were not interpolated to any attached facial mesh")
+    log("VISEMES02_INTERPOLATION=OK")
 
     object_summary = []
     for obj in bpy.context.scene.objects:
