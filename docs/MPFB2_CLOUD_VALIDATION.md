@@ -154,3 +154,10 @@ Verified from the uploaded `mpfb2-probe.log`:
 Important limits: this was still a technical test character, not the finished Hakim or apprentice. The test verifies target presence, geometric changes, interpolation and rig weights; it does not yet verify attractive facial expressions, deformation quality under motion, Persian viseme mapping, cloth simulation, final materials, multi-angle identity consistency or animation quality.
 
 Next quality gate: render controlled internal Blender diagnostics from the technical model (neutral, blink, smile, frown, jaw-open, and representative speech shapes), inspect them for clipping and deformation, then build the two distinct master characters with approved proportions, face, hair, beard and wardrobe. Only after that should the multi-angle turnarounds and Persian Farid/Dilara speech test be integrated into Remotion.
+
+
+## First face-QC renderer attempt and correction (2026-12-25)
+
+The underlying character build and all rig/face-target tests passed in run `51747791875`, but the first diagnostic render attempt failed before producing images. The log identified a Blender RNA `ReferenceError`: the renderer removed the default Cube and then reused a stale Python wrapper from the mesh-object list. This was a renderer-side object-lifetime bug, not a character rig or facial target failure.
+
+Corrected in commit `29336d7e1298595a3b55bd786ed2180aea2c078b` by reacquiring live mesh references after removing default scene objects. The workflow path filter was also updated in commit `f3e6a9de7a401aa2b57ea0dfb9c35e3237a3a090` so edits to `tools/render_face_qc.py` trigger the cloud test. A rerun is in progress; the eight diagnostic images remain pending until the rerun artifact is inspected.
