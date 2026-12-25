@@ -82,6 +82,16 @@ try:
     if not visemes_ok:
         raise RuntimeError("Visemes 02 installation failed: " + str(visemes_error))
 
+    faceunits_zip = "/tmp/faceunits01.zip"
+    if not os.path.isfile(faceunits_zip):
+        raise RuntimeError("Official Faceunits 01 asset pack ZIP is missing")
+    faceunits_result = AssetService.install_asset_pack_zip(faceunits_zip, user_data, "BLOCK")
+    faceunits_ok, faceunits_error, faceunits_fixed, faceunits_details = faceunits_result
+    log("FACEUNITS01_INSTALL=" + str(faceunits_ok))
+    log("FACEUNITS01_ERROR=" + str(faceunits_error))
+    if not faceunits_ok:
+        raise RuntimeError("Faceunits 01 installation failed: " + str(faceunits_error))
+
     robe_zip = "/tmp/suits02.zip"
     if not os.path.isfile(robe_zip):
         raise RuntimeError("CC0 Suits 02 robe pack ZIP is missing")
@@ -178,18 +188,46 @@ try:
         viseme_delta_summary.append(viseme_name)
     log("VISEMES02_GEOMETRY_DEFORMATION=OK")
 
+    FaceService.load_targets(basemesh, load_microsoft_visemes=False, load_meta_visemes=False, load_arkit_faceunits=True)
+    expected_faceunits = set(dynamic_import("mpfb.services.faceservice", "ARKIT_FACEUNITS"))
+    keys_after_faceunits = set(basemesh.data.shape_keys.key_blocks.keys()) if basemesh.data.shape_keys else set()
+    missing_faceunits = sorted(expected_faceunits - keys_after_faceunits)
+    log("FACEUNITS01_KEYS_FOUND=" + str(len(expected_faceunits & keys_after_faceunits)))
+    log("FACEUNITS01_KEYS_MISSING=" + ",".join(missing_faceunits))
+    if missing_faceunits:
+        raise RuntimeError("Missing ARKit face-unit shape keys: " + ",".join(missing_faceunits))
+    active_faceunits = []
+    for faceunit_name in sorted(expected_faceunits):
+        faceunit_key = basemesh.data.shape_keys.key_blocks.get(faceunit_name)
+        deltas = [(point.co - basis_key.data[index].co).length for index, point in enumerate(faceunit_key.data)]
+        changed = sum(1 for delta in deltas if delta > 0.00001)
+        if changed:
+            active_faceunits.append(faceunit_name)
+        log("FACEUNIT_DELTA=" + faceunit_name + ";changed_vertices=" + str(changed) + ";max_delta=" + format(max(deltas) if deltas else 0.0, ".6f"))
+    log("FACEUNITS01_GEOMETRY_ACTIVE=" + str(len(active_faceunits)))
+    if not active_faceunits:
+        raise RuntimeError("No ARKit face-unit target changes the base mesh geometry")
+
     FaceService.interpolate_targets(basemesh)
     bpy.context.view_layer.update()
     child_viseme_counts = {}
+    child_faceunit_counts = {}
     for child in bpy.context.scene.objects:
         if child.type == "MESH" and child != basemesh and child.data.shape_keys:
             count = sum(1 for key in child.data.shape_keys.key_blocks if key.name in expected_visemes)
+            face_count = sum(1 for key in child.data.shape_keys.key_blocks if key.name in expected_faceunits)
             if count:
                 child_viseme_counts[child.name] = count
+            if face_count:
+                child_faceunit_counts[child.name] = face_count
     log("VISEMES02_CHILD_MESH_COUNTS=" + "|".join(name + ":" + str(count) for name, count in sorted(child_viseme_counts.items())))
+    log("FACEUNITS01_CHILD_MESH_COUNTS=" + "|".join(name + ":" + str(count) for name, count in sorted(child_faceunit_counts.items())))
     if not child_viseme_counts:
         raise RuntimeError("Viseme targets were not interpolated to any attached facial mesh")
+    if not child_faceunit_counts:
+        raise RuntimeError("ARKit face units were not interpolated to any attached facial mesh")
     log("VISEMES02_INTERPOLATION=OK")
+    log("FACEUNITS01_INTERPOLATION=OK")
 
     object_summary = []
     for obj in bpy.context.scene.objects:
