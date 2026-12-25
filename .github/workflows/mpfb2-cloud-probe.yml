@@ -27,7 +27,7 @@ jobs:
       - name: Install Blender and system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl xz-utils git xvfb libgl1 libx11-6 libxxf86vm1 libxfixes3 libxrender1 libxi6 libxkbcommon0
+          sudo apt-get install -y curl xz-utils git xvfb libgl1 libegl1 libgles2 libx11-6 libxxf86vm1 libxfixes3 libxrender1 libxi6 libxkbcommon0
           curl -L --fail --retry 3 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xf /tmp/blender.tar.xz -C /tmp
           BLENDER_BIN=/tmp/blender-4.2.0-linux-x64/blender
