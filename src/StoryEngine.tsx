@@ -71,6 +71,8 @@ const Character: React.FC<{ kind: CharacterKind; speaking: boolean; gesture: Ges
       <path d="M105 616 Q112 456 157 370 Q215 342 273 370 Q318 456 325 616Z" fill={`url(#${old?"robeOld":"robeYoung"})`} stroke={old?"#527A56":"#D7C29F"} strokeOpacity=".38" strokeWidth="3"/>
       <path d="M215 378 L215 615" stroke={old?gold:"#E7D7B8"} strokeWidth="5" opacity=".75"/>
       <path d="M145 422 Q170 470 163 585 M285 422 Q260 470 267 585" fill="none" stroke={shade} strokeWidth="5" opacity=".35"/>
+      <path d="M116 470 Q150 488 174 540 M314 470 Q280 488 256 540 M185 432 Q215 455 245 432" fill="none" stroke={old?"#789078":"#E9D7B8"} strokeWidth="3" opacity=".26"/>
+      <path d="M132 594 Q215 608 298 594" fill="none" stroke={old?"#0E2419":"#6E593F"} strokeWidth="4" opacity=".3"/>
       <path d="M175 372 L215 420 L255 372" fill="none" stroke={old?"#D9CBAE":"#F0E3CA"} strokeWidth="7" opacity=".9"/>
       <path d="M128 392 Q95 446 92 520" fill="none" stroke={`url(#${old?"sleeveOld":"sleeveYoung"})`} strokeWidth="44" strokeLinecap="round"/>
       <g transform={`rotate(${armAngle} 300 410)`}>
@@ -81,6 +83,8 @@ const Character: React.FC<{ kind: CharacterKind; speaking: boolean; gesture: Ges
       </g>
       <path d="M120 180 Q108 48 215 45 Q322 48 310 180 L296 236 L134 236Z" fill={old?"#E7E3D8":"#28251F"}/>
       <ellipse cx="215" cy="195" rx="91" ry="112" fill={`url(#${old?"faceOld":"faceYoung"})`} stroke="#F1C39A" strokeOpacity=".45" strokeWidth="3"/>
+      <ellipse cx="170" cy="214" rx="24" ry="42" fill="#8C5948" opacity=".075"/><ellipse cx="260" cy="214" rx="24" ry="42" fill="#8C5948" opacity=".075"/>
+      <path d="M132 190 Q140 150 171 145 M298 190 Q290 150 259 145" fill="none" stroke="#F8D4B2" strokeWidth="5" opacity=".22"/>
       {old ? <>
         <path d="M121 205 Q125 306 215 333 Q305 306 309 205 Q285 246 260 238 Q240 276 215 278 Q190 276 170 238 Q145 246 121 205Z" fill="#EAE6DA"/>
         <path d="M125 135 Q143 80 215 82 Q287 80 305 135" fill="none" stroke="#F7F1E5" strokeWidth="22" strokeLinecap="round"/>
@@ -90,9 +94,16 @@ const Character: React.FC<{ kind: CharacterKind; speaking: boolean; gesture: Ges
         <path d="M145 108 Q170 70 215 72 Q260 70 285 108" fill="none" stroke="#40392D" strokeWidth="9"/>
       </>}
       <path d="M158 177 Q179 163 196 177 M234 177 Q251 163 272 177" fill="none" stroke={old?"#81745F":"#553A2B"} strokeWidth="8" strokeLinecap="round"/>
-      <ellipse cx="180" cy="197" rx="7" ry={9*blink} fill="#241C18"/><ellipse cx="250" cy="197" rx="7" ry={9*blink} fill="#241C18"/>
+      <ellipse cx="180" cy="197" rx="12" ry={11*blink} fill="#F2E6D5"/><ellipse cx="250" cy="197" rx="12" ry={11*blink} fill="#F2E6D5"/>
+      <ellipse cx="181" cy="198" rx="6" ry={8*blink} fill={old?"#665B49":"#594536"}/><ellipse cx="249" cy="198" rx="6" ry={8*blink} fill={old?"#665B49":"#594536"}/>
+      <circle cx="182" cy="195" r="2.4" fill="#FFF8E9"/><circle cx="250" cy="195" r="2.4" fill="#FFF8E9"/>
+      <path d="M165 184 Q180 177 195 184 M235 184 Q250 177 265 184" fill="none" stroke={old?"#756B5C":"#392C24"} strokeWidth="3" opacity=".65"/>
       <path d="M215 199 Q201 226 216 232" fill="none" stroke="#A96D51" strokeWidth="5" strokeLinecap="round"/>
-      {old && <path d="M151 220 Q158 280 215 290 Q272 280 279 220 Q261 256 242 249 Q215 270 188 249 Q169 256 151 220Z" fill="#F2EEE3"/>}
+      {old && <>
+        <path d="M151 220 Q158 280 215 290 Q272 280 279 220 Q261 256 242 249 Q215 270 188 249 Q169 256 151 220Z" fill="#F2EEE3"/>
+        <path d="M161 238 Q177 270 199 274 M269 238 Q253 270 231 274 M177 254 Q215 286 253 254" fill="none" stroke="#C9C4B8" strokeWidth="3" opacity=".75"/>
+        <path d="M143 210 Q149 221 160 225 M287 210 Q281 221 270 225" fill="none" stroke="#A77E65" strokeWidth="2" opacity=".45"/>
+      </>}
       <ellipse cx="215" cy={old?260:250} rx={old?13:17} ry={mouth} fill="#713E37"/>
       <path d="M153 315 Q215 344 277 315" fill="none" stroke={old?"#D6D1C4":"#9E825A"} strokeWidth="3" opacity=".65"/>
       {old && <path d="M112 375 Q215 348 318 375" fill="none" stroke={gold} strokeWidth="8" opacity=".9"/>}
