@@ -75,3 +75,7 @@ Official references:
 The first age-morph attempt successfully generated 16 macro target entries, but the MPFB2 API returns each entry as a two-item pair `[target_path, weight]`, whereas `bulk_load_targets` expects dictionaries with `target` and `value` keys. The probe now normalizes those entries before calling `bulk_load_targets`.
 
 The age-morph result is not yet considered verified. The next run must produce a saved .blend file and explicit success markers after the normalized target stack is applied. The workflow now checks for the artifact and those markers, so a Python exception caught by Blender cannot be mistaken for a successful cloud build.
+
+## Confirmed robe-pack installation
+
+The completed cloud run `51745414418` installed the official system asset pack, beard pack, and Suits 02 robe pack. Its log explicitly reports `ROBE_ASSET_INSTALL=True` and `ROBE_ASSET_ERROR=None`. This confirms archive download and MPFB2 asset-pack installation only; it does not yet confirm that the robe mesh was attached to the human or that it fits/deforms correctly. The same run stopped at the age-target API mismatch before assembling the character. The corrected probe is being rerun with strict workflow checks.
