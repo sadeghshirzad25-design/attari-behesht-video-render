@@ -132,8 +132,8 @@ try:
         ("tongue", "tongue01.mhclo", "Tongue"),
         ("teeth", "teeth_base.mhclo", "Teeth"),
         ("hair", "short02.mhclo", "Hair"),
-        # The previous beard asset is intentionally excluded: its geometry produced
-        # two dark jaw patches in the pairwise QC render.
+        # First isolated beard candidate; diagnostic only, not approved for production.
+        ("clothes", "culturalibre_faun_beard.mhclo", "Clothes"),
         ("clothes", "donitz_monk_robe.mhclo", "Clothes"),
     ]
     added = []
@@ -234,8 +234,8 @@ try:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("artifacts/mpfb2-probe.blend"))
     log("CHARACTER_ASSET_ASSEMBLY=OK")
     log("ADDED_ASSET_TYPES=" + ",".join(added))
-    log("BEARD_ASSET_TEST=QUARANTINED")
-    log("BEARD_ASSET_SELECTED=none_pending_asset_inventory")
+    log("BEARD_ASSET_TEST=FIRST_CANDIDATE_DIAGNOSTIC")
+    log("BEARD_ASSET_SELECTED=culturalibre_faun_beard_pending_visual_and_license_review")
     log("SKIN_ASSET_SELECTED=old_caucasian_male_control")
     log("ROBE_ASSET_TEST=" + ("OK" if "Clothes" in added else "MISSING"))
     log("BLEND_SAVE=OK")
