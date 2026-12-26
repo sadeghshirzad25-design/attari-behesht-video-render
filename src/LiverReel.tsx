@@ -46,7 +46,7 @@ const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
   {kind===1&&<g>
    <rect x="140" y="170" width="720" height="650" rx="42" fill="url(#grid)" stroke={C.sage} strokeOpacity=".3"/>
    <path d="M245 470 C270 300 440 250 590 300 C760 355 770 535 630 625 C510 700 310 625 260 535Z" fill="url(#organ)" stroke={C.gold2} strokeWidth="6"/>
-   {Array.from({length:34},(_,i)=>{const a=i*2.399,r=95+(i%6)*28,x=500+Math.cos(a)*r,y=470+Math.sin(a)*r;return <g key={i}><path d={`M500 470 Q${(x+500)/2+18} ${(y+470)/2-12} ${x} ${y}`} fill="none" stroke={i%3?C.gold:C.sage} strokeOpacity=".38" strokeWidth="3"/><Orb x={x} y={y} r={5+(i%3)} frame={frame} delay={i*2} color={i%3?C.gold:C.sage}/></g>})}
+   {Array.from({length:34},(_,i)=>{const a=i*2.399,r=95+(i%6)*28,x=500+Math.cos(a)*r,y=470+Math.sin(a)*r;return <g key={i}><path d={`M500 470 Q${(x+500)/2+18} ${(y+470)/2-12} ${x} ${y}`} fill="none" stroke={i%3?C.gold:C.sage} strokeOpacity=".38" strokeWidth="3"/><Orb x={x+Math.sin(frame/13+i*1.7)*24} y={y+Math.cos(frame/16+i*1.3)*18} r={5+(i%3)} frame={frame} delay={i*2} color={i%3?C.gold:C.sage}/></g>})}
    <path d="M145 330 C210 330 235 380 290 400 M145 590 C215 590 245 550 300 535 M700 340 C770 310 790 280 850 280 M690 610 C760 650 800 665 850 665" fill="none" stroke={C.blue} strokeWidth="8" strokeLinecap="round" strokeDasharray="14 14" strokeDashoffset={dash}/>
    <g fill={C.ivory} fontSize="25"><text x="145" y="295">مواد مغذی</text><text x="855" y="245" textAnchor="end">ذخیره</text><text x="855" y="710" textAnchor="end">تنظیم سوخت‌وساز</text></g>
    <circle cx="500" cy="470" r="245" fill="none" stroke={C.gold} strokeOpacity=".2" strokeDasharray="5 13" strokeDashoffset={dash}/>
@@ -73,7 +73,7 @@ const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
   </g>}
   {kind===4&&<g>
    <rect x="140" y="170" width="720" height="650" rx="36" fill="url(#grid)" stroke={C.sage} strokeOpacity=".25"/>
-   {[0,1,2,3].map(i=><g key={i} transform={`translate(${270+i*150} 520) rotate(${(i-1.5)*7})`}>
+   {[0,1,2,3].map(i=><g key={i} transform={`translate(${270+i*150} 520) rotate(${(i-1.5)*7+Math.sin(frame/19+i)*2.8})`}>
     <path d="M0 180 C-25 80 -20 -10 0 -160" fill="none" stroke={C.sage} strokeWidth="5"/>
     {Array.from({length:7},(_,j)=><path key={j} d={`M0 ${100-j*36} Q${-55-(j%2)*18} ${65-j*36} ${-45-(j%2)*20} ${35-j*36} Q${-5} ${25-j*36} 0 ${100-j*36}Z`} fill={j%2?"#426D50":"#6F9160"} stroke={C.sage} strokeWidth="2"/>)}
     {Array.from({length:7},(_,j)=><path key={j} d={`M0 ${100-j*36} Q${55+(j%2)*18} ${65-j*36} ${45+(j%2)*20} ${35-j*36} Q5 ${25-j*36} 0 ${100-j*36}Z`} fill={j%2?"#426D50":"#6F9160"} stroke={C.sage} strokeWidth="2"/>)}
@@ -84,7 +84,7 @@ const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
   </g>}
   {kind===5&&<g>
    <circle cx="500" cy="490" r="300" fill="rgba(185,210,181,.045)" stroke={C.sage} strokeWidth="5"/>
-   <circle cx="500" cy="490" r="270" fill="none" stroke={C.gold} strokeWidth="5" strokeDasharray="5 13" strokeDashoffset={dash}/>
+   <circle cx="500" cy="490" r="270" fill="none" stroke={C.gold} strokeWidth="5" strokeDasharray="5 13" strokeDashoffset={dash}/><circle cx="500" cy="490" r={286+Math.sin(frame/14)*9} fill="none" stroke={C.sage} strokeOpacity=".24" strokeWidth="3" strokeDasharray="3 22" strokeDashoffset={-dash*.7}/>
    <path d="M500 220 A270 270 0 0 1 770 490 L500 490Z" fill="rgba(216,182,106,.23)" stroke={C.gold} strokeWidth="3"/>
    <path d="M770 490 A270 270 0 0 1 500 760 L500 490Z" fill="rgba(121,175,192,.18)" stroke={C.blue} strokeWidth="3"/>
    <path d="M500 760 A270 270 0 0 1 230 490 L500 490Z" fill="rgba(111,168,141,.22)" stroke={C.mint} strokeWidth="3"/>
