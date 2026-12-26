@@ -75,6 +75,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
    {index===5 ? <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 38%, rgba(50,91,58,.72), rgba(7,21,14,.96) 68%)"}}/> : <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} startFrom={[0,42,0,36,78,115][index]} muted loop style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:["50% 50%","58% 46%","50% 52%","54% 50%","44% 48%","50% 54%"][index],filter:["saturate(1.05) contrast(1.06) brightness(.88)","saturate(1.16) contrast(1.1) brightness(.82)","saturate(1.2) contrast(1.12) brightness(.86)","saturate(1.08) contrast(1.12) brightness(.78)","saturate(1.22) contrast(1.08) brightness(.82)","saturate(1.0) contrast(1.08) brightness(.84)"][index]}}/>}
   </AbsoluteFill>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,15,10,.68),transparent 28%,transparent 45%,rgba(4,15,10,.45) 65%,rgba(4,15,10,.96) 100%)"}}/>
+  {index===5 && <div style={{position:"absolute",top:250,left:95,right:95,height:650,opacity:.92,filter:"drop-shadow(0 18px 35px rgba(0,0,0,.45))"}}><LiverGraphic mode={5} accent={gold}/></div>}
   <div style={{position:"absolute",top:85,right:75,left:75,display:"flex",alignItems:"center",gap:18}}>
    <Img src={staticFile("assets/logo.webp")} style={{width:92,height:92,objectFit:"contain"}}/>
    <div style={{fontSize:30,fontWeight:900,color:gold,textShadow:"0 2px 10px #000"}}>عطاری بهشت فسا</div>
