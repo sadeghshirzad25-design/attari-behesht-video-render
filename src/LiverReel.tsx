@@ -1,0 +1,81 @@
+import React from "react";
+import {AbsoluteFill, Audio, Img, Sequence, staticFile, interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
+import {LIVER_DURATIONS} from "./liver-timing";
+
+const gold="#D8B66A", ivory="#F5F0E5", green="#AFC58B", deep="#07150E";
+const scenes = [
+  {title:"اگر کبد نبود…", sub:"بدن چطور مواد را پردازش می‌کرد؟", tag:"یک پرسش حیاتی", speaker:"دلارا", line:"اگر کبد نبود، بدن ما چطور مواد زائد را مدیریت می‌کرد؟", mode:0, accent:"#E6B45D"},
+  {title:"مرکز پردازش بدن", sub:"کبد، مواد جذب‌شده و بسیاری از ترکیبات را تغییر می‌دهد.", tag:"نقش نخست", speaker:"فرید", line:"کبد فقط یک عضو نیست؛ مرکز مهمی برای پردازش مواد غذایی، داروها و ترکیباتی است که بدن باید تغییرشان دهد.", mode:1, accent:"#D8B66A"},
+  {title:"خون از روده به کبد می‌رسد", sub:"مواد جذب‌شده، پیش از ورود به گردش عمومی، از کبد عبور می‌کنند.", tag:"مسیر خون", speaker:"دلارا", line:"خونِ رسیده از دستگاه گوارش، سرشار از مواد جذب‌شده است؛ کبد بسیاری از آن‌ها را بررسی و پردازش می‌کند.", mode:2, accent:"#AFC58B"},
+  {title:"تنظیم و ساخت", sub:"قند، چربی، پروتئین‌های خون و چرخه اوره", tag:"کارخانه‌ای دقیق", speaker:"فرید", line:"کبد در تنظیم قند و چربی، ساخت پروتئین‌های مهم خون و تبدیل آمونیاک به اوره نقش دارد.", mode:3, accent:"#D8B66A"},
+  {title:"صفرا؛ کمک به هضم چربی", sub:"کبد صفرا می‌سازد و آن را برای استفاده در گوارش آماده می‌کند.", tag:"نقش دوم", speaker:"دلارا", line:"همچنین صفرا می‌سازد؛ مایعی که به هضم و جذب چربی‌ها کمک می‌کند.", mode:4, accent:"#AFC58B"},
+  {title:"مراقبت، از انتخاب‌های روزانه", sub:"سبک زندگی متعادل؛ نه وعده‌های معجزه‌آسا", tag:"جمع‌بندی", speaker:"فرید", line:"پس مراقبت از کبد یعنی سبک زندگی متعادل، تغذیه متنوع و پرهیز از مصرف خودسرانه دارو و مکمل. عطاری بهشت فسا، همراه انتخاب آگاهانه.", mode:5, accent:"#D8B66A"}
+];
+
+const LiverGraphic:React.FC<{mode:number;accent:string}> = ({mode,accent}) => {
+  const f=useCurrentFrame();
+  const pulse=1+Math.sin(f/12)*.035;
+  const drift=Math.sin(f/24)*12;
+  const dash=-(f*3.2)%120;
+  const liverPath="M 170 260 C 120 190 190 110 310 120 C 405 85 510 105 585 170 C 660 235 650 335 590 385 C 535 430 450 420 385 390 C 310 420 215 385 170 330 C 145 305 145 282 170 260 Z";
+  return <svg viewBox="0 0 760 620" width="100%" height="100%" style={{overflow:"visible"}}>
+    <defs>
+      <radialGradient id="liverGlow"><stop stopColor={accent} stopOpacity=".36"/><stop offset="1" stopColor={accent} stopOpacity="0"/></radialGradient>
+      <linearGradient id="liverFill" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#C97A45"/><stop offset=".48" stopColor="#8C3F2F"/><stop offset="1" stopColor="#4A241F"/></linearGradient>
+      <linearGradient id="vessel" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#E7B45D"/><stop offset=".5" stopColor="#F4D59A"/><stop offset="1" stopColor="#9F493E"/></linearGradient>
+      <filter id="softGlow"><feGaussianBlur stdDeviation="18"/></filter>
+    </defs>
+    <ellipse cx="380" cy="290" rx="340" ry="260" fill="url(#liverGlow)" transform={`translate(0 ${drift})`}/>
+    <circle cx="380" cy="290" r="248" fill="none" stroke={accent} strokeOpacity=".16" strokeWidth="2" strokeDasharray="4 18" transform={`rotate(${f*.12} 380 290)`}/>
+    <circle cx="380" cy="290" r="210" fill="none" stroke={ivory} strokeOpacity=".08" strokeWidth="1.5"/>
+    <path d={liverPath} fill="#C77B50" opacity=".22" filter="url(#softGlow)" transform={`translate(0 ${drift*.4}) scale(${pulse})`} style={{transformOrigin:"380px 270px"}}/>
+    <path d={liverPath} fill="url(#liverFill)" stroke="#E8B16E" strokeWidth="5" strokeOpacity=".9" transform={`translate(0 ${drift*.4}) scale(${pulse})`} style={{transformOrigin:"380px 270px"}}/>
+    <path d="M 395 150 C 370 210 365 285 390 390" fill="none" stroke="#F0C48A" strokeWidth="5" opacity=".58"/>
+    <path d="M 400 240 C 455 215 520 215 580 245 M 390 270 C 325 240 260 250 210 290 M 395 300 C 460 315 500 350 540 380" fill="none" stroke="url(#vessel)" strokeWidth="12" strokeLinecap="round" opacity=".9"/>
+    <path d="M 400 240 C 455 215 520 215 580 245 M 390 270 C 325 240 260 250 210 290 M 395 300 C 460 315 500 350 540 380" fill="none" stroke="#FFF0C9" strokeWidth="2" strokeDasharray="9 16" strokeDashoffset={dash} strokeLinecap="round"/>
+    {[0,1,2,3,4,5,6,7,8,9].map(i=>{
+      const a=f*.018+i*Math.PI/5;
+      const x=380+Math.cos(a)*(155+(i%3)*25);
+      const y=275+Math.sin(a)*(95+(i%2)*30);
+      return <g key={i}><circle cx={x} cy={y} r={5+(i%3)} fill={i%2?gold:green} opacity=".9"/><circle cx={x} cy={y} r="13" fill={i%2?gold:green} opacity=".16"/></g>;
+    })}
+    {mode===2 && <g fill="none" stroke={green} strokeWidth="5" strokeLinecap="round"><path d="M90 180 C155 180 190 210 245 245"/><path d="M95 390 C155 390 185 355 235 325"/><path d="M670 270 C620 270 600 270 565 270"/></g>}
+    {mode===3 && <g>{["قند","چربی","پروتئین","اوره"].map((t,i)=><g key={t} transform={`translate(${110+i*180} ${500+Math.sin(f/9+i)*8})`}><rect x="-62" y="-28" width="124" height="56" rx="28" fill="#10291B" stroke={accent} strokeWidth="2"/><text y="9" textAnchor="middle" fill={ivory} fontSize="24" fontWeight="700">{t}</text></g>)}</g>}
+    {mode===4 && <g transform={`translate(580 ${420+Math.sin(f/8)*10})`}><path d="M0 -80 C-54 -12 -56 18 0 48 C56 18 54 -12 0 -80Z" fill="#D9AE4C" stroke="#FFE4A1" strokeWidth="4"/><path d="M-20 0 Q0 15 20 0" fill="none" stroke="#FFF0C9" strokeWidth="4" opacity=".7"/></g>}
+  </svg>;
+};
+
+const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})=>{
+ const f=useCurrentFrame(),{fps}=useVideoConfig();
+ const enter=spring({frame:f,fps,config:{damping:18,stiffness:76}});
+ const lift=interpolate(enter,[0,1],[58,0]);
+ const opacity=interpolate(f,[0,12,Math.max(14,LIVER_DURATIONS[index]-18),LIVER_DURATIONS[index]],[0,1,1,0],{extrapolateRight:"clamp"});
+ const pulse=1+Math.sin(f/10)*.025;
+ return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 40%,#21452E 0%,#10291B 44%,#06130C 100%)",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
+   <div style={{position:"absolute",inset:0,opacity:.32,background:"radial-gradient(ellipse at 50% 55%,rgba(216,182,106,.18),transparent 58%),linear-gradient(135deg,transparent 35%,rgba(0,0,0,.24))"}}/>
+   <div style={{position:"absolute",top:64,left:72,right:72,display:"flex",alignItems:"center",justifyContent:"space-between",zIndex:4}}>
+     <div style={{display:"flex",alignItems:"center",gap:18}}><Img src={staticFile("assets/logo.webp")} style={{width:104,height:104,objectFit:"contain"}}/><div><div style={{fontSize:28,fontWeight:900,color:gold}}>عطاری بهشت فسا</div><div style={{fontSize:17,color:"rgba(245,240,229,.7)",marginTop:4}}>روایت دانایی و طبیعت</div></div></div>
+     <div style={{fontSize:17,color:"rgba(245,240,229,.7)",letterSpacing:1}}>LIVER / 0{index+1}</div>
+   </div>
+   <div style={{position:"absolute",top:250,left:76,right:76,textAlign:"center",transform:`translateY(${lift}px)`,opacity}}>
+     <div style={{fontSize:20,color:item.accent,fontWeight:900,marginBottom:14}}>{item.tag}</div>
+     <div style={{fontSize:index===0?78:68,lineHeight:1.5,fontWeight:900,textShadow:"0 8px 26px rgba(0,0,0,.4)"}}>{item.title}</div>
+     <div style={{width:190,height:3,margin:"18px auto",background:`linear-gradient(90deg,transparent,${item.accent},transparent)`}}/>
+     <div style={{fontSize:27,lineHeight:1.8,color:"rgba(245,240,229,.88)",maxWidth:850,margin:"0 auto"}}>{item.sub}</div>
+   </div>
+   <div style={{position:"absolute",left:100,right:100,top:650,height:600,transform:`scale(${pulse})`}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>
+   <div style={{position:"absolute",left:76,right:76,bottom:260,textAlign:"center",padding:"18px 22px",background:"linear-gradient(90deg,rgba(7,22,14,.04),rgba(7,22,14,.72),rgba(7,22,14,.04))",borderTop:"1px solid rgba(216,182,106,.42)",borderBottom:"1px solid rgba(216,182,106,.28)",opacity:interpolate(f,[0,10],[0,1],{extrapolateRight:"clamp"})}}>
+     <div style={{fontSize:21,color:item.accent,fontWeight:900,marginBottom:7}}>{item.speaker}</div>
+     <div style={{fontSize:30,fontWeight:800,lineHeight:1.85,textShadow:"0 3px 12px rgba(0,0,0,.55)"}}>{item.line}</div>
+   </div>
+   <div style={{position:"absolute",bottom:90,left:78,right:78,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:19,color:"rgba(245,240,229,.9)"}}>
+     <span>عطاری بهشت فسا</span><span style={{direction:"ltr",fontFamily:"Arial,sans-serif",fontSize:18}}>@attaribehesht.ir</span>
+   </div>
+   <div style={{position:"absolute",top:0,left:0,right:0,height:7,background:`linear-gradient(90deg,transparent,${gold},transparent)`}}/>
+ </AbsoluteFill>;
+};
+
+export const LiverReel:React.FC=()=> <AbsoluteFill style={{background:deep}}>
+ {scenes.map((item,index)=><Sequence key={item.title} from={LIVER_DURATIONS.slice(0,index).reduce((a,b)=>a+b,0)} durationInFrames={LIVER_DURATIONS[index]}><Scene item={item} index={index}/><Audio src={staticFile("assets/liver/beat-"+String(index+1).padStart(2,"0")+".mp3")} volume={1}/></Sequence>)}
+</AbsoluteFill>;
+export const LIVER_REEL_DURATION=LIVER_DURATIONS.reduce((a,b)=>a+b,0);
