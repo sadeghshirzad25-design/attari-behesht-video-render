@@ -59,13 +59,26 @@ const LiverGraphic:React.FC<{mode:number;accent:string}> = ({mode,accent}) => {
  </svg>;
 };
 
+const MotionOverlay:React.FC<{index:number;accent:string}> = ({index,accent})=>{
+ const f=useCurrentFrame();
+ const drift=(f*1.7)%220;
+ const dots=Array.from({length:22},(_,i)=>({x:(i*173+index*91)%1080,y:(i*311+index*157)%1920,r:2+(i%4)*1.4}));
+ return <svg viewBox="0 0 1080 1920" width="100%" height="100%" style={{position:"absolute",inset:0,pointerEvents:"none",opacity:.72}}>
+  <defs><linearGradient id="scanline" x1="0" y1="0" x2="1" y2="1"><stop stopColor={accent} stopOpacity="0"/><stop offset=".5" stopColor={accent} stopOpacity=".42"/><stop offset="1" stopColor={accent} stopOpacity="0"/></linearGradient></defs>
+  <path d={index%2?"M-100 1380 Q380 900 1180 510":"M-100 480 Q520 950 1180 1390"} fill="none" stroke="url(#scanline)" strokeWidth="3" strokeDasharray="18 26" strokeDashoffset={-f*3}/>
+  {dots.map((d,i)=><circle key={i} cx={d.x} cy={(d.y-drift* (i%3+1)+2100)%1920} r={d.r} fill={i%2?accent:"#F5F0E5"} opacity={.18+(i%4)*.1}/>)}
+  <circle cx={index%2?810:270} cy={index===2?850:730} r={220+Math.sin(f/13)*24} fill="none" stroke={accent} strokeOpacity=".18" strokeWidth="2" strokeDasharray="5 20" transform={`rotate(${f*(index%2?-.35:.35)} ${index%2?810:270} ${index===2?850:730})`}/>
+  <circle cx={index%2?810:270} cy={index===2?850:730} r={270+Math.cos(f/17)*18} fill="none" stroke={accent} strokeOpacity=".12" strokeWidth="2"/>
+ </svg>;
+};
+
 const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})=>{
  const f=useCurrentFrame(),{fps}=useVideoConfig();
  const d=LIVER_DURATIONS[index];
  const p=Math.min(1,f/Math.max(1,d-1));
  const ease=1-Math.pow(1-p,2);
- const zoom=[1.00,1.04,1.02,1.05,1.02,1.00][index]+ease*[.07,.08,.09,.07,.08,.05][index];
- const pan=[-8,12,-14,10,-10,6][index]*(ease-.5);
+ const zoom=[1.02,1.05,1.03,1.06,1.03,1.01][index]+ease*[.16,.13,.19,.14,.17,.10][index];
+ const pan=[-34,28,-42,34,-30,18][index]*(ease-.5);
  const enter=spring({frame:f,fps,config:{damping:20,stiffness:100}});
  const words=[["اگر کبد نبود…","چه می‌شد؟"],["مرکز پردازش","بدن"],["از روده","تا کبد"],["تنظیم و ساخت","در هر لحظه"],["صفرا","یار هضم چربی"],["مراقبت از کبد","از امروز"]][index];
  const labels=[[""],["مواد غذایی","داروها"],["خونِ سرشار از مواد جذب‌شده"],["قند","چربی","پروتئین","اوره"],["ساخت صفرا"],["تغذیه متعادل","تحرک روزانه","مصرف آگاهانه"]][index];
@@ -74,14 +87,14 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
   <AbsoluteFill style={{transform:`translateX(${pan}px) scale(${zoom})`}}>
    {index===5 ? <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 38%, rgba(50,91,58,.72), rgba(7,21,14,.96) 68%)"}}/> : <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} startFrom={[0,42,0,36,78,115][index]} muted loop style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:["50% 50%","58% 46%","50% 52%","54% 50%","44% 48%","50% 54%"][index],filter:["saturate(1.05) contrast(1.06) brightness(.88)","saturate(1.16) contrast(1.1) brightness(.82)","saturate(1.2) contrast(1.12) brightness(.86)","saturate(1.08) contrast(1.12) brightness(.78)","saturate(1.22) contrast(1.08) brightness(.82)","saturate(1.0) contrast(1.08) brightness(.84)"][index]}}/>}
   </AbsoluteFill>
-  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,15,10,.68),transparent 28%,transparent 45%,rgba(4,15,10,.45) 65%,rgba(4,15,10,.96) 100%)"}}/>
-  {index<5 && <div style={{position:"absolute",top:285,left:105,right:105,height:760,opacity:.88,filter:"drop-shadow(0 18px 35px rgba(0,0,0,.45))"}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>}
-  {index===5 && <div style={{position:"absolute",top:250,left:95,right:95,height:650,opacity:.94,filter:"drop-shadow(0 18px 35px rgba(0,0,0,.45))"}}><LiverGraphic mode={5} accent={gold}/></div>}
+  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,15,10,.62),transparent 25%,rgba(4,15,10,.10) 48%,rgba(4,15,10,.55) 72%,rgba(4,15,10,.97) 100%)"}}/>\n  <MotionOverlay index={index} accent={item.accent}/>
+  {index<5 && <div style={{position:"absolute",top:285,left:105,right:105,height:760,opacity:.94,transform:`translate3d(${Math.sin(f/21)*12}px,${Math.cos(f/18)*10}px,0) scale(${1+Math.sin(f/15)*.035}) rotate(${Math.sin(f/27)*1.1}deg)`,filter:"drop-shadow(0 24px 48px rgba(0,0,0,.52))"}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>}
+  {index===5 && <div style={{position:"absolute",top:250,left:95,right:95,height:650,opacity:.98,transform:`translate3d(${Math.sin(f/22)*10}px,${Math.cos(f/19)*9}px,0) scale(${1+Math.sin(f/16)*.028})`,filter:"drop-shadow(0 24px 48px rgba(0,0,0,.5))"}}><LiverGraphic mode={5} accent={gold}/></div>}
   <div style={{position:"absolute",top:85,right:75,left:75,display:"flex",alignItems:"center",gap:18}}>
    <Img src={staticFile("assets/logo.webp")} style={{width:92,height:92,objectFit:"contain"}}/>
    <div style={{fontSize:30,fontWeight:900,color:gold,textShadow:"0 2px 10px #000"}}>عطاری بهشت فسا</div>
   </div>
-  <div style={{position:"absolute",left:80,right:80,bottom:430,transform:`translateY(${(1-enter)*55}px)`,opacity:Math.min(1,f/8),textShadow:"0 4px 18px rgba(0,0,0,.85)"}}>
+  <div style={{position:"absolute",left:80,right:80,bottom:430,transform:`translate3d(0,${(1-enter)*88}px,0) scale(${.96+enter*.04})`,opacity:interpolate(f,[0,10],[0,1],{extrapolateRight:"clamp"}),textShadow:"0 4px 18px rgba(0,0,0,.85)"}}>
    <div style={{fontSize:23,color:gold,fontWeight:800,marginBottom:8}}>{item.tag}</div>
    <div style={{fontSize:index===0?84:70,fontWeight:900,lineHeight:1.35}}>{words[0]}</div>
    <div style={{fontSize:index===0?65:46,color:gold,fontWeight:800,lineHeight:1.45}}>{words[1]}</div>
