@@ -65,6 +65,13 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
  const opacity=interpolate(f,[0,12,Math.max(14,LIVER_DURATIONS[index]-18),LIVER_DURATIONS[index]],[0,1,1,0],{extrapolateRight:"clamp"});
  const pulse=interpolate(f,[0,LIVER_DURATIONS[index]],[.88,1.12],{extrapolateRight:"clamp"})*(1+Math.sin(f/9)*.018);
  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 40%,#21452E 0%,#10291B 44%,#06130C 100%)",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
+   <svg viewBox="0 0 1080 1920" preserveAspectRatio="none" style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:.72,pointerEvents:"none"}}>
+     <defs><radialGradient id="cinemaGlow"><stop stopColor={item.accent} stopOpacity=".24"/><stop offset="1" stopColor={item.accent} stopOpacity="0"/></radialGradient><linearGradient id="beam"><stop stopColor={item.accent} stopOpacity="0"/><stop offset=".5" stopColor={item.accent} stopOpacity=".22"/><stop offset="1" stopColor={item.accent} stopOpacity="0"/></linearGradient></defs>
+     <ellipse cx="540" cy="930" rx={390+Math.sin(f/17)*28} ry={590+Math.cos(f/21)*36} fill="url(#cinemaGlow)"/>
+     {[0,1,2].map(i=><ellipse key={i} cx="540" cy="940" rx={250+i*105+Math.sin(f/19+i)*18} ry={360+i*150} fill="none" stroke={item.accent} strokeOpacity={.12-i*.025} strokeWidth="2" strokeDasharray={i===0?"4 20":"2 34"} transform={`rotate(${f*(i%2?-.12:.16)+i*24} 540 940)`}/>)}
+     {[...Array(30)].map((_,i)=>{const x=(i*173+Math.sin(f/22+i)*42)%1080,y=(i*311+f*(.35+i%3*.12))%1920;return <circle key={i} cx={x} cy={y} r={1.5+(i%3)} fill={i%4?ivory:item.accent} opacity={.18+((i%5)*.07)}/>})}
+     <path d={`M${-200+f*7} 1580 L${160+f*7} 1220`} stroke="url(#beam)" strokeWidth="5"/>
+   </svg>
    <div style={{position:"absolute",inset:0,opacity:.32,background:"radial-gradient(ellipse at 50% 55%,rgba(216,182,106,.18),transparent 58%),linear-gradient(135deg,transparent 35%,rgba(0,0,0,.24))"}}/>
    <div style={{position:"absolute",top:64,left:72,right:72,display:"flex",alignItems:"center",justifyContent:"space-between",zIndex:4}}>
      <div style={{display:"flex",alignItems:"center",gap:18}}><Img src={staticFile("assets/logo.webp")} style={{width:104,height:104,objectFit:"contain"}}/><div><div style={{fontSize:28,fontWeight:900,color:gold}}>عطاری بهشت فسا</div><div style={{fontSize:17,color:"rgba(245,240,229,.7)",marginTop:4}}>روایت دانایی و طبیعت</div></div></div>
@@ -76,7 +83,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
      <div style={{width:190,height:3,margin:"18px auto",background:`linear-gradient(90deg,transparent,${item.accent},transparent)`}}/>
      <div style={{fontSize:27,lineHeight:1.8,color:"rgba(245,240,229,.88)",maxWidth:850,margin:"0 auto",transform:`translateY(${Math.sin(f/8)*5}px)`}}>{item.sub}</div>
    </div>
-   <div style={{position:"absolute",left:70,right:70,top:630,height:640,transform:`translateY(${Math.sin(f/13)*16}px) scale(${pulse})`,filter:"drop-shadow(0 18px 35px rgba(0,0,0,.24))"}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>
+   <div style={{position:"absolute",left:70,right:70,top:630,height:640,transform:`translateY(${Math.sin(f/13)*18}px) scale(${pulse}) rotate(${Math.sin(f/24+index)*.65}deg)`,filter:"drop-shadow(0 24px 48px rgba(0,0,0,.38))"}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>
    <div style={{position:"absolute",left:76,right:76,bottom:260,textAlign:"center",padding:"18px 22px",background:"linear-gradient(90deg,rgba(7,22,14,.04),rgba(7,22,14,.72),rgba(7,22,14,.04))",borderTop:"1px solid rgba(216,182,106,.42)",borderBottom:"1px solid rgba(216,182,106,.28)",opacity:interpolate(f,[0,10],[0,1],{extrapolateRight:"clamp"})}}>
      <div style={{fontSize:21,color:item.accent,fontWeight:900,marginBottom:7}}>{item.speaker}</div>
      <div style={{fontSize:30,fontWeight:800,lineHeight:1.85,textShadow:"0 3px 12px rgba(0,0,0,.55)"}}>{item.line}</div>
