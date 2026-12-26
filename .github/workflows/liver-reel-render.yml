@@ -55,6 +55,14 @@ jobs:
       - name: Install Remotion
         run: npm install --no-audit --no-fund
 
+      - name: Download royalty-free liver footage
+        run: |
+          mkdir -p public/assets/liver/source
+          curl -fL --retry 2 'https://cdn.pixabay.com/video/2022/06/16/120507-721286957_large.mp4' -o public/assets/liver/source/liver-rotation.mp4
+          curl -fL --retry 2 'https://cdn.pixabay.com/video/2021/08/09/84374-585180963_large.mp4' -o public/assets/liver/source/digestive-system.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/assets/liver/source/liver-rotation.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/assets/liver/source/digestive-system.mp4
+
       - name: Render animated liver explainer
         run: |
           npx remotion render src/liver-index.tsx LiverReel output/attari-behesht-liver-reel.mp4 --codec=h264 --crf=18
@@ -83,6 +91,7 @@ jobs:
           path: |
             output/attari-behesht-liver-reel.mp4
             output/probe.json
+            public/assets/liver/source/*.mp4
             public/assets/liver/beat-*.mp3
             work-liver-script.json
           retention-days: 7
