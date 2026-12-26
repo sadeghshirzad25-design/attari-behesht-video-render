@@ -39,9 +39,24 @@ const LiverGraphic:React.FC<{mode:number;accent:string}> = ({mode,accent}) => {
       const y=275+Math.sin(a)*(95+(i%2)*30);
       return <g key={i}><circle cx={x} cy={y} r={5+(i%3)} fill={i%2?gold:green} opacity=".9"/><circle cx={x} cy={y} r="13" fill={i%2?gold:green} opacity=".16"/></g>;
     })}
-    {mode===2 && <g fill="none" stroke={green} strokeWidth="5" strokeLinecap="round"><path d="M90 180 C155 180 190 210 245 245"/><path d="M95 390 C155 390 185 355 235 325"/><path d="M670 270 C620 270 600 270 565 270"/></g>}
+    {mode===1 && <g>
+      {[0,1,2,3,4,5].map(i=>{const a=f*.045+i*Math.PI/3;const x=380+Math.cos(a)*285;const y=290+Math.sin(a)*205;return <g key={i}><circle cx={x} cy={y} r={13+Math.sin(f/5+i)*4} fill="none" stroke={accent} strokeWidth="3" opacity=".8"/><path d={`M ${x-22} ${y} h44 M ${x} ${y-22} v44`} stroke={ivory} strokeOpacity=".55" strokeWidth="2"/></g>})}
+      <path d="M140 480 Q380 570 620 480" fill="none" stroke={accent} strokeWidth="3" strokeDasharray="8 14" strokeDashoffset={dash}/>
+      <text x="380" y="555" fill={ivory} opacity=".9" textAnchor="middle" fontSize="25">پردازش و تنظیم ترکیبات</text>
+    </g>}
+    {mode===2 && <g fill="none" stroke={green} strokeWidth="7" strokeLinecap="round">
+      <path d="M35 165 C120 165 170 205 245 245" strokeDasharray="12 16" strokeDashoffset={dash}/>
+      <path d="M35 420 C120 420 170 365 235 325" strokeDasharray="12 16" strokeDashoffset={-dash}/>
+      <path d="M725 285 C650 285 610 270 565 270" strokeDasharray="12 16" strokeDashoffset={dash}/>
+      {[0,1,2,3,4].map(i=><circle key={i} cx={70+(f*4+i*120)%620} cy={170+i*58} r="8" fill={i%2?gold:green} stroke="none"/>)}
+    </g>}
     {mode===3 && <g>{["قند","چربی","پروتئین","اوره"].map((t,i)=><g key={t} transform={`translate(${110+i*180} ${500+Math.sin(f/9+i)*8})`}><rect x="-62" y="-28" width="124" height="56" rx="28" fill="#10291B" stroke={accent} strokeWidth="2"/><text y="9" textAnchor="middle" fill={ivory} fontSize="24" fontWeight="700">{t}</text></g>)}</g>}
-    {mode===4 && <g transform={`translate(580 ${420+Math.sin(f/8)*10})`}><path d="M0 -80 C-54 -12 -56 18 0 48 C56 18 54 -12 0 -80Z" fill="#D9AE4C" stroke="#FFE4A1" strokeWidth="4"/><path d="M-20 0 Q0 15 20 0" fill="none" stroke="#FFF0C9" strokeWidth="4" opacity=".7"/></g>}
+    {mode===4 && <g transform={`translate(580 ${420+Math.sin(f/8)*10}) scale(${1+Math.sin(f/7)*.06})`}><path d="M0 -80 C-54 -12 -56 18 0 48 C56 18 54 -12 0 -80Z" fill="#D9AE4C" stroke="#FFE4A1" strokeWidth="4"/><path d="M-20 0 Q0 15 20 0" fill="none" stroke="#FFF0C9" strokeWidth="4" opacity=".7"/><circle r="105" fill="none" stroke={accent} strokeWidth="2" strokeDasharray="6 12" transform={`rotate(${f*2})`}/></g>}
+    {mode===5 && <g>
+      <circle cx="380" cy="290" r={160+Math.sin(f/8)*18} fill="none" stroke={accent} strokeWidth="3" opacity=".55"/>
+      <circle cx="380" cy="290" r={195+Math.sin(f/8)*18} fill="none" stroke={green} strokeWidth="2" strokeDasharray="4 16" transform={`rotate(${f*-.5} 380 290)`}/>
+      <text x="380" y="535" textAnchor="middle" fontSize="25" fill={ivory}>مراقبت آگاهانه، هر روز</text>
+    </g>}
   </svg>;
 };
 
@@ -50,7 +65,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
  const enter=spring({frame:f,fps,config:{damping:18,stiffness:76}});
  const lift=interpolate(enter,[0,1],[58,0]);
  const opacity=interpolate(f,[0,12,Math.max(14,LIVER_DURATIONS[index]-18),LIVER_DURATIONS[index]],[0,1,1,0],{extrapolateRight:"clamp"});
- const pulse=1+Math.sin(f/10)*.025;
+ const pulse=interpolate(f,[0,LIVER_DURATIONS[index]],[.88,1.12],{extrapolateRight:"clamp"})*(1+Math.sin(f/9)*.018);
  return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 40%,#21452E 0%,#10291B 44%,#06130C 100%)",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
    <div style={{position:"absolute",inset:0,opacity:.32,background:"radial-gradient(ellipse at 50% 55%,rgba(216,182,106,.18),transparent 58%),linear-gradient(135deg,transparent 35%,rgba(0,0,0,.24))"}}/>
    <div style={{position:"absolute",top:64,left:72,right:72,display:"flex",alignItems:"center",justifyContent:"space-between",zIndex:4}}>
@@ -61,9 +76,9 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
      <div style={{fontSize:20,color:item.accent,fontWeight:900,marginBottom:14}}>{item.tag}</div>
      <div style={{fontSize:index===0?78:68,lineHeight:1.5,fontWeight:900,textShadow:"0 8px 26px rgba(0,0,0,.4)"}}>{item.title}</div>
      <div style={{width:190,height:3,margin:"18px auto",background:`linear-gradient(90deg,transparent,${item.accent},transparent)`}}/>
-     <div style={{fontSize:27,lineHeight:1.8,color:"rgba(245,240,229,.88)",maxWidth:850,margin:"0 auto"}}>{item.sub}</div>
+     <div style={{fontSize:27,lineHeight:1.8,color:"rgba(245,240,229,.88)",maxWidth:850,margin:"0 auto",transform:`translateY(${Math.sin(f/8)*5}px)`}}>{item.sub}</div>
    </div>
-   <div style={{position:"absolute",left:100,right:100,top:650,height:600,transform:`scale(${pulse})`}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>
+   <div style={{position:"absolute",left:70,right:70,top:630,height:640,transform:`translateY(${Math.sin(f/13)*16}px) scale(${pulse})`,filter:"drop-shadow(0 18px 35px rgba(0,0,0,.24))"}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>
    <div style={{position:"absolute",left:76,right:76,bottom:260,textAlign:"center",padding:"18px 22px",background:"linear-gradient(90deg,rgba(7,22,14,.04),rgba(7,22,14,.72),rgba(7,22,14,.04))",borderTop:"1px solid rgba(216,182,106,.42)",borderBottom:"1px solid rgba(216,182,106,.28)",opacity:interpolate(f,[0,10],[0,1],{extrapolateRight:"clamp"})}}>
      <div style={{fontSize:21,color:item.accent,fontWeight:900,marginBottom:7}}>{item.speaker}</div>
      <div style={{fontSize:30,fontWeight:800,lineHeight:1.85,textShadow:"0 3px 12px rgba(0,0,0,.55)"}}>{item.line}</div>
