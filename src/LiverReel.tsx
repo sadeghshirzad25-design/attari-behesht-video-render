@@ -72,7 +72,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
  const label=labels[Math.min(labels.length-1,Math.floor(p*labels.length))];
  return <AbsoluteFill style={{background:"#07150e",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
   <AbsoluteFill style={{transform:`translateX(${pan}px) scale(${zoom})`}}>
-   <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} muted loop style={{width:"100%",height:"100%",objectFit:"cover",filter:"saturate(1.05) contrast(1.06) brightness(.88)"}}/>
+   <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} startFrom={[0,42,18,36,78,115][index]} muted loop style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:["50% 50%","58% 46%","50% 52%","54% 50%","44% 48%","50% 54%"][index],filter:["saturate(1.05) contrast(1.06) brightness(.88)","saturate(1.16) contrast(1.1) brightness(.82)","saturate(1.2) contrast(1.12) brightness(.86)","saturate(1.08) contrast(1.12) brightness(.78)","saturate(1.22) contrast(1.08) brightness(.82)","saturate(1.0) contrast(1.08) brightness(.84)"][index]}}/>
   </AbsoluteFill>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,15,10,.68),transparent 28%,transparent 45%,rgba(4,15,10,.45) 65%,rgba(4,15,10,.96) 100%)"}}/>
   <div style={{position:"absolute",top:85,right:75,left:75,display:"flex",alignItems:"center",gap:18}}>
