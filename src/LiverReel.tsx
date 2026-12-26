@@ -111,18 +111,18 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  const opacity=interpolate(frame,[0,16,end-15,end],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const artY=interpolate(enter,[0,1],[90,0]);
  const progress=frame/Math.max(1,end);
- const zoom=interpolate(frame,[0,end],[1.12,1.29],{extrapolateRight:"clamp"})+Math.sin(frame/19)*0.012;
- const driftX=Math.sin(frame/31+index*0.8)*20;
- const driftY=Math.cos(frame/37+index*0.6)*17;
+ const zoom=interpolate(frame,[0,end],[1.06,1.40],{extrapolateRight:"clamp"})+Math.sin(frame/17+index*.7)*0.026;
+ const driftX=Math.sin(frame/24+index*1.1)*54+Math.sin(frame/61)*12;
+ const driftY=Math.cos(frame/29+index*.9)*42+Math.sin(frame/47)*10;
  const titleLift=interpolate(enter,[0,1],[42,0]);
  return <AbsoluteFill style={{background:C.deep,overflow:"hidden"}}>
   <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 34%,#183328 0%,#0B1C15 42%,#07130F 78%)"}}/>
   <AbsoluteFill style={{backgroundImage:"linear-gradient(rgba(185,210,181,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(185,210,181,.025) 1px,transparent 1px)",backgroundSize:"72px 72px",opacity:.5}}/>
   <div style={{position:"absolute",width:760,height:760,borderRadius:"50%",left:"50%",top:160,marginLeft:-380,background:"radial-gradient(circle,rgba(216,182,106,.13),rgba(111,168,141,.035) 48%,transparent 72%)",transform:`scale(${1+Math.sin(frame/23)*.09})`,filter:"blur(10px)"}}/>
-  <div style={{position:"absolute",inset:"90px 20px 610px",opacity,transform:`translate3d(${driftX}px,${artY+driftY}px,0) scale(${zoom}) rotate(${Math.sin(frame/43+index)*.45}deg)`,transformOrigin:"50% 45%"}}>
+  <div style={{position:"absolute",inset:"90px 20px 610px",opacity,transform:`translate3d(${driftX}px,${artY+driftY}px,0) scale(${zoom}) rotate(${Math.sin(frame/35+index)*.9}deg)`,transformOrigin:"50% 45%"}}>
    <ScientificArt kind={item.kind} frame={frame}/>
   </div>
-  <div style={{position:"absolute",top:160+((frame*5)%1120),left:0,right:0,height:2,opacity:.10,background:"linear-gradient(90deg,transparent,rgba(242,214,154,.9),transparent)",pointerEvents:"none"}}/>
+  <div style={{position:"absolute",top:160+((frame*5)%1120),left:0,right:0,height:3,opacity:.16,background:"linear-gradient(90deg,transparent,rgba(242,214,154,.9),transparent)",pointerEvents:"none"}}/>
   <div style={{position:"absolute",top:54,left:64,right:64,display:"flex",alignItems:"center",justifyContent:"space-between",direction:"rtl"}}>
    <div style={{fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',fontSize:31,color:C.gold,fontWeight:900,letterSpacing:".2px"}}>دانش بدن · عطاری بهشت فسا</div>
    <Img src={staticFile("assets/logo.webp")} style={{width:154,height:154,objectFit:"contain",filter:"drop-shadow(0 6px 18px rgba(0,0,0,.4))"}}/>
