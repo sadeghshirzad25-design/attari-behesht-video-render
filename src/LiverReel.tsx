@@ -13,89 +13,49 @@ const scenes = [
 ];
 
 const LiverGraphic:React.FC<{mode:number;accent:string}> = ({mode,accent}) => {
-  const f=useCurrentFrame();
-  const pulse=1+Math.sin(f/12)*.035;
-  const drift=Math.sin(f/24)*12;
-  const dash=-(f*3.2)%120;
-  const liverPath="M 170 260 C 120 190 190 110 310 120 C 405 85 510 105 585 170 C 660 235 650 335 590 385 C 535 430 450 420 385 390 C 310 420 215 385 170 330 C 145 305 145 282 170 260 Z";
-  // Each chapter gets its own visual metaphor; avoid repeating one liver illustration.
-  if(mode===0) return <svg viewBox="0 0 760 620" width="100%" height="100%">
-    <defs><radialGradient id="heroGlow"><stop stopColor={accent} stopOpacity=".5"/><stop offset="1" stopColor={accent} stopOpacity="0"/></radialGradient></defs>
-    <circle cx="380" cy="290" r="245" fill="url(#heroGlow)"/>
-    <path d="M380 70 C290 70 245 140 245 225 C245 300 285 330 300 385 L300 500 Q380 535 460 500 L460 385 C475 330 515 300 515 225 C515 140 470 70 380 70Z" fill="#163526" stroke={green} strokeWidth="4" opacity=".8"/>
-    <path d="M380 160 C325 120 260 155 268 230 C278 290 345 302 380 278 C420 306 490 286 500 225 C510 150 430 122 380 160Z" fill="url(#liverFill)" stroke="#F0C48A" strokeWidth="5"/>
-    <path d="M380 165 V270 M380 210 C340 185 310 195 290 220 M380 220 C420 185 460 195 480 220" fill="none" stroke="#FFE0A8" strokeWidth="6" strokeLinecap="round"/>
-    {[0,1,2,3,4,5,6,7].map(i=>{const a=f*.025+i*Math.PI/4;return <g key={i}><circle cx={380+Math.cos(a)*285} cy={290+Math.sin(a)*205} r="9" fill={i%2?gold:green}/><circle cx={380+Math.cos(a)*285} cy={290+Math.sin(a)*205} r="24" fill={i%2?gold:green} opacity=".14"/></g>})}
-    <text x="380" y="575" textAnchor="middle" fill={ivory} fontSize="25">یک عضو؛ صدها وظیفه حیاتی</text>
-  </svg>;
-  if(mode===1) return <svg viewBox="0 0 760 620" width="100%" height="100%">
-    <circle cx="380" cy="285" r="90" fill="url(#liverGlow)"/><circle cx="380" cy="285" r="72" fill="#183B29" stroke={accent} strokeWidth="4"/>
-    <text x="380" y="295" textAnchor="middle" fill={ivory} fontSize="28" fontWeight="bold">کبد</text>
-    {["مواد غذایی","داروها","قند خون","پروتئین‌ها","چربی‌ها","ترکیبات"].map((t,i)=>{const a=f*.006+i*Math.PI/3,x=380+Math.cos(a)*245,y=285+Math.sin(a)*190;return <g key={t}><path d={`M380 285 L${x} ${y}`} stroke={accent} strokeWidth="3" strokeDasharray="7 12" strokeDashoffset={-f*2}/><circle cx={x} cy={y} r="61" fill="#10291B" stroke={i%2?green:gold} strokeWidth="3"/><text x={x} y={y+7} textAnchor="middle" fill={ivory} fontSize="22">{t}</text><circle cx={x} cy={y} r={70+Math.sin(f/8+i)*5} fill="none" stroke={accent} opacity=".24" strokeWidth="2"/></g>})}
-  </svg>;
-  if(mode===2) return <svg viewBox="0 0 760 620" width="100%" height="100%">
-    <path d="M20 120 C150 120 170 220 285 260 S500 270 740 170 M20 500 C150 500 170 390 285 340 S520 320 740 430" fill="none" stroke="#9C3F48" strokeWidth="30" strokeLinecap="round" opacity=".65"/>
-    <path d="M20 120 C150 120 170 220 285 260 S500 270 740 170 M20 500 C150 500 170 390 285 340 S520 320 740 430" fill="none" stroke="#F0A2A0" strokeWidth="4" strokeDasharray="12 18" strokeDashoffset={-f*4}/>
-    <path d={liverPath} transform="translate(90 70) scale(.78)" fill="url(#liverFill)" stroke="#E8B16E" strokeWidth="5"/>
-    {[0,1,2,3,4,5,6,7].map(i=><circle key={i} cx={(f*5+i*105)%740} cy={i%2?500-(f*1.4%110):120+(f*1.4%110)} r="9" fill={i%2?gold:green}/>)}
-    <rect x="235" y="485" width="290" height="66" rx="33" fill="#10291B" stroke={green} strokeWidth="3"/><text x="380" y="527" fill={ivory} fontSize="25" textAnchor="middle">روده ← کبد ← گردش خون</text>
-  </svg>;
-  if(mode===3) return <svg viewBox="0 0 760 620" width="100%" height="100%">
-    {["تنظیم قند","ساخت پروتئین","مدیریت چربی","تبدیل آمونیاک"].map((t,i)=>{const x=190+(i%2)*380,y=180+Math.floor(i/2)*250,scale=1+Math.sin(f/8+i)*.04;return <g key={t} transform={`translate(${x} ${y}) scale(${scale})`}><circle r="82" fill="#10291B" stroke={i%2?green:gold} strokeWidth="4"/><circle r="62" fill="none" stroke={accent} strokeWidth="2" strokeDasharray="5 12" transform={`rotate(${f*1.5+i*45})`}/><text y="8" textAnchor="middle" fill={ivory} fontSize="22">{t}</text><path d="M0 -120 V-90" stroke={accent} strokeWidth="4"/><circle cy={-128+Math.sin(f/6+i)*8} r="10" fill={gold}/></g>})}
-    <path d="M190 180 L570 180 L570 430 L190 430Z" fill="none" stroke={ivory} strokeOpacity=".12" strokeWidth="2" strokeDasharray="5 14"/>
-  </svg>;
-  if(mode===4) return <svg viewBox="0 0 760 620" width="100%" height="100%">
-    <path d="M270 85 C180 180 190 360 275 460 C350 540 475 515 500 430 C530 330 440 250 455 160" fill="none" stroke="#D8A77C" strokeWidth="34" strokeLinecap="round" opacity=".38"/>
-    <path d="M270 85 C180 180 190 360 275 460 C350 540 475 515 500 430 C530 330 440 250 455 160" fill="none" stroke="#F1C9A6" strokeWidth="4" strokeDasharray="9 16" strokeDashoffset={-f*3}/>
-    <path d="M380 70 C330 135 330 185 380 215 C430 185 430 135 380 70Z" fill="url(#liverFill)" stroke="#E8B16E" strokeWidth="4"/>
-    <path d="M400 210 C360 265 360 300 400 325 C440 300 440 265 400 210Z" fill="#D9AE4C" stroke="#FFE4A1" strokeWidth="4"/>
-    <path d="M400 325 C400 370 400 390 410 420" stroke={gold} strokeWidth="7" strokeDasharray="7 12" strokeDashoffset={-f*4} fill="none"/>
-    {[0,1,2,3,4].map(i=><circle key={i} cx={410+(f*3+i*78)%160} cy={425+(i%2)*28} r="8" fill={gold}/>)}
-    <text x="380" y="570" fill={ivory} fontSize="26" textAnchor="middle">ساخت صفرا و کمک به جذب چربی</text>
-  </svg>;
-  if(mode===5) return <svg viewBox="0 0 760 620" width="100%" height="100%">
-    {["تغذیه متعادل","تحرک روزانه","داروی آگاهانه","خواب کافی"].map((t,i)=>{const x=190+(i%2)*380,y=185+Math.floor(i/2)*245;return <g key={t} transform={`translate(${x} ${y})`}><circle r="74" fill="#10291B" stroke={i%2?green:gold} strokeWidth="4"/><circle r={58+Math.sin(f/10+i)*4} fill="none" stroke={accent} strokeWidth="2" strokeDasharray="5 12" transform={`rotate(${f*1.2})`}/>{i===0?<g><path d="M-35 5 Q0 45 35 5Z" fill={gold}/><path d="M0 -35 V5" stroke={green} strokeWidth="5"/></g>:i===1?<g><circle cy="-20" r="12" fill={gold}/><path d="M0 -5 L-15 25 L18 40 M-12 20 L-35 45 M-8 12 L28 5" stroke={green} strokeWidth="7" fill="none" strokeLinecap="round"/></g>:i===2?<g><rect x="-32" y="-13" width="64" height="26" rx="13" fill={gold} transform="rotate(-35)"/><path d="M0 -42 V42" stroke={green} strokeWidth="3"/></g>:<g><path d="M20 -35 A42 42 0 1 0 38 25 A32 32 0 0 1 20 -35" fill={gold}/><circle cx="-28" cy="-27" r="4" fill={ivory}/></g>}<text y="105" textAnchor="middle" fill={ivory} fontSize="21">{t}</text></g>})}
-  </svg>;
-  return <svg viewBox="0 0 760 620" width="100%" height="100%" style={{overflow:"visible"}}>
-    <defs>
-      <radialGradient id="liverGlow"><stop stopColor={accent} stopOpacity=".36"/><stop offset="1" stopColor={accent} stopOpacity="0"/></radialGradient>
-      <linearGradient id="liverFill" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#C97A45"/><stop offset=".48" stopColor="#8C3F2F"/><stop offset="1" stopColor="#4A241F"/></linearGradient>
-      <linearGradient id="vessel" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#E7B45D"/><stop offset=".5" stopColor="#F4D59A"/><stop offset="1" stopColor="#9F493E"/></linearGradient>
-      <filter id="softGlow"><feGaussianBlur stdDeviation="18"/></filter>
-    </defs>
-    <ellipse cx="380" cy="290" rx="340" ry="260" fill="url(#liverGlow)" transform={`translate(0 ${drift})`}/>
-    <circle cx="380" cy="290" r="248" fill="none" stroke={accent} strokeOpacity=".16" strokeWidth="2" strokeDasharray="4 18" transform={`rotate(${f*.12} 380 290)`}/>
-    <circle cx="380" cy="290" r="210" fill="none" stroke={ivory} strokeOpacity=".08" strokeWidth="1.5"/>
-    <path d={liverPath} fill="#C77B50" opacity=".22" filter="url(#softGlow)" transform={`translate(0 ${drift*.4}) scale(${pulse})`} style={{transformOrigin:"380px 270px"}}/>
-    <path d={liverPath} fill="url(#liverFill)" stroke="#E8B16E" strokeWidth="5" strokeOpacity=".9" transform={`translate(0 ${drift*.4}) scale(${pulse})`} style={{transformOrigin:"380px 270px"}}/>
-    <path d="M 395 150 C 370 210 365 285 390 390" fill="none" stroke="#F0C48A" strokeWidth="5" opacity=".58"/>
-    <path d="M 400 240 C 455 215 520 215 580 245 M 390 270 C 325 240 260 250 210 290 M 395 300 C 460 315 500 350 540 380" fill="none" stroke="url(#vessel)" strokeWidth="12" strokeLinecap="round" opacity=".9"/>
-    <path d="M 400 240 C 455 215 520 215 580 245 M 390 270 C 325 240 260 250 210 290 M 395 300 C 460 315 500 350 540 380" fill="none" stroke="#FFF0C9" strokeWidth="2" strokeDasharray="9 16" strokeDashoffset={dash} strokeLinecap="round"/>
-    {[0,1,2,3,4,5,6,7,8,9].map(i=>{
-      const a=f*.018+i*Math.PI/5;
-      const x=380+Math.cos(a)*(155+(i%3)*25);
-      const y=275+Math.sin(a)*(95+(i%2)*30);
-      return <g key={i}><circle cx={x} cy={y} r={5+(i%3)} fill={i%2?gold:green} opacity=".9"/><circle cx={x} cy={y} r="13" fill={i%2?gold:green} opacity=".16"/></g>;
-    })}
-    {mode===1 && <g>
-      {[0,1,2,3,4,5].map(i=>{const a=f*.045+i*Math.PI/3;const x=380+Math.cos(a)*285;const y=290+Math.sin(a)*205;return <g key={i}><circle cx={x} cy={y} r={13+Math.sin(f/5+i)*4} fill="none" stroke={accent} strokeWidth="3" opacity=".8"/><path d={`M ${x-22} ${y} h44 M ${x} ${y-22} v44`} stroke={ivory} strokeOpacity=".55" strokeWidth="2"/></g>})}
-      <path d="M140 480 Q380 570 620 480" fill="none" stroke={accent} strokeWidth="3" strokeDasharray="8 14" strokeDashoffset={dash}/>
-      <text x="380" y="555" fill={ivory} opacity=".9" textAnchor="middle" fontSize="25">پردازش و تنظیم ترکیبات</text>
-    </g>}
-    {mode===2 && <g fill="none" stroke={green} strokeWidth="7" strokeLinecap="round">
-      <path d="M35 165 C120 165 170 205 245 245" strokeDasharray="12 16" strokeDashoffset={dash}/>
-      <path d="M35 420 C120 420 170 365 235 325" strokeDasharray="12 16" strokeDashoffset={-dash}/>
-      <path d="M725 285 C650 285 610 270 565 270" strokeDasharray="12 16" strokeDashoffset={dash}/>
-      {[0,1,2,3,4].map(i=><circle key={i} cx={70+(f*4+i*120)%620} cy={170+i*58} r="8" fill={i%2?gold:green} stroke="none"/>)}
-    </g>}
-    {mode===3 && <g>{["قند","چربی","پروتئین","اوره"].map((t,i)=><g key={t} transform={`translate(${110+i*180} ${500+Math.sin(f/9+i)*8})`}><rect x="-62" y="-28" width="124" height="56" rx="28" fill="#10291B" stroke={accent} strokeWidth="2"/><text y="9" textAnchor="middle" fill={ivory} fontSize="24" fontWeight="700">{t}</text></g>)}</g>}
-    {mode===4 && <g transform={`translate(580 ${420+Math.sin(f/8)*10}) scale(${1+Math.sin(f/7)*.06})`}><path d="M0 -80 C-54 -12 -56 18 0 48 C56 18 54 -12 0 -80Z" fill="#D9AE4C" stroke="#FFE4A1" strokeWidth="4"/><path d="M-20 0 Q0 15 20 0" fill="none" stroke="#FFF0C9" strokeWidth="4" opacity=".7"/><circle r="105" fill="none" stroke={accent} strokeWidth="2" strokeDasharray="6 12" transform={`rotate(${f*2})`}/></g>}
-    {mode===5 && <g>
-      <circle cx="380" cy="290" r={160+Math.sin(f/8)*18} fill="none" stroke={accent} strokeWidth="3" opacity=".55"/>
-      <circle cx="380" cy="290" r={195+Math.sin(f/8)*18} fill="none" stroke={green} strokeWidth="2" strokeDasharray="4 16" transform={`rotate(${f*-.5} 380 290)`}/>
-      <text x="380" y="535" textAnchor="middle" fontSize="25" fill={ivory}>مراقبت آگاهانه، هر روز</text>
-    </g>}
-  </svg>;
+ const f=useCurrentFrame();
+ const pulse=1+Math.sin(f/9)*.045;
+ const gold="#D8B66A", ivory="#F5F0E5", green="#AFC58B";
+ const node=(x:number,y:number,r:number,i:number)=><g key={i}><circle cx={x} cy={y} r={r+8} fill={i%2?gold:green} opacity=".12"/><circle cx={x} cy={y} r={r} fill={i%2?"#B66B42":"#315D42"} stroke={i%2?gold:green} strokeWidth="4"/></g>;
+ return <svg viewBox="0 0 760 620" width="100%" height="100%">
+ <defs>
+  <radialGradient id="lgGlow"><stop stopColor={accent} stopOpacity=".34"/><stop offset="1" stopColor={accent} stopOpacity="0"/></radialGradient>
+  <linearGradient id="organ" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#D18A55"/><stop offset="1" stopColor="#71362D"/></linearGradient>
+ </defs>
+ <ellipse cx="380" cy="300" rx="340" ry="260" fill="url(#lgGlow)"/>
+ {mode===0 && <g transform={`translate(0 ${Math.sin(f/13)*8}) scale(${pulse})`} style={{transformOrigin:"380px 300px"}}>
+  <path d="M380 65 C285 65 235 135 245 225 L280 345 L280 505 Q380 540 480 505 L480 345 L515 225 C525 135 475 65 380 65Z" fill="#163526" stroke={green} strokeWidth="5"/>
+  <path d="M380 175 C320 125 255 170 270 245 C285 310 345 315 380 285 C425 320 495 285 500 225 C505 155 430 135 380 175Z" fill="url(#organ)" stroke={gold} strokeWidth="5"/>
+  <path d="M380 180 V285 M380 225 C335 195 305 210 285 240 M380 230 C425 195 460 210 480 240" fill="none" stroke="#FFE4B1" strokeWidth="7" strokeLinecap="round"/>
+  <text x="380" y="575" fill={ivory} fontSize="26" textAnchor="middle">یک عضو؛ صدها وظیفه حیاتی</text>
+ </g>}
+ {mode===1 && <g>
+  <circle cx="380" cy="300" r="95" fill="#173B29" stroke={gold} strokeWidth="5"/>
+  <text x="380" y="310" textAnchor="middle" fill={ivory} fontSize="34" fontWeight="bold">کبد</text>
+  {["مواد غذایی","داروها","قند خون","پروتئین","چربی","سموم"].map((t,i)=>{const a=f*.008+i*Math.PI/3,x=380+Math.cos(a)*245,y=300+Math.sin(a)*190;return <g key={t}><path d={`M380 300 L${x} ${y}`} stroke={accent} strokeWidth="4" strokeDasharray="8 12" strokeDashoffset={-f*2}/><circle cx={x} cy={y} r="57" fill="#10291B" stroke={i%2?green:gold} strokeWidth="3"/><text x={x} y={y+7} fill={ivory} textAnchor="middle" fontSize="21">{t}</text></g>})}
+ </g>}
+ {mode===2 && <g>
+  <path d="M20 155 C150 155 170 255 285 280 S530 270 740 155 M20 470 C150 470 170 370 285 340 S530 350 740 470" fill="none" stroke="#8E3942" strokeWidth="34" strokeLinecap="round" opacity=".8"/>
+  <path d="M20 155 C150 155 170 255 285 280 S530 270 740 155 M20 470 C150 470 170 370 285 340 S530 350 740 470" fill="none" stroke="#F0B0A3" strokeWidth="5" strokeDasharray="12 18" strokeDashoffset={-f*4}/>
+  {[0,1,2,3,4,5,6,7,8].map(i=><g key={i} transform={`translate(${(f*3.5+i*95)%760} ${i%2?470:155})`}><ellipse rx="15" ry="9" fill="#F0B0A3" stroke="#7C2735" strokeWidth="3"/></g>)}
+  <path d="M290 240 Q380 185 470 240 L455 370 Q380 430 305 370Z" fill="url(#organ)" stroke={gold} strokeWidth="5"/>
+  <text x="380" y="555" fill={ivory} textAnchor="middle" fontSize="25">مسیر خون: روده ← کبد ← گردش عمومی</text>
+ </g>}
+ {mode===3 && <g>
+  {["تنظیم قند","مدیریت چربی","ساخت پروتئین","تبدیل آمونیاک"].map((t,i)=>{const x=190+(i%2)*380,y=180+Math.floor(i/2)*250;return <g key={t} transform={`translate(${x} ${y}) scale(${1+Math.sin(f/8+i)*.035})`}><circle r="82" fill="#10291B" stroke={i%2?green:gold} strokeWidth="5"/><circle r="61" fill="none" stroke={accent} strokeWidth="3" strokeDasharray="7 12" transform={`rotate(${f*1.6+i*30})`}/><text y="8" textAnchor="middle" fill={ivory} fontSize="21">{t}</text><circle cx={Math.cos(f/10+i)*35} cy={Math.sin(f/10+i)*35} r="8" fill={gold}/></g>})}
+ </g>}
+ {mode===4 && <g>
+  <path d="M380 75 C280 175 275 340 350 460 Q390 510 430 460 C505 340 480 175 380 75Z" fill="#8A503A" stroke={gold} strokeWidth="5"/>
+  <path d="M380 125 C340 220 350 300 380 345 C420 285 425 220 380 125Z" fill="#D9AE4C" stroke="#FFE4A1" strokeWidth="4"/>
+  <path d="M380 345 C380 390 410 415 455 430" fill="none" stroke={green} strokeWidth="8" strokeDasharray="9 13" strokeDashoffset={-f*4}/>
+  <path d="M455 430 C540 445 590 490 650 500" fill="none" stroke={gold} strokeWidth="7" strokeDasharray="8 14" strokeDashoffset={-f*3}/>
+  {[0,1,2,3,4,5].map(i=><circle key={i} cx={470+(f*2+i*34)%175} cy={430+(i%2)*35} r="8" fill={gold}/>)}
+  <text x="380" y="570" fill={ivory} fontSize="26" textAnchor="middle">صفرا؛ کمک به هضم و جذب چربی</text>
+ </g>}
+ {mode===5 && <g>
+  {["تغذیه متعادل","تحرک روزانه","داروی آگاهانه","خواب کافی"].map((t,i)=>{const x=190+(i%2)*380,y=180+Math.floor(i/2)*250;return <g key={t} transform={`translate(${x} ${y})`}><circle r="76" fill="#10291B" stroke={i%2?green:gold} strokeWidth="5"/><circle r="57" fill="none" stroke={accent} strokeWidth="3" strokeDasharray="6 12" transform={`rotate(${f*1.4})`}/>{i===0?<path d="M-35 5 Q0 45 35 5 M0 -38 V5" fill="none" stroke={green} strokeWidth="8" strokeLinecap="round"/>:i===1?<path d="M0 -35 V-5 L-22 25 M0 -5 L28 22 M-22 25 L-38 48 M28 22 L48 45" stroke={gold} strokeWidth="8" fill="none" strokeLinecap="round"/>:i===2?<g><rect x="-32" y="-13" width="64" height="26" rx="13" fill={gold} transform="rotate(-35)"/><path d="M0 -42 V42" stroke={green} strokeWidth="3"/></g>:<path d="M20 -35 A42 42 0 1 0 38 25 A32 32 0 0 1 20 -35" fill={gold}/>}<text y="108" textAnchor="middle" fill={ivory} fontSize="21">{t}</text></g>})}
+ </g>}
+ </svg>;
 };
 
 const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})=>{
