@@ -111,13 +111,14 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  const opacity=interpolate(frame,[0,16],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const artY=interpolate(enter,[0,1],[90,0]);
  const progress=frame/Math.max(1,end);
- const zoom=interpolate(frame,[0,end],[1.06,1.40],{extrapolateRight:"clamp"})+Math.sin(frame/17+index*.7)*0.026;
- const driftX=Math.sin(frame/24+index*1.1)*54+Math.sin(frame/61)*12;
- const driftY=Math.cos(frame/29+index*.9)*42+Math.sin(frame/47)*10;
+ const zoom=1.035+progress*.105+Math.sin(frame/(index===2?13:19)+index*.7)*.018;
+ const driftX=Math.sin(frame/(index===2?14:23)+index*1.1)*(index===2?38:27)+Math.sin(frame/53)*9;
+ const driftY=Math.cos(frame/(index===3?17:27)+index*.9)*(index===3?34:24)+Math.sin(frame/41)*8;
  const titleLift=interpolate(enter,[0,1],[42,0]);
  return <AbsoluteFill style={{background:C.deep,overflow:"hidden"}}>
   <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 34%,#183328 0%,#0B1C15 42%,#07130F 78%)"}}/>
   <AbsoluteFill style={{backgroundImage:"linear-gradient(rgba(185,210,181,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(185,210,181,.025) 1px,transparent 1px)",backgroundSize:"72px 72px",opacity:.5}}/>
+  <AbsoluteFill style={{pointerEvents:"none",overflow:"hidden"}}>{Array.from({length:18},(_,i)=><div key={i} style={{position:"absolute",left:((i*137+31)%100)+"%",top:((i*83+17)%100)+"%",width:4+(i%3)*2,height:4+(i%3)*2,borderRadius:"50%",background:i%3===0?C.gold:C.sage,opacity:.16+.18*(.5+.5*Math.sin(frame/17+i*2)),boxShadow:"0 0 16px rgba(216,182,106,.35)",transform:`translate3d(${Math.sin(frame/21+i)*18}px,${Math.cos(frame/24+i*1.4)*24}px,0)`}}/>)}</AbsoluteFill>
   <div style={{position:"absolute",width:760,height:760,borderRadius:"50%",left:"50%",top:160,marginLeft:-380,background:"radial-gradient(circle,rgba(216,182,106,.13),rgba(111,168,141,.035) 48%,transparent 72%)",transform:`scale(${1+Math.sin(frame/23)*.09})`,filter:"blur(10px)"}}/>
   <div style={{position:"absolute",inset:"90px 20px 610px",opacity,transform:`translate3d(${driftX}px,${artY+driftY}px,0) scale(${zoom}) rotate(${Math.sin(frame/35+index)*.9}deg)`,transformOrigin:"50% 45%"}}>
    <ScientificArt kind={item.kind} frame={frame}/>
