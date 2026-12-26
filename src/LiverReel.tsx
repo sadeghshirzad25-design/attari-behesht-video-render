@@ -60,43 +60,37 @@ const LiverGraphic:React.FC<{mode:number;accent:string}> = ({mode,accent}) => {
 
 const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})=>{
  const f=useCurrentFrame(),{fps}=useVideoConfig();
- const enter=spring({frame:f,fps,config:{damping:18,stiffness:76}});
- const lift=interpolate(enter,[0,1],[58,0]);
- const opacity=interpolate(f,[0,12,Math.max(14,LIVER_DURATIONS[index]-18),LIVER_DURATIONS[index]],[0,1,1,0],{extrapolateRight:"clamp"});
- const pulse=interpolate(f,[0,LIVER_DURATIONS[index]],[.88,1.12],{extrapolateRight:"clamp"})*(1+Math.sin(f/9)*.018);
- return <AbsoluteFill style={{background:"#06130C",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
-   <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} muted loop style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:.78,filter:"saturate(.82) contrast(1.12) brightness(.66)"}} />
-   <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,rgba(3,12,8,.78) 0%,rgba(3,12,8,.14) 34%,rgba(3,12,8,.08) 58%,rgba(3,12,8,.84) 100%),radial-gradient(ellipse at center,transparent 28%,rgba(0,0,0,.42) 100%)"}} />
-   <svg viewBox="0 0 1080 1920" preserveAspectRatio="none" style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:.72,pointerEvents:"none"}}>
-     <defs><radialGradient id="cinemaGlow"><stop stopColor={item.accent} stopOpacity=".24"/><stop offset="1" stopColor={item.accent} stopOpacity="0"/></radialGradient><linearGradient id="beam"><stop stopColor={item.accent} stopOpacity="0"/><stop offset=".5" stopColor={item.accent} stopOpacity=".22"/><stop offset="1" stopColor={item.accent} stopOpacity="0"/></linearGradient></defs>
-     <ellipse cx="540" cy="930" rx={390+Math.sin(f/17)*28} ry={590+Math.cos(f/21)*36} fill="url(#cinemaGlow)"/>
-     {[0,1,2].map(i=><ellipse key={i} cx="540" cy="940" rx={250+i*105+Math.sin(f/19+i)*18} ry={360+i*150} fill="none" stroke={item.accent} strokeOpacity={.12-i*.025} strokeWidth="2" strokeDasharray={i===0?"4 20":"2 34"} transform={`rotate(${f*(i%2?-.12:.16)+i*24} 540 940)`}/>)}
-     {[...Array(30)].map((_,i)=>{const x=(i*173+Math.sin(f/22+i)*42)%1080,y=(i*311+f*(.35+i%3*.12))%1920;return <circle key={i} cx={x} cy={y} r={1.5+(i%3)} fill={i%4?ivory:item.accent} opacity={.18+((i%5)*.07)}/>})}
-     <path d={`M${-200+f*7} 1580 L${160+f*7} 1220`} stroke="url(#beam)" strokeWidth="5"/>
-   </svg>
-   <div style={{position:"absolute",inset:0,opacity:.32,background:"radial-gradient(ellipse at 50% 55%,rgba(216,182,106,.18),transparent 58%),linear-gradient(135deg,transparent 35%,rgba(0,0,0,.24))"}}/>
-   <div style={{position:"absolute",top:64,left:72,right:72,display:"flex",alignItems:"center",justifyContent:"space-between",zIndex:4}}>
-     <div style={{display:"flex",alignItems:"center",gap:18}}><Img src={staticFile("assets/logo.webp")} style={{width:104,height:104,objectFit:"contain"}}/><div><div style={{fontSize:28,fontWeight:900,color:gold}}>عطاری بهشت فسا</div><div style={{fontSize:17,color:"rgba(245,240,229,.7)",marginTop:4}}>روایت دانایی و طبیعت</div></div></div>
-     <div style={{fontSize:17,color:"rgba(245,240,229,.7)",letterSpacing:1}}>LIVER / 0{index+1}</div>
-   </div>
-   <div style={{position:"absolute",top:250,left:76,right:76,textAlign:"center",transform:`translateY(${lift}px)`,opacity}}>
-     <div style={{fontSize:20,color:item.accent,fontWeight:900,marginBottom:14}}>{item.tag}</div>
-     <div style={{fontSize:index===0?78:68,lineHeight:1.5,fontWeight:900,textShadow:"0 8px 26px rgba(0,0,0,.4)"}}>{item.title}</div>
-     <div style={{width:190,height:3,margin:"18px auto",background:`linear-gradient(90deg,transparent,${item.accent},transparent)`}}/>
-     <div style={{fontSize:27,lineHeight:1.8,color:"rgba(245,240,229,.88)",maxWidth:850,margin:"0 auto",transform:`translateY(${Math.sin(f/8)*5}px)`}}>{item.sub}</div>
-   </div>
-   <div style={{position:"absolute",left:70,right:70,top:630,height:640,transform:`translateY(${Math.sin(f/13)*18}px) scale(${pulse}) rotate(${Math.sin(f/24+index)*.65}deg)`,filter:"drop-shadow(0 24px 48px rgba(0,0,0,.38))"}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>
-   <div style={{position:"absolute",left:76,right:76,bottom:260,textAlign:"center",padding:"18px 22px",background:"linear-gradient(90deg,rgba(7,22,14,.04),rgba(7,22,14,.72),rgba(7,22,14,.04))",borderTop:"1px solid rgba(216,182,106,.42)",borderBottom:"1px solid rgba(216,182,106,.28)",opacity:interpolate(f,[0,10],[0,1],{extrapolateRight:"clamp"})}}>
-     <div style={{fontSize:21,color:item.accent,fontWeight:900,marginBottom:7}}>{item.speaker}</div>
-     <div style={{fontSize:30,fontWeight:800,lineHeight:1.85,textShadow:"0 3px 12px rgba(0,0,0,.55)"}}>{item.line}</div>
-   </div>
-   <div style={{position:"absolute",bottom:90,left:78,right:78,display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:19,color:"rgba(245,240,229,.9)"}}>
-     <span>عطاری بهشت فسا</span><span style={{direction:"ltr",fontFamily:"Arial,sans-serif",fontSize:18}}>@attaribehesht.ir</span>
-   </div>
-   <div style={{position:"absolute",top:0,left:0,right:0,height:7,background:`linear-gradient(90deg,transparent,${gold},transparent)`}}/>
+ const d=LIVER_DURATIONS[index];
+ const p=Math.min(1,f/Math.max(1,d-1));
+ const ease=1-Math.pow(1-p,2);
+ const zoom=[1.05,1.18,1.05,1.12,1.08,1.02][index]+ease*[.18,.12,.2,.14,.16,.08][index];
+ const pan=[-18,24,-24,18,-20,0][index]*(ease-.5);
+ const enter=spring({frame:f,fps,config:{damping:20,stiffness:100}});
+ const words=[["اگر کبد نبود…","چه می‌شد؟"],["مرکز پردازش","بدن"],["از روده","تا کبد"],["تنظیم و ساخت","در هر لحظه"],["صفرا","یار هضم چربی"],["مراقبت از کبد","از امروز"]][index];
+ const labels=[[""],["مواد غذایی","داروها"],["خونِ سرشار از مواد جذب‌شده"],["قند","چربی","پروتئین","اوره"],["ساخت صفرا"],["تغذیه متعادل","تحرک روزانه","مصرف آگاهانه"]][index];
+ const label=labels[Math.min(labels.length-1,Math.floor(p*labels.length))];
+ return <AbsoluteFill style={{background:"#07150e",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
+  <AbsoluteFill style={{transform:`translateX(${pan}px) scale(${zoom})`}}>
+   <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} muted loop style={{width:"100%",height:"100%",objectFit:"cover",filter:"saturate(1.05) contrast(1.06) brightness(.88)"}}/>
+  </AbsoluteFill>
+  <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,15,10,.68),transparent 28%,transparent 45%,rgba(4,15,10,.45) 65%,rgba(4,15,10,.96) 100%)"}}/>
+  <div style={{position:"absolute",top:85,right:75,left:75,display:"flex",alignItems:"center",gap:18}}>
+   <Img src={staticFile("assets/logo.webp")} style={{width:92,height:92,objectFit:"contain"}}/>
+   <div style={{fontSize:30,fontWeight:900,color:gold,textShadow:"0 2px 10px #000"}}>عطاری بهشت فسا</div>
+  </div>
+  <div style={{position:"absolute",left:80,right:80,bottom:430,transform:`translateY(${(1-enter)*55}px)`,opacity:Math.min(1,f/8),textShadow:"0 4px 18px rgba(0,0,0,.85)"}}>
+   <div style={{fontSize:23,color:gold,fontWeight:800,marginBottom:8}}>{item.tag}</div>
+   <div style={{fontSize:index===0?84:70,fontWeight:900,lineHeight:1.35}}>{words[0]}</div>
+   <div style={{fontSize:index===0?65:46,color:gold,fontWeight:800,lineHeight:1.45}}>{words[1]}</div>
+  </div>
+  {label && <div style={{position:"absolute",right:80,bottom:370,fontSize:25,color:green,fontWeight:800,opacity:Math.min(1,f/12)}}>{label}</div>}
+  <div style={{position:"absolute",bottom:180,left:80,right:80,fontSize:32,fontWeight:700,lineHeight:1.65,textAlign:"center",textShadow:"0 3px 12px #000"}}>{item.line}</div>
+  <div style={{position:"absolute",bottom:80,left:80,right:80,display:"flex",justifyContent:"space-between",fontSize:20,color:gold}}>
+   <span>عطاری بهشت فسا</span><span style={{direction:"ltr",fontFamily:"Arial"}}>@attaribehesht.ir</span>
+  </div>
+  <div style={{position:"absolute",bottom:45,right:80,width:`${(index+p)/6*100}%`,height:3,background:gold}}/>
  </AbsoluteFill>;
 };
-
 export const LiverReel:React.FC=()=> <AbsoluteFill style={{background:deep}}>
  {scenes.map((item,index)=><Sequence key={item.title} from={LIVER_DURATIONS.slice(0,index).reduce((a,b)=>a+b,0)} durationInFrames={LIVER_DURATIONS[index]}><Scene item={item} index={index}/><Audio src={staticFile("assets/liver/beat-"+String(index+1).padStart(2,"0")+".mp3")} volume={1}/></Sequence>)}
 </AbsoluteFill>;
