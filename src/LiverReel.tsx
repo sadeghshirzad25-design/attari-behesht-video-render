@@ -1,15 +1,15 @@
 import React from "react";
-import {AbsoluteFill, Audio, Img, Sequence, staticFile, interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
+import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 import {LIVER_DURATIONS} from "./liver-timing";
 
 const gold="#D8B66A", ivory="#F5F0E5", green="#AFC58B", deep="#07150E";
 const scenes = [
-  {title:"اگر کبد نبود…", sub:"بدن چطور مواد را پردازش می‌کرد؟", tag:"یک پرسش حیاتی", speaker:"دلارا", line:"اگر کبد نبود، بدن ما چطور مواد زائد را مدیریت می‌کرد؟", mode:0, accent:"#E6B45D"},
-  {title:"مرکز پردازش بدن", sub:"کبد، مواد جذب‌شده و بسیاری از ترکیبات را تغییر می‌دهد.", tag:"نقش نخست", speaker:"فرید", line:"کبد فقط یک عضو نیست؛ مرکز مهمی برای پردازش مواد غذایی، داروها و ترکیباتی است که بدن باید تغییرشان دهد.", mode:1, accent:"#D8B66A"},
-  {title:"خون از روده به کبد می‌رسد", sub:"مواد جذب‌شده، پیش از ورود به گردش عمومی، از کبد عبور می‌کنند.", tag:"مسیر خون", speaker:"دلارا", line:"خونِ رسیده از دستگاه گوارش، سرشار از مواد جذب‌شده است؛ کبد بسیاری از آن‌ها را بررسی و پردازش می‌کند.", mode:2, accent:"#AFC58B"},
-  {title:"تنظیم و ساخت", sub:"قند، چربی، پروتئین‌های خون و چرخه اوره", tag:"کارخانه‌ای دقیق", speaker:"فرید", line:"کبد در تنظیم قند و چربی، ساخت پروتئین‌های مهم خون و تبدیل آمونیاک به اوره نقش دارد.", mode:3, accent:"#D8B66A"},
-  {title:"صفرا؛ کمک به هضم چربی", sub:"کبد صفرا می‌سازد و آن را برای استفاده در گوارش آماده می‌کند.", tag:"نقش دوم", speaker:"دلارا", line:"همچنین صفرا می‌سازد؛ مایعی که به هضم و جذب چربی‌ها کمک می‌کند.", mode:4, accent:"#AFC58B"},
-  {title:"مراقبت، از انتخاب‌های روزانه", sub:"سبک زندگی متعادل؛ نه وعده‌های معجزه‌آسا", tag:"جمع‌بندی", speaker:"فرید", line:"پس مراقبت از کبد یعنی سبک زندگی متعادل، تغذیه متنوع و پرهیز از مصرف خودسرانه دارو و مکمل. عطاری بهشت فسا، همراه انتخاب آگاهانه.", mode:5, accent:"#D8B66A"}
+  {title:"اگر کبد نبود…", sub:"بدن چطور مواد را پردازش می‌کرد؟", tag:"یک پرسش حیاتی", speaker:"دلارا", line:"اگر کبد نبود، بدن ما چطور مواد زائد را مدیریت می‌کرد؟", mode:0, accent:"#E6B45D", footage:"liver-rotation.mp4"},
+  {title:"مرکز پردازش بدن", sub:"کبد، مواد جذب‌شده و بسیاری از ترکیبات را تغییر می‌دهد.", tag:"نقش نخست", speaker:"فرید", line:"کبد فقط یک عضو نیست؛ مرکز مهمی برای پردازش مواد غذایی، داروها و ترکیباتی است که بدن باید تغییرشان دهد.", mode:1, accent:"#D8B66A", footage:"liver-rotation.mp4"},
+  {title:"خون از روده به کبد می‌رسد", sub:"مواد جذب‌شده، پیش از ورود به گردش عمومی، از کبد عبور می‌کنند.", tag:"مسیر خون", speaker:"دلارا", line:"خونِ رسیده از دستگاه گوارش، سرشار از مواد جذب‌شده است؛ کبد بسیاری از آن‌ها را بررسی و پردازش می‌کند.", mode:2, accent:"#AFC58B", footage:"digestive-system.mp4"},
+  {title:"تنظیم و ساخت", sub:"قند، چربی، پروتئین‌های خون و چرخه اوره", tag:"کارخانه‌ای دقیق", speaker:"فرید", line:"کبد در تنظیم قند و چربی، ساخت پروتئین‌های مهم خون و تبدیل آمونیاک به اوره نقش دارد.", mode:3, accent:"#D8B66A", footage:"liver-rotation.mp4"},
+  {title:"صفرا؛ کمک به هضم چربی", sub:"کبد صفرا می‌سازد و آن را برای استفاده در گوارش آماده می‌کند.", tag:"نقش دوم", speaker:"دلارا", line:"همچنین صفرا می‌سازد؛ مایعی که به هضم و جذب چربی‌ها کمک می‌کند.", mode:4, accent:"#AFC58B", footage:"digestive-system.mp4"},
+  {title:"مراقبت، از انتخاب‌های روزانه", sub:"سبک زندگی متعادل؛ نه وعده‌های معجزه‌آسا", tag:"جمع‌بندی", speaker:"فرید", line:"پس مراقبت از کبد یعنی سبک زندگی متعادل، تغذیه متنوع و پرهیز از مصرف خودسرانه دارو و مکمل. عطاری بهشت فسا، همراه انتخاب آگاهانه.", mode:5, accent:"#D8B66A", footage:"liver-rotation.mp4"}
 ];
 
 const LiverGraphic:React.FC<{mode:number;accent:string}> = ({mode,accent}) => {
@@ -64,7 +64,9 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
  const lift=interpolate(enter,[0,1],[58,0]);
  const opacity=interpolate(f,[0,12,Math.max(14,LIVER_DURATIONS[index]-18),LIVER_DURATIONS[index]],[0,1,1,0],{extrapolateRight:"clamp"});
  const pulse=interpolate(f,[0,LIVER_DURATIONS[index]],[.88,1.12],{extrapolateRight:"clamp"})*(1+Math.sin(f/9)*.018);
- return <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 40%,#21452E 0%,#10291B 44%,#06130C 100%)",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
+ return <AbsoluteFill style={{background:"#06130C",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
+   <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} muted loop style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",opacity:.78,filter:"saturate(.82) contrast(1.12) brightness(.66)"}} />
+   <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,rgba(3,12,8,.78) 0%,rgba(3,12,8,.14) 34%,rgba(3,12,8,.08) 58%,rgba(3,12,8,.84) 100%),radial-gradient(ellipse at center,transparent 28%,rgba(0,0,0,.42) 100%)"}} />
    <svg viewBox="0 0 1080 1920" preserveAspectRatio="none" style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:.72,pointerEvents:"none"}}>
      <defs><radialGradient id="cinemaGlow"><stop stopColor={item.accent} stopOpacity=".24"/><stop offset="1" stopColor={item.accent} stopOpacity="0"/></radialGradient><linearGradient id="beam"><stop stopColor={item.accent} stopOpacity="0"/><stop offset=".5" stopColor={item.accent} stopOpacity=".22"/><stop offset="1" stopColor={item.accent} stopOpacity="0"/></linearGradient></defs>
      <ellipse cx="540" cy="930" rx={390+Math.sin(f/17)*28} ry={590+Math.cos(f/21)*36} fill="url(#cinemaGlow)"/>
