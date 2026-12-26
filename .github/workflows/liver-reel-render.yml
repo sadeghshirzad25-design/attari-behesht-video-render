@@ -60,10 +60,12 @@ jobs:
           mkdir -p public/assets/liver/source
           curl -fL --retry 2 'https://cdn.pixabay.com/video/2022/06/16/120507-721286957_large.mp4' -o public/assets/liver/source/liver-rotation.mp4
           curl -fL --retry 2 'https://cdn.pixabay.com/video/2021/08/09/84374-585180963_large.mp4' -o public/assets/liver/source/digestive-system.mp4
-          curl -fL --retry 2 'https://www.medlineplus.gov/ency/videos/mov/200078_eng.mp4' -o public/assets/liver/source/blood-flow.mp4
+          curl -fL --retry 2 'https://videos.pexels.com/video-files/35220823/14920949_1920_1080_30fps.mp4' -o public/assets/liver/source/blood-flow.mp4
+          curl -fL --retry 2 'https://videos.pexels.com/video-files/41512548/17802552_1920_1080_25fps.mp4' -o public/assets/liver/source/pancreas-digestive.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/assets/liver/source/liver-rotation.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/assets/liver/source/digestive-system.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/assets/liver/source/blood-flow.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 public/assets/liver/source/pancreas-digestive.mp4
 
       - name: Render animated liver explainer
         run: |
