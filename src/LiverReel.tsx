@@ -2,6 +2,7 @@ import React from "react";
 import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 import {LIVER_DURATIONS} from "./liver-timing";
 
+// Free footage: Pixabay liver; Pexels blood-cell and pancreas/digestive animations.
 const gold="#D8B66A", ivory="#F5F0E5", green="#AFC58B", deep="#07150E";
 const scenes = [
   {title:"اگر کبد نبود…", sub:"بدن چطور مواد را پردازش می‌کرد؟", tag:"یک پرسش حیاتی", speaker:"دلارا", line:"اگر کبد نبود، بدن ما چطور مواد زائد را مدیریت می‌کرد؟", mode:0, accent:"#E6B45D", footage:"liver-rotation.mp4"},
