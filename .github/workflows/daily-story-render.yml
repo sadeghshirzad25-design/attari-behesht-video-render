@@ -90,6 +90,7 @@ jobs:
             public/assets/story/beat-*.mp3
           retention-days: 7
 
+  # Liver reel render: triggered by commits whose message contains 'liver'.
   render-liver:
     if: contains(github.event.head_commit.message, 'liver')
     runs-on: ubuntu-latest
