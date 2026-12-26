@@ -7,9 +7,9 @@ const gold="#D8B66A", ivory="#F5F0E5", green="#AFC58B", deep="#07150E";
 const scenes = [
   {title:"اگر کبد نبود…", sub:"بدن چطور مواد را پردازش می‌کرد؟", tag:"یک پرسش حیاتی", speaker:"دلارا", line:"اگر کبد نبود، بدن ما چطور مواد زائد را مدیریت می‌کرد؟", mode:0, accent:"#E6B45D", footage:"liver-rotation.mp4"},
   {title:"مرکز پردازش بدن", sub:"کبد، مواد جذب‌شده و بسیاری از ترکیبات را تغییر می‌دهد.", tag:"نقش نخست", speaker:"فرید", line:"کبد فقط یک عضو نیست؛ مرکز مهمی برای پردازش مواد غذایی، داروها و ترکیباتی است که بدن باید تغییرشان دهد.", mode:1, accent:"#D8B66A", footage:"digestive-system.mp4"},
-  {title:"خون از روده به کبد می‌رسد", sub:"مواد جذب‌شده، پیش از ورود به گردش عمومی، از کبد عبور می‌کنند.", tag:"مسیر خون", speaker:"دلارا", line:"خونِ رسیده از دستگاه گوارش، سرشار از مواد جذب‌شده است؛ کبد بسیاری از آن‌ها را بررسی و پردازش می‌کند.", mode:2, accent:"#AFC58B", footage:"digestive-system.mp4"},
+  {title:"خون از روده به کبد می‌رسد", sub:"مواد جذب‌شده، پیش از ورود به گردش عمومی، از کبد عبور می‌کنند.", tag:"مسیر خون", speaker:"دلارا", line:"خونِ رسیده از دستگاه گوارش، سرشار از مواد جذب‌شده است؛ کبد بسیاری از آن‌ها را بررسی و پردازش می‌کند.", mode:2, accent:"#AFC58B", footage:"blood-flow.mp4"},
   {title:"تنظیم و ساخت", sub:"قند، چربی، پروتئین‌های خون و چرخه اوره", tag:"کارخانه‌ای دقیق", speaker:"فرید", line:"کبد در تنظیم قند و چربی، ساخت پروتئین‌های مهم خون و تبدیل آمونیاک به اوره نقش دارد.", mode:3, accent:"#D8B66A", footage:"pancreas-digestive.mp4"},
-  {title:"صفرا؛ کمک به هضم چربی", sub:"کبد صفرا می‌سازد و آن را برای استفاده در گوارش آماده می‌کند.", tag:"نقش دوم", speaker:"دلارا", line:"همچنین صفرا می‌سازد؛ مایعی که به هضم و جذب چربی‌ها کمک می‌کند.", mode:4, accent:"#AFC58B", footage:"pancreas-digestive.mp4"},
+  {title:"صفرا؛ کمک به هضم چربی", sub:"کبد صفرا می‌سازد و آن را برای استفاده در گوارش آماده می‌کند.", tag:"نقش دوم", speaker:"دلارا", line:"همچنین صفرا می‌سازد؛ مایعی که به هضم و جذب چربی‌ها کمک می‌کند.", mode:4, accent:"#AFC58B", footage:"liver-rotation.mp4"},
   {title:"مراقبت، از انتخاب‌های روزانه", sub:"سبک زندگی متعادل؛ نه وعده‌های معجزه‌آسا", tag:"جمع‌بندی", speaker:"فرید", line:"پس مراقبت از کبد یعنی سبک زندگی متعادل، تغذیه متنوع و پرهیز از مصرف خودسرانه دارو و مکمل. عطاری بهشت فسا، همراه انتخاب آگاهانه.", mode:5, accent:"#D8B66A", footage:"liver-rotation.mp4"}
 ];
 
@@ -75,7 +75,8 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
    {index===5 ? <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 38%, rgba(50,91,58,.72), rgba(7,21,14,.96) 68%)"}}/> : <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} startFrom={[0,42,0,36,78,115][index]} muted loop style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:["50% 50%","58% 46%","50% 52%","54% 50%","44% 48%","50% 54%"][index],filter:["saturate(1.05) contrast(1.06) brightness(.88)","saturate(1.16) contrast(1.1) brightness(.82)","saturate(1.2) contrast(1.12) brightness(.86)","saturate(1.08) contrast(1.12) brightness(.78)","saturate(1.22) contrast(1.08) brightness(.82)","saturate(1.0) contrast(1.08) brightness(.84)"][index]}}/>}
   </AbsoluteFill>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,15,10,.68),transparent 28%,transparent 45%,rgba(4,15,10,.45) 65%,rgba(4,15,10,.96) 100%)"}}/>
-  {index===5 && <div style={{position:"absolute",top:250,left:95,right:95,height:650,opacity:.92,filter:"drop-shadow(0 18px 35px rgba(0,0,0,.45))"}}><LiverGraphic mode={5} accent={gold}/></div>}
+  {index<5 && <div style={{position:"absolute",top:285,left:105,right:105,height:760,opacity:.88,filter:"drop-shadow(0 18px 35px rgba(0,0,0,.45))"}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>}
+  {index===5 && <div style={{position:"absolute",top:250,left:95,right:95,height:650,opacity:.94,filter:"drop-shadow(0 18px 35px rgba(0,0,0,.45))"}}><LiverGraphic mode={5} accent={gold}/></div>}
   <div style={{position:"absolute",top:85,right:75,left:75,display:"flex",alignItems:"center",gap:18}}>
    <Img src={staticFile("assets/logo.webp")} style={{width:92,height:92,objectFit:"contain"}}/>
    <div style={{fontSize:30,fontWeight:900,color:gold,textShadow:"0 2px 10px #000"}}>عطاری بهشت فسا</div>
