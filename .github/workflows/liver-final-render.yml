@@ -1,6 +1,9 @@
 name: Liver reel final render (review only)
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/liver-final-render.yml']
 permissions:
   contents: read
   actions: read
