@@ -39,7 +39,7 @@ const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
    <path d="M500 355 C520 405 520 465 500 535 M500 420 C445 405 405 380 375 350 M510 430 C560 395 610 385 650 370 M500 465 C445 490 410 515 390 540" fill="none" stroke="#E8C78A" strokeWidth="7" strokeLinecap="round"/>
    <path d="M490 350 C465 300 430 280 390 260 M510 350 C535 300 575 280 615 260" fill="none" stroke={C.blue} strokeWidth="8" strokeLinecap="round"/>
    <path d="M500 530 L500 620" stroke={C.gold} strokeWidth="6" strokeDasharray="9 12" strokeDashoffset={dash}/>
-   {[0,1,2,3,4,5,6,7].map(i=><Orb key={i} x={190+(i*97)%620} y={230+(i*131)%600} r={5+(i%3)*2} frame={frame} delay={i*4} color={i%2?C.sage:C.gold}/>)}
+   {[0,1,2,3,4,5,6,7].map(i=><Orb key={i} x={190+(i*97)%620+Math.sin(frame/18+i)*18} y={230+(i*131)%600+Math.cos(frame/20+i)*14} r={5+(i%3)*2} frame={frame} delay={i*4} color={i%2?C.sage:C.gold}/>)}
    <g fill="none" stroke={C.gold} strokeOpacity=".55"><path d="M290 420H170V360"/><path d="M680 420H820V350"/><path d="M500 620V735"/></g>
    <g fill={C.ivory} fontSize="23" fontFamily="sans-serif"><text x="145" y="345">خون ورودی</text><text x="830" y="335" textAnchor="end">پردازش</text><text x="500" y="775" textAnchor="middle">کبد</text></g>
   </g>}
@@ -58,7 +58,7 @@ const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
    <path d="M445 465H565 M535 430L570 465L535 500" fill="none" stroke="url(#vessel)" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="15 11" strokeDashoffset={dash}/>
    <g fill={C.ivory} fontSize="28" textAnchor="middle"><text x="300" y="675">کبد</text><text x="700" y="675">کلیه‌ها</text></g>
    <g fill={C.gold2} fontSize="27" textAnchor="middle"><text x="500" y="390">آمونیاک</text><text x="500" y="555">اوره</text></g>
-   {[0,1,2,3,4,5].map(i=><Orb key={i} x={445+(i*23)} y={465} r={7} frame={frame} delay={i*5}/>)}
+   {[0,1,2,3,4,5].map(i=><Orb key={i} x={445+((frame*2.2+i*21)%120)} y={465+Math.sin(frame/8+i)*8} r={7} frame={frame} delay={i*5}/>)}
    <path d="M300 730H700" stroke={C.sage} strokeOpacity=".4" strokeWidth="2"/>
    <text x="500" y="790" fill={C.sage} fontSize="24" textAnchor="middle">تبدیل در کبد  ←  دفع از راه کلیه‌ها</text>
   </g>}
@@ -68,7 +68,7 @@ const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
    <path d="M550 600 C510 655 485 690 485 735" fill="none" stroke={C.sage} strokeWidth="9" strokeDasharray="12 12" strokeDashoffset={dash}/>
    <path d="M485 735 C410 720 365 770 390 825 C420 885 545 885 575 825 C605 770 555 720 485 735Z" fill="rgba(121,175,192,.10)" stroke={C.blue} strokeWidth="6"/>
    <path d="M465 760 Q485 790 505 760 M440 800 Q485 830 530 800" fill="none" stroke={C.blue} strokeWidth="4"/>
-   {[0,1,2,3,4,5,6].map(i=><Orb key={i} x={535+i*8} y={600+i*25} r={6} frame={frame} delay={i*3} color={C.gold2}/>)}
+   {[0,1,2,3,4,5,6].map(i=><Orb key={i} x={535+Math.sin((frame+i*8)/15)*9} y={600+((frame*2.1+i*25)%145)} r={6} frame={frame} delay={i*3} color={C.gold2}/>)}
    <g fill={C.ivory} fontSize="25"><text x="500" y="150" textAnchor="middle">کبد</text><text x="735" y="620">مجاری صفراوی</text><text x="500" y="930" textAnchor="middle">رودهٔ باریک</text></g>
   </g>}
   {kind===4&&<g>
@@ -108,7 +108,7 @@ const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
 const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=({item,index,duration})=>{
  const frame=useCurrentFrame(),{fps}=useVideoConfig(),end=duration-1;
  const enter=spring({frame,fps,config:{damping:22,stiffness:70,mass:.9}});
- const opacity=interpolate(frame,[0,16,end-15,end],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+ const opacity=interpolate(frame,[0,16],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const artY=interpolate(enter,[0,1],[90,0]);
  const progress=frame/Math.max(1,end);
  const zoom=interpolate(frame,[0,end],[1.06,1.40],{extrapolateRight:"clamp"})+Math.sin(frame/17+index*.7)*0.026;
