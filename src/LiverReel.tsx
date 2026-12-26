@@ -111,9 +111,9 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
  const opacity=interpolate(frame,[0,16],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const artY=interpolate(enter,[0,1],[90,0]);
  const progress=frame/Math.max(1,end);
- const zoom=1.035+progress*.105+Math.sin(frame/(index===2?13:19)+index*.7)*.018;
- const driftX=Math.sin(frame/(index===2?14:23)+index*1.1)*(index===2?38:27)+Math.sin(frame/53)*9;
- const driftY=Math.cos(frame/(index===3?17:27)+index*.9)*(index===3?34:24)+Math.sin(frame/41)*8;
+ const zoom=1.015+progress*.19+Math.sin(frame/(index===2?8:11)+index*.7)*.032;
+ const driftX=Math.sin(frame/(index===2?9:13)+index*1.1)*(index===2?62:48)+Math.sin(frame/29)*16;
+ const driftY=Math.cos(frame/(index===3?10:15)+index*.9)*(index===3?48:38)+Math.sin(frame/25)*14;
  const titleLift=interpolate(enter,[0,1],[42,0]);
  return <AbsoluteFill style={{background:C.deep,overflow:"hidden"}}>
   <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 34%,#183328 0%,#0B1C15 42%,#07130F 78%)"}}/>
@@ -124,6 +124,8 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
    <ScientificArt kind={item.kind} frame={frame}/>
   </div>
   <div style={{position:"absolute",top:160+((frame*5)%1120),left:0,right:0,height:3,opacity:.16,background:"linear-gradient(90deg,transparent,rgba(242,214,154,.9),transparent)",pointerEvents:"none"}}/>
+  <div style={{position:"absolute",inset:"210px -160px 520px",border:"1px solid rgba(216,182,106,.13)",borderRadius:"50%",transform:`rotate(${frame*.42+index*17}deg) scale(${1+Math.sin(frame/12)*.06})`,pointerEvents:"none"}}/>
+  <div style={{position:"absolute",inset:"250px -110px 560px",border:"1px dashed rgba(111,168,141,.18)",borderRadius:"50%",transform:`rotate(${-frame*.31+index*23}deg)`,pointerEvents:"none"}}/>
   <div style={{position:"absolute",top:54,left:64,right:64,display:"flex",alignItems:"center",justifyContent:"space-between",direction:"rtl"}}>
    <div style={{fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',fontSize:31,color:C.gold,fontWeight:900,letterSpacing:".2px"}}>دانش بدن · عطاری بهشت فسا</div>
    <Img src={staticFile("assets/logo.webp")} style={{width:154,height:154,objectFit:"contain",filter:"drop-shadow(0 6px 18px rgba(0,0,0,.4))"}}/>
