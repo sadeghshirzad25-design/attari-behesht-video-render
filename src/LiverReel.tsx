@@ -77,17 +77,27 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
  const d=LIVER_DURATIONS[index];
  const p=Math.min(1,f/Math.max(1,d-1));
  const ease=1-Math.pow(1-p,2);
- const zoom=[1.02,1.05,1.03,1.06,1.03,1.01][index]+ease*[.16,.13,.19,.14,.17,.10][index];
- const pan=[-34,28,-42,34,-30,18][index]*(ease-.5);
+ const zoom=[1.035,1.055,1.025,1.065,1.04,1.015][index]
+   + ease*[.20,.17,.23,.19,.21,.12][index]
+   + Math.sin(f/23+index)*.012;
+ const pan=[-54,42,-62,48,-46,24][index]*(ease-.5)+Math.sin(f/31+index)*12;
+ const panY=[18,-24,34,-18,28,-12][index]*(ease-.5)+Math.cos(f/27+index)*9;
+ const sweep=interpolate(f,[0,12,30],[1,0,0],{extrapolateRight:"clamp"});
  const enter=spring({frame:f,fps,config:{damping:20,stiffness:100}});
  const words=[["اگر کبد نبود…","چه می‌شد؟"],["مرکز پردازش","بدن"],["از روده","تا کبد"],["تنظیم و ساخت","در هر لحظه"],["صفرا","یار هضم چربی"],["مراقبت از کبد","از امروز"]][index];
  const labels=[[""],["مواد غذایی","داروها"],["خونِ سرشار از مواد جذب‌شده"],["قند","چربی","پروتئین","اوره"],["ساخت صفرا"],["تغذیه متعادل","تحرک روزانه","مصرف آگاهانه"]][index];
  const label=labels[Math.min(labels.length-1,Math.floor(p*labels.length))];
  return <AbsoluteFill style={{background:"#07150e",color:ivory,fontFamily:'"Noto Naskh Arabic","Noto Sans Arabic",sans-serif',direction:"rtl",overflow:"hidden"}}>
-  <AbsoluteFill style={{transform:`translateX(${pan}px) scale(${zoom})`}}>
+  <AbsoluteFill style={{transform:`translate3d(${pan}px,${panY}px,0) scale(${zoom})`}}>
    {index===5 ? <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 38%, rgba(50,91,58,.72), rgba(7,21,14,.96) 68%)"}}/> : <OffthreadVideo src={staticFile("assets/liver/source/"+item.footage)} startFrom={[0,42,0,36,78,115][index]} muted loop style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:["50% 50%","58% 46%","50% 52%","54% 50%","44% 48%","50% 54%"][index],filter:["saturate(1.05) contrast(1.06) brightness(.88)","saturate(1.16) contrast(1.1) brightness(.82)","saturate(1.2) contrast(1.12) brightness(.86)","saturate(1.08) contrast(1.12) brightness(.78)","saturate(1.22) contrast(1.08) brightness(.82)","saturate(1.0) contrast(1.08) brightness(.84)"][index]}}/>}
   </AbsoluteFill>
   <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(4,15,10,.62),transparent 25%,rgba(4,15,10,.10) 48%,rgba(4,15,10,.55) 72%,rgba(4,15,10,.97) 100%)"}}/>\n  <MotionOverlay index={index} accent={item.accent}/>
+  <div style={{position:"absolute",inset:0,pointerEvents:"none",opacity:sweep,background:`linear-gradient(112deg,transparent 18%,${item.accent}55 48%,transparent 72%)`,transform:`translateX(${(1-sweep)*-115}%) skewX(-12deg)`,mixBlendMode:"screen"}}/>
+  <div style={{position:"absolute",top:210,left:80,right:80,display:"flex",alignItems:"center",gap:14,opacity:.82}}>
+   <div style={{height:2,flex:1,background:"rgba(245,240,229,.22)"}}/>
+   <div style={{fontSize:17,letterSpacing:3,color:item.accent,fontWeight:800}}>{String(index+1).padStart(2,"0")} / 06</div>
+   <div style={{height:2,width:72,background:item.accent,boxShadow:`0 0 18px ${item.accent}`}}/>
+  </div>
   {index<5 && <div style={{position:"absolute",top:285,left:105,right:105,height:760,opacity:.94,transform:`translate3d(${Math.sin(f/21)*12}px,${Math.cos(f/18)*10}px,0) scale(${1+Math.sin(f/15)*.035}) rotate(${Math.sin(f/27)*1.1}deg)`,filter:"drop-shadow(0 24px 48px rgba(0,0,0,.52))"}}><LiverGraphic mode={item.mode} accent={item.accent}/></div>}
   {index===5 && <div style={{position:"absolute",top:250,left:95,right:95,height:650,opacity:.98,transform:`translate3d(${Math.sin(f/22)*10}px,${Math.cos(f/19)*9}px,0) scale(${1+Math.sin(f/16)*.028})`,filter:"drop-shadow(0 24px 48px rgba(0,0,0,.5))"}}><LiverGraphic mode={5} accent={gold}/></div>}
   <div style={{position:"absolute",top:85,right:75,left:75,display:"flex",alignItems:"center",gap:18}}>
@@ -95,7 +105,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number}> = ({item,index})
    <div style={{fontSize:30,fontWeight:900,color:gold,textShadow:"0 2px 10px #000"}}>عطاری بهشت فسا</div>
   </div>
   <div style={{position:"absolute",left:80,right:80,bottom:430,transform:`translate3d(0,${(1-enter)*88}px,0) scale(${.96+enter*.04})`,opacity:interpolate(f,[0,10],[0,1],{extrapolateRight:"clamp"}),textShadow:"0 4px 18px rgba(0,0,0,.85)"}}>
-   <div style={{fontSize:23,color:gold,fontWeight:800,marginBottom:8}}>{item.tag}</div>
+   <div style={{display:"inline-flex",alignItems:"center",gap:12,fontSize:23,color:gold,fontWeight:900,marginBottom:12}}><span style={{width:34,height:3,background:item.accent,boxShadow:`0 0 12px ${item.accent}`}}/>{item.tag}</div>
    <div style={{fontSize:index===0?84:70,fontWeight:900,lineHeight:1.35}}>{words[0]}</div>
    <div style={{fontSize:index===0?65:46,color:gold,fontWeight:800,lineHeight:1.45}}>{words[1]}</div>
   </div>
