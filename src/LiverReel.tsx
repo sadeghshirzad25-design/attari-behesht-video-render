@@ -138,14 +138,44 @@ const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
  </svg>;
 };
 
+
+const BeatOverlay:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
+ const phase=Math.floor(frame/105)%3, p=(frame%105)/105, x=210+p*580;
+ const labels=[
+  ["ورود خون","پردازش","خروج مواد"],
+  ["مواد غذایی","ذخیره انرژی","تنظیم خون"],
+  ["آمونیاک","تبدیل در کبد","اوره"],
+  ["ساخت صفرا","حرکت در مجرا","کمک به هضم"],
+  ["شناخت ترکیب","بررسی مقدار","انتخاب آگاهانه"],
+  ["تنوع","تعادل","پیوستگی"],
+  ["شروع حرکت","تداوم","عادت روزانه"]
+ ];
+ return <svg viewBox="0 0 1000 1120" style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible"}} preserveAspectRatio="xMidYMid meet">
+  <g opacity={.92}>
+   <rect x="190" y="900" width="620" height="112" rx="26" fill="#07130F" fillOpacity=".76" stroke="#D8B66A" strokeOpacity=".42" strokeWidth="2"/>
+   <path d="M260 956H740" stroke="#B9D2B5" strokeOpacity=".35" strokeWidth="4" strokeLinecap="round"/>
+   {[0,1,2].map(i=><g key={i}>
+    <circle cx={260+i*240} cy="956" r={phase===i?18:10} fill={phase===i?"#F2D69A":"#6FA88D"} opacity={phase===i?1:.58}/>
+    <circle cx={260+i*240} cy="956" r={phase===i?29:18} fill="none" stroke="#D8B66A" strokeOpacity={phase===i?.7:.18} strokeWidth="2"/>
+    <text x={260+i*240} y="994" textAnchor="middle" fill={phase===i?"#F7F2E8":"#B9D2B5"} fontSize="22" fontWeight="600">{labels[kind][i]}</text>
+   </g>)}
+   <path d={`M${260+phase*240} 925 Q${380+phase*120} 870 ${500+phase*0} 925`} fill="none" stroke="#F2D69A" strokeWidth="3" strokeDasharray="5 9" opacity={.6}/>
+   <circle cx={260+phase*240} cy="956" r="5" fill="#07130F"/>
+  </g>
+  {kind===2&&<g><circle cx={x} cy={835+Math.sin(frame/8)*10} r="11" fill="#79AFC0"/><circle cx={1000-x} cy={835+Math.cos(frame/9)*10} r="8" fill="#D8B66A"/></g>}
+  {kind===3&&<g>{[0,1,2,3].map(i=><circle key={i} cx={430+i*48} cy={835+((frame*2+i*31)%75)} r={7-i*.7} fill="#F2D69A" opacity={.8-i*.12}/>)}</g>}
+  {kind===6&&<g><path d={`M${x} 835l-22 25m22-25l22 25`} stroke="#B9D2B5" strokeWidth="7" strokeLinecap="round" opacity=".8"/></g>}
+ </svg>;
+};
+
 const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=({item,index,duration})=>{
  const frame=useCurrentFrame(),{fps}=useVideoConfig(),end=duration-1;
  const enter=spring({frame,fps,config:{damping:22,stiffness:70,mass:.9}});
  const opacity=interpolate(frame,[0,16],[0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  const artY=interpolate(enter,[0,1],[90,0]);
  const progress=frame/Math.max(1,end);
- const zoom=1.015+progress*.19+Math.sin(frame/(index===2?8:11)+index*.7)*.032;
- const driftX=Math.sin(frame/(index===2?9:13)+index*1.1)*(index===2?62:48)+Math.sin(frame/29)*16;
+ const zoom=1.02+progress*.25+Math.sin(frame/(index===2?8:11)+index*.7)*.045;
+ const driftX=Math.sin(frame/(index===2?9:13)+index*1.1)*(index===2?78:62)+Math.sin(frame/29)*16;
  const driftY=Math.cos(frame/(index===3?10:15)+index*.9)*(index===3?48:38)+Math.sin(frame/25)*14;
  const titleLift=interpolate(enter,[0,1],[42,0]);
  return <AbsoluteFill style={{background:C.deep,overflow:"hidden"}}>
@@ -154,7 +184,7 @@ const Scene:React.FC<{item:typeof scenes[number];index:number;duration:number}>=
   <AbsoluteFill style={{pointerEvents:"none",overflow:"hidden"}}>{Array.from({length:18},(_,i)=><div key={i} style={{position:"absolute",left:((i*137+31)%100)+"%",top:((i*83+17)%100)+"%",width:4+(i%3)*2,height:4+(i%3)*2,borderRadius:"50%",background:i%3===0?C.gold:C.sage,opacity:.16+.18*(.5+.5*Math.sin(frame/17+i*2)),boxShadow:"0 0 16px rgba(216,182,106,.35)",transform:`translate3d(${Math.sin(frame/21+i)*18}px,${Math.cos(frame/24+i*1.4)*24}px,0)`}}/>)}</AbsoluteFill>
   <div style={{position:"absolute",width:760,height:760,borderRadius:"50%",left:"50%",top:160,marginLeft:-380,background:"radial-gradient(circle,rgba(216,182,106,.13),rgba(111,168,141,.035) 48%,transparent 72%)",transform:`scale(${1+Math.sin(frame/23)*.09})`,filter:"blur(10px)"}}/>
   <div style={{position:"absolute",inset:"90px 20px 610px",opacity,transform:`translate3d(${driftX}px,${artY+driftY}px,0) scale(${zoom}) rotate(${Math.sin(frame/35+index)*.9}deg)`,transformOrigin:"50% 45%"}}>
-   <ScientificArt kind={item.kind} frame={frame}/>
+   <ScientificArt kind={item.kind} frame={frame}/><BeatOverlay kind={item.kind} frame={frame}/>
   </div>
   <div style={{position:"absolute",top:160+((frame*5)%1120),left:0,right:0,height:3,opacity:.16,background:"linear-gradient(90deg,transparent,rgba(242,214,154,.9),transparent)",pointerEvents:"none"}}/>
   <div style={{position:"absolute",inset:"210px -160px 520px",border:"1px solid rgba(216,182,106,.13)",borderRadius:"50%",transform:`rotate(${frame*.42+index*17}deg) scale(${1+Math.sin(frame/12)*.06})`,pointerEvents:"none"}}/>
