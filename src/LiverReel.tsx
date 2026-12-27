@@ -18,7 +18,38 @@ const Orb:React.FC<{x:number;y:number;r?:number;color?:string;frame:number;delay
  return <circle cx={x} cy={y} r={r*pulse} fill={color} opacity={.55+.4*pulse}/>;
 };
 
+
+const LiverAnatomy:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
+ const t=frame/30;
+ const outline="M122 395 C140 310 235 220 355 202 C475 177 581 201 672 232 C765 262 850 279 900 322 C930 347 910 384 870 404 C798 443 720 463 652 488 C594 510 563 552 525 590 C478 641 412 669 330 664 C247 661 177 627 143 565 C113 511 105 455 122 395Z";
+ const vessels=["M485 565 C488 500 482 421 462 340 C450 292 421 260 388 230","M477 450 C420 420 366 391 304 360 C256 338 210 335 175 345","M474 409 C525 365 578 330 638 303 C690 280 752 290 810 315","M465 360 C418 338 379 305 349 271","M480 492 C548 464 602 426 650 382 C680 355 710 341 747 331","M382 399 C345 424 303 456 264 488","M561 354 C566 309 554 264 532 230"];
+ return <svg viewBox="0 0 1000 1120" style={{position:"absolute",width:"100%",height:"100%",inset:0}} preserveAspectRatio="xMidYMid meet">
+ <defs>
+ <radialGradient id="liverBody" cx="32%" cy="20%" r="85%"><stop stopColor="#F3A080"/><stop offset=".23" stopColor="#C46A50"/><stop offset=".55" stopColor="#914236"/><stop offset=".82" stopColor="#622C29"/><stop offset="1" stopColor="#351C22"/></radialGradient>
+ <linearGradient id="liverShine" x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#FFD5B0" stopOpacity=".6"/><stop offset=".55" stopColor="#F3A080" stopOpacity=".08"/><stop offset="1" stopColor="#F3A080" stopOpacity="0"/></linearGradient>
+ <radialGradient id="liverAura"><stop stopColor="#DA8C62" stopOpacity=".26"/><stop offset="1" stopColor="#DA8C62" stopOpacity="0"/></radialGradient>
+ <clipPath id="liverClip"><path d={outline}/></clipPath>
+ </defs>
+ <ellipse cx="500" cy="440" rx="480" ry="380" fill="url(#liverAura)"/>
+ <g transform={`translate(0 ${Math.sin(t*1.1)*7})`}>
+ <path d={outline} fill="url(#liverBody)" stroke="#B36D58" strokeWidth="3"/>
+ <g clipPath="url(#liverClip)">
+ {Array.from({length:110},(_,i)=><ellipse key={i} cx={115+(i*137)%800} cy={195+(i*83)%490} rx={2+i%6} ry={1+i%3} fill={i%2?"#F4A486":"#4A2425"} opacity=".12"/>)}
+ <path d="M140 387 C240 233 393 215 525 234 C400 238 257 288 168 421Z" fill="url(#liverShine)"/>
+ <path d="M530 220 C515 315 508 398 526 479 C536 520 520 556 498 596" stroke="#552725" strokeWidth="12" opacity=".55" fill="none"/>
+ <path d="M534 222 C522 315 516 398 534 479" stroke="#F0A184" strokeWidth="3" opacity=".45" fill="none"/>
+ {vessels.map((d,i)=><g key={i}><path d={d} fill="none" stroke="#512E36" strokeWidth={i===0?13:7} opacity=".7" strokeLinecap="round"/><path d={d} fill="none" stroke={kind===3?"#E8C06E":"#E9A68A"} strokeWidth={i===0?4:2.5} opacity=".6" strokeLinecap="round" strokeDasharray={kind===0?"none":"8 12"} strokeDashoffset={-frame*1.8}/></g>)}
+ </g>
+ </g>
+ {kind===0&&<g fill="none" stroke="#D8B66A" opacity=".38"><path d="M160 735 Q500 800 840 735" strokeWidth="2"/><circle cx="500" cy="450" r={390+Math.sin(t)*8} strokeDasharray="3 20"/></g>}
+ {kind===1&&<g>{Array.from({length:14},(_,i)=>{const p=(t*.22+i/14)%1;return <circle key={i} cx={130+p*740} cy={710+Math.sin(p*6.28)*30} r={5+i%3} fill="#F2D69A" opacity={Math.sin(p*Math.PI)}/>})}<path d="M130 710 Q500 770 870 710" fill="none" stroke="#D8B66A" opacity=".35" strokeWidth="3"/></g>}
+ {kind===2&&<g><path d="M260 690 Q500 750 740 690" fill="none" stroke="#79AFC0" strokeWidth="7" strokeDasharray="12 12" strokeDashoffset={-frame*2}/><path d="M720 675 L745 690 L722 707" fill="none" stroke="#79AFC0" strokeWidth="6"/></g>}
+ {kind===3&&<g><path d="M495 550 C490 625 530 680 570 730" stroke="#D8B66A" strokeWidth="10" fill="none" strokeDasharray="12 10" strokeDashoffset={-frame*2}/><ellipse cx="580" cy="750" rx="32" ry="45" fill="#728E55" stroke="#C9D797" strokeWidth="3"/></g>}
+ </svg>;
+};
+
 const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
+ if(kind<4) return <LiverAnatomy kind={kind} frame={frame}/>;
  const dash=-frame*1.6, pulse=.5+.5*Math.sin(frame/12);
  const common={position:"absolute" as const,width:"100%",height:"100%",inset:0};
  return <svg viewBox="0 0 1000 1120" style={common} preserveAspectRatio="xMidYMid meet">
