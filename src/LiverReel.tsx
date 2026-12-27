@@ -49,7 +49,9 @@ const LiverAnatomy:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
 };
 
 const ScientificArt:React.FC<{kind:number;frame:number}>=({kind,frame})=>{
- if(kind<4) return <LiverAnatomy kind={kind} frame={frame}/>;
+ // Route all seven scenes through their dedicated scientific compositions; the former early return
+ // accidentally bypassed the detailed diagrams for scenes 1–4 and repeated the same liver artwork.
+
  const dash=-frame*1.6, pulse=.5+.5*Math.sin(frame/12);
  const common={position:"absolute" as const,width:"100%",height:"100%",inset:0};
  return <svg viewBox="0 0 1000 1120" style={common} preserveAspectRatio="xMidYMid meet">
